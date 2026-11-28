@@ -28,6 +28,7 @@ export default function StitchingAndDryCleanPage() {
   const [activeTab, setActiveTab] = useState<"ALL" | "STITCHING" | "DRY_CLEAN" | "REPAIR">("ALL");
   const [statusFilter, setStatusFilter] = useState<"OUT" | "RECEIVED">("OUT");
   const [careJobs, setCareJobs] = useState<CareJobDto[]>([]);
+  const [outJobsAll, setOutJobsAll] = useState<CareJobDto[]>([]);
   const [garments, setGarments] = useState<GarmentDto[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -66,21 +67,21 @@ export default function StitchingAndDryCleanPage() {
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
-      const [careRes, gRes] = await Promise.all([
+      const [careRes, outRes, gRes] = await Promise.all([
         careApi.list(statusFilter),
+        careApi.list("OUT"),
         garmentsApi.list({ limit: 100 }),
       ]);
       setCareJobs(careRes.items || []);
+      setOutJobsAll(outRes.items || []);
       setGarments(gRes.items || []);
-      if (gRes.items?.length && !createGarmentId) {
-        setCreateGarmentId(gRes.items[0].id);
-      }
+      setCreateGarmentId((cur) => cur || gRes.items?.[0]?.id || "");
     } catch (err) {
       console.error("Failed to load care jobs:", err);
     } finally {
       setLoading(false);
     }
-  }, [statusFilter, createGarmentId]);
+  }, [statusFilter]);
 
   useEffect(() => {
     loadData();
@@ -88,7 +89,6 @@ export default function StitchingAndDryCleanPage() {
 
   const closeCreateModal = () => {
     setShowCreateModal(false);
-    setCreateGarmentId("");
     setCreateKind("DRY_CLEAN");
     setVendorName("Bargarh Modern Dry Cleaners");
     setSubType("Steam Wash & Press");
@@ -159,7 +159,7 @@ export default function StitchingAndDryCleanPage() {
   useEffect(() => {
     setTodayStr(localISO());
   }, []);
-  const outJobs = careJobs.filter((j) => j.status === "OUT");
+  const outJobs = outJobsAll;
   const overdueCount = outJobs.filter((j) => j.isOverdue).length;
   const outCost = outJobs.reduce((sum, j) => sum + (j.cost || 0), 0);
 
@@ -216,7 +216,7 @@ export default function StitchingAndDryCleanPage() {
       </div>
 
       {/* Summary tiles (currently-out jobs) */}
-      {statusFilter === "OUT" && !loading && (
+      {!loading && (
         <div className="grid grid-cols-3 gap-2 sm:gap-3 items-stretch">
           <StatCard label="At vendors" value={outJobs.length} hint="pieces out" icon={Sparkles} tone="violet" />
           <StatCard label="Overdue" value={overdueCount} hint="past due" icon={AlertTriangle} tone="rose" />
@@ -256,7 +256,7 @@ export default function StitchingAndDryCleanPage() {
               statusFilter === "OUT" ? "bg-white text-plum shadow-2xs" : "text-mute hover:text-ink"
             }`}
           >
-            Currently Out ({careJobs.filter((j) => j.status === "OUT").length})
+            Currently Out ({outJobs.length})
           </button>
           <button
             onClick={() => setStatusFilter("RECEIVED")}
@@ -290,7 +290,7 @@ export default function StitchingAndDryCleanPage() {
               statusFilter === "OUT" ? (
                 <button
                   onClick={() => setShowCreateModal(true)}
-                  className="inline-flex items-center gap-1.5 px-4 min-h-10 bg-plum text-white rounded-lg text-xs font-semibold"
+                  className="inline-flex items-center gap-1.5 px-4 min-h-11 bg-plum text-white rounded-lg text-xs font-semibold"
                 >
                   <Plus className="w-3.5 h-3.5 text-gold" />
                   Dispatch New Job
@@ -357,7 +357,7 @@ export default function StitchingAndDryCleanPage() {
                         setReceiveJob(j);
                         setRcvCost(String(j.cost || ""));
                       }}
-                      className="px-4 min-h-10 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg text-xs shadow-[0_1px_1px_rgba(0,0,0,0.12)] transition-colors"
+                      className="px-4 min-h-11 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg text-xs shadow-[0_1px_1px_rgba(0,0,0,0.12)] transition-colors"
                     >
                       Mark Received
                     </button>
@@ -372,7 +372,7 @@ export default function StitchingAndDryCleanPage() {
       {/* DISPATCH NEW JOB MODAL */}
       {showCreateModal && (
         <div className="fixed inset-0 bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 border border-line shadow-2xl space-y-4">
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 border border-line shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-line-soft">
               <div>
                 <h3 className="font-display font-semibold text-stone-900 text-base">Dispatch to Vendor</h3>

@@ -104,6 +104,8 @@ function BookingsContent() {
   useEffect(() => {
     const orderIdParam = searchParams.get("orderId");
     const filterParam = searchParams.get("filter");
+    const qParam = searchParams.get("q");
+    if (qParam) setSearchTerm(qParam);
     if (filterParam === "overdue") {
       setStatusFilter("OUT_ON_RENT");
     } else if (filterParam === "today") {
@@ -220,12 +222,30 @@ function BookingsContent() {
     }
   };
 
+  /** Close the details modal and drop ?orderId so the same order can be opened again from an alert / search. */
+  const closeDetails = () => {
+    setSelectedOrder(null);
+    if (searchParams.get("orderId")) router.replace("/erp/bookings");
+  };
+
+  const [copiedReceipt, setCopiedReceipt] = useState(false);
+  const copyReceipt = async () => {
+    if (!whatsappReceipt) return;
+    try {
+      await navigator.clipboard.writeText(whatsappReceipt);
+      setCopiedReceipt(true);
+      setTimeout(() => setCopiedReceipt(false), 2000);
+    } catch {
+      setCopiedReceipt(false);
+    }
+  };
+
   // Cancel Booking (Admin Only)
   const handleCancelBooking = async (id: string) => {
     if (!confirm("Are you sure you want to cancel this booking? This will immediately free garment dates.")) return;
     try {
       await bookingsApi.cancel(id, { reason: "Cancelled by store admin" });
-      setSelectedOrder(null);
+      closeDetails();
       await loadBookings();
     } catch (err: any) {
       alert(err?.message || "Failed to cancel booking");
@@ -557,7 +577,7 @@ function BookingsContent() {
       {/* HANDOVER / PICKUP MODAL */}
       {handoverBooking && (
         <div className="fixed inset-0 bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 border border-line shadow-2xl space-y-4">
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 border border-line shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-stone-100">
               <div>
                 <span className="num text-xs text-plum font-bold">
@@ -635,14 +655,14 @@ function BookingsContent() {
             <div className="flex items-center gap-3 pt-3 border-t border-stone-100">
               <button
                 onClick={() => setHandoverBooking(null)}
-                className="flex-1 py-2.5 rounded-xl border border-stone-200 text-stone-700 font-semibold text-xs"
+                className="flex-1 min-h-11 rounded-xl border border-stone-200 text-stone-700 font-semibold text-xs"
               >
                 Cancel
               </button>
               <button
                 onClick={handleExecuteHandover}
                 disabled={submittingHandover}
-                className="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs shadow-xs flex items-center justify-center gap-1.5"
+                className="flex-1 min-h-11 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs shadow-xs flex items-center justify-center gap-1.5"
               >
                 {submittingHandover ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
                 <span>Confirm Pickup</span>
@@ -803,14 +823,14 @@ function BookingsContent() {
             <div className="flex items-center gap-3 pt-3 border-t border-stone-100">
               <button
                 onClick={() => setReturnBooking(null)}
-                className="flex-1 py-2.5 rounded-xl border border-stone-200 text-stone-700 font-semibold text-xs"
+                className="flex-1 min-h-11 rounded-xl border border-stone-200 text-stone-700 font-semibold text-xs"
               >
                 Cancel
               </button>
               <button
                 onClick={handleExecuteReturn}
                 disabled={submittingReturn}
-                className="flex-1 py-2.5 bg-plum hover:bg-plum-dark text-white font-bold rounded-xl text-xs shadow-xs flex items-center justify-center gap-1.5"
+                className="flex-1 min-h-11 bg-plum hover:bg-plum-dark text-white font-bold rounded-xl text-xs shadow-xs flex items-center justify-center gap-1.5"
               >
                 {submittingReturn ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
                 <span>Settle Deposit &amp; Complete Return</span>
@@ -843,17 +863,14 @@ function BookingsContent() {
 
             <div className="flex items-center gap-2 pt-2">
               <button
-                onClick={() => {
-                  navigator.clipboard.writeText(whatsappReceipt);
-                  alert("Receipt copied to clipboard!");
-                }}
-                className="flex-1 py-2 rounded-xl border border-stone-200 text-stone-700 font-semibold text-xs"
+                onClick={copyReceipt}
+                className="flex-1 min-h-11 rounded-xl border border-stone-200 text-stone-700 font-semibold text-xs"
               >
-                Copy Text
+                {copiedReceipt ? "Copied" : "Copy Text"}
               </button>
               <button
                 onClick={() => setWhatsappReceipt(null)}
-                className="flex-1 py-2 bg-plum text-white font-semibold rounded-xl text-xs shadow-xs"
+                className="flex-1 min-h-11 bg-plum text-white font-semibold rounded-xl text-xs shadow-xs"
               >
                 Done
               </button>
@@ -876,7 +893,7 @@ function BookingsContent() {
                 </h3>
               </div>
               <button
-                onClick={() => setSelectedOrder(null)}
+                onClick={closeDetails}
                 aria-label="Close" className="w-10 h-10 -mr-2 rounded-lg flex items-center justify-center text-mute hover:text-ink hover:bg-ivory-deep"
               >
                 <X className="w-5 h-5" />
@@ -932,7 +949,7 @@ function BookingsContent() {
                           setPaymentModalBooking(selectedOrder);
                           setPaymentModalKind("BALANCE");
                         }}
-                        className="px-2 py-0.5 bg-amber-600 hover:bg-amber-700 text-white rounded font-bold text-[10px] shadow-xs cursor-pointer"
+                        className="px-3 min-h-10 bg-amber-600 hover:bg-amber-700 text-white rounded-lg font-bold text-[11px] shadow-xs cursor-pointer"
                       >
                         Add Payment
                       </button>
@@ -954,7 +971,7 @@ function BookingsContent() {
                         setPaymentModalBooking(selectedOrder);
                         setPaymentModalKind("EXTRA");
                       }}
-                      className="px-3 py-1.5 bg-rose-700 hover:bg-rose-800 text-white rounded-lg font-bold text-xs shadow-xs cursor-pointer"
+                      className="px-3 min-h-10 bg-rose-700 hover:bg-rose-800 text-white rounded-lg font-bold text-xs shadow-xs cursor-pointer"
                     >
                       Add payment → Extra
                     </button>
@@ -975,7 +992,7 @@ function BookingsContent() {
                         setPaymentModalBooking(selectedOrder);
                         setPaymentModalKind("REFUND");
                       }}
-                      className="px-3.5 py-1.5 bg-amber-700 hover:bg-amber-800 text-white rounded-lg font-bold text-xs shadow-xs shrink-0 cursor-pointer flex items-center gap-1.5"
+                      className="px-3.5 min-h-10 bg-amber-700 hover:bg-amber-800 text-white rounded-lg font-bold text-xs shadow-xs shrink-0 cursor-pointer flex items-center gap-1.5"
                     >
                       <span>Pay deposit refund</span>
                     </button>
@@ -1020,7 +1037,7 @@ function BookingsContent() {
               {isAdmin && selectedOrder.status === "CONFIRMED" && (
                 <button
                   onClick={() => handleCancelBooking(selectedOrder.id)}
-                  className="px-3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold rounded-xl text-xs flex items-center gap-1.5"
+                  className="px-3 min-h-11 bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold rounded-xl text-xs flex items-center gap-1.5"
                 >
                   <Ban className="w-3.5 h-3.5" />
                   <span>Cancel Booking</span>
@@ -1029,7 +1046,7 @@ function BookingsContent() {
 
               <Link
                 href={`/erp/billing/invoices?bookingId=${selectedOrder.id}`}
-                className="px-4 py-2 bg-stone-900 hover:bg-stone-800 text-white font-semibold rounded-xl text-xs ml-auto"
+                className="px-4 min-h-11 inline-flex items-center bg-stone-900 hover:bg-stone-800 text-white font-semibold rounded-xl text-xs ml-auto"
               >
                 Print Invoice
               </Link>

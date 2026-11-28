@@ -40,7 +40,6 @@ export function ErpHeader() {
   const [showSearchModal, setShowSearchModal] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
-  const notifRef = useRef<HTMLDivElement>(null);
   const userMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -69,9 +68,6 @@ export function ErpHeader() {
   // Close popups on click outside
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
-      if (notifRef.current && !notifRef.current.contains(e.target as Node)) {
-        setShowNotifMenu(false);
-      }
       if (userMenuRef.current && !userMenuRef.current.contains(e.target as Node)) {
         setShowUserMenu(false);
       }
@@ -80,10 +76,24 @@ export function ErpHeader() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // Close mobile drawer when route changes
+  // Close mobile drawer / alerts panel when route changes
   useEffect(() => {
     setShowMobileDrawer(false);
+    setShowNotifMenu(false);
   }, [pathname]);
+
+  // Escape closes any open overlay
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setShowNotifMenu(false);
+      setShowUserMenu(false);
+      setShowMobileDrawer(false);
+      setShowSearchModal(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   const unreadCount = alerts.length;
 
@@ -192,14 +202,21 @@ export function ErpHeader() {
             >
               <Search className="w-4 h-4" />
             </button>
-            <Link
-              href="/erp/dashboard"
-              className="w-10 h-10 rounded-full bg-white/90 hover:bg-[#F5F2F8] border border-[#E8E2F0] text-[#5B5566] flex items-center justify-center relative shadow-xs"
+            <button
+              type="button"
+              onClick={() => setShowNotifMenu((v) => !v)}
+              className="w-11 h-11 rounded-full bg-white/90 hover:bg-[#F5F2F8] border border-[#E8E2F0] text-[#5B5566] flex items-center justify-center relative shadow-xs"
               aria-label={`Alerts (${unreadCount})`}
+              aria-expanded={showNotifMenu}
+              aria-haspopup="dialog"
             >
               <Bell className="w-4 h-4" />
-              {unreadCount > 0 && <span className="absolute top-2 right-2 w-2 h-2 bg-[#E11D48] rounded-full ring-2 ring-white" />}
-            </Link>
+              {unreadCount > 0 && (
+                <span className="num absolute -top-0.5 -right-0.5 min-w-4 text-center bg-[#E11D48] text-white text-[9px] font-bold px-1 py-px rounded-full leading-tight ring-2 ring-white">
+                  {unreadCount > 9 ? "9+" : unreadCount}
+                </span>
+              )}
+            </button>
           </div>
         </div>
 
@@ -228,65 +245,22 @@ export function ErpHeader() {
           </div>
 
           <div className="flex items-center gap-2.5 shrink-0">
-            <div className="relative" ref={notifRef}>
+            <div className="relative">
               <button
-                onClick={() => setShowNotifMenu(!showNotifMenu)}
+                type="button"
+                onClick={() => setShowNotifMenu((v) => !v)}
+                aria-haspopup="dialog"
                 className="w-10 h-10 text-[#5B5566] hover:text-[#18141E] bg-white/90 hover:bg-white border border-[#E8E2F0] rounded-full flex items-center justify-center relative shadow-xs transition-all"
                 aria-label={`Alerts (${alerts.length})`}
                 aria-expanded={showNotifMenu}
               >
                 <Bell className="w-4 h-4" />
-                {alerts.length > 0 && <span className="absolute top-2.5 right-2.5 w-2 h-2 bg-[#E11D48] rounded-full ring-2 ring-white" />}
+                {alerts.length > 0 && (
+                  <span className="num absolute -top-0.5 -right-0.5 min-w-4 text-center bg-[#E11D48] text-white text-[9px] font-bold px-1 py-px rounded-full leading-tight ring-2 ring-white">
+                    {alerts.length > 9 ? "9+" : alerts.length}
+                  </span>
+                )}
               </button>
-
-              {showNotifMenu && (
-                <div className="absolute right-0 mt-2 w-80 md:w-96 bg-white border border-line rounded-xl shadow-[0_12px_32px_rgba(60,40,20,0.16)] z-50 text-xs animate-in fade-in slide-in-from-top-1 overflow-hidden">
-                  <div className="px-4 py-3 border-b border-line-soft flex items-center justify-between bg-ivory">
-                    <div>
-                      <span className="section-title text-[15px]">Operational alerts</span>
-                      <p className="text-[11px] text-mute mt-0.5">Pickups, returns, refunds &amp; care</p>
-                    </div>
-                    <span className="num text-[11px] bg-rose-50 text-rose-800 border border-rose-200 px-2 py-0.5 rounded-full font-semibold">
-                      {alerts.length} due
-                    </span>
-                  </div>
-
-                  <div className="max-h-80 overflow-y-auto divide-y divide-line-soft">
-                    {alerts.length === 0 ? (
-                      <div className="p-8 text-center">
-                        <p className="section-title text-sm">All caught up</p>
-                        <p className="text-[11px] text-mute mt-1">No pickups, returns or refunds need attention right now.</p>
-                      </div>
-                    ) : (
-                      alerts.map((a, idx) => (
-                        <button
-                          key={idx}
-                          type="button"
-                          onClick={() => {
-                            if (a.type === "CARE_OVERDUE") router.push(`/erp/operations/laundry`);
-                            else router.push(`/erp/bookings?orderId=${a.refId}`);
-                            setShowNotifMenu(false);
-                          }}
-                          className="w-full text-left p-3.5 hover:bg-ivory cursor-pointer"
-                        >
-                          <div className="flex items-start gap-2.5">
-                            {a.type.includes("OVERDUE") ? (
-                              <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-                            ) : (
-                              <Clock className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-                            )}
-                            <div className="min-w-0 flex-1">
-                              <div className="font-semibold text-ink">{a.title}</div>
-                              <p className="text-ink-soft text-[11px] mt-0.5 leading-snug">{a.message}</p>
-                              {a.date && <span className="num text-[10px] text-mute mt-1 block">{a.date}</span>}
-                            </div>
-                          </div>
-                        </button>
-                      ))
-                    )}
-                  </div>
-                </div>
-              )}
             </div>
 
             {/* studio / user badge */}
@@ -340,6 +314,83 @@ export function ErpHeader() {
           </div>
         </div>
       </header>
+
+      {/* ========================================================= */}
+      {/* ALERTS PANEL (bell, mobile + desktop)                     */}
+      {/* ========================================================= */}
+      {showNotifMenu && (
+        <>
+          <div className="fixed inset-0 z-40" onClick={() => setShowNotifMenu(false)} aria-hidden="true" />
+          <div
+            role="dialog"
+            aria-label="Operational alerts"
+            className="fixed z-50 left-3 right-3 top-[4.25rem] md:left-auto md:right-6 md:w-96 bg-white border border-line rounded-xl shadow-[0_12px_32px_rgba(60,40,20,0.16)] text-xs animate-in fade-in slide-in-from-top-1 overflow-hidden"
+          >
+            <div className="px-4 py-3 border-b border-line-soft flex items-center justify-between gap-2 bg-ivory">
+              <div className="min-w-0">
+                <span className="section-title text-[15px]">Operational alerts</span>
+                <p className="text-[11px] text-mute mt-0.5">Pickups, returns, refunds &amp; care</p>
+              </div>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <span className="num text-[11px] bg-rose-50 text-rose-800 border border-rose-200 px-2 py-0.5 rounded-full font-semibold">
+                  {alerts.length} due
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setShowNotifMenu(false)}
+                  aria-label="Close alerts"
+                  className="w-10 h-10 -mr-2 flex items-center justify-center text-mute hover:text-ink rounded-lg"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            <div className="max-h-[60vh] md:max-h-80 overflow-y-auto divide-y divide-line-soft">
+              {alerts.length === 0 ? (
+                <div className="p-8 text-center">
+                  <p className="section-title text-sm">All caught up</p>
+                  <p className="text-[11px] text-mute mt-1">No pickups, returns or refunds need attention right now.</p>
+                </div>
+              ) : (
+                alerts.map((a, idx) => (
+                  <button
+                    key={`${a.type}-${a.refId}-${idx}`}
+                    type="button"
+                    onClick={() => {
+                      setShowNotifMenu(false);
+                      if (a.type === "CARE_OVERDUE") router.push("/erp/operations/laundry");
+                      else router.push(`/erp/bookings?orderId=${a.refId}`);
+                    }}
+                    className="w-full text-left p-3.5 min-h-11 hover:bg-ivory active:bg-ivory cursor-pointer"
+                  >
+                    <div className="flex items-start gap-2.5">
+                      {a.type.includes("OVERDUE") ? (
+                        <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+                      ) : (
+                        <Clock className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                      )}
+                      <div className="min-w-0 flex-1">
+                        <div className="font-semibold text-ink">{a.title}</div>
+                        <p className="text-ink-soft text-[11px] mt-0.5 leading-snug">{a.message}</p>
+                        {a.date && <span className="num text-[10px] text-mute mt-1 block">{a.date}</span>}
+                      </div>
+                    </div>
+                  </button>
+                ))
+              )}
+            </div>
+
+            <Link
+              href="/erp/dashboard"
+              onClick={() => setShowNotifMenu(false)}
+              className="flex items-center justify-center min-h-11 border-t border-line-soft text-[11px] font-semibold text-plum hover:bg-ivory"
+            >
+              Open dashboard
+            </Link>
+          </div>
+        </>
+      )}
 
       {/* ========================================================= */}
       {/* MOBILE & TABLET SLIDE-OVER NAVIGATION DRAWER (< 1024px)   */}
@@ -523,13 +574,14 @@ export function ErpHeader() {
                       </div>
                       <div className="space-y-1">
                         {filteredGarments.map((g) => (
-                          <div
+                          <button
+                            type="button"
                             key={g.id}
                             onClick={() => {
                               setShowSearchModal(false);
                               router.push(`/erp/inventory?sku=${g.id}`);
                             }}
-                            className="p-2.5 hover:bg-stone-50 rounded-xl cursor-pointer flex items-center justify-between border border-line-soft"
+                            className="w-full text-left p-2.5 min-h-11 hover:bg-stone-50 rounded-xl cursor-pointer flex items-center justify-between gap-2 border border-line-soft"
                           >
                             <div>
                               <span className="font-mono font-bold text-plum mr-2">
@@ -543,7 +595,7 @@ export function ErpHeader() {
                             <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-stone-100 text-stone-700">
                               {g.status}
                             </span>
-                          </div>
+                          </button>
                         ))}
                       </div>
                     </div>
@@ -557,13 +609,14 @@ export function ErpHeader() {
                       </div>
                       <div className="space-y-1">
                         {filteredBookings.map((b) => (
-                          <div
+                          <button
+                            type="button"
                             key={b.id}
                             onClick={() => {
                               setShowSearchModal(false);
                               router.push(`/erp/bookings?orderId=${b.id}`);
                             }}
-                            className="p-2.5 hover:bg-stone-50 rounded-xl cursor-pointer flex items-center justify-between border border-line-soft"
+                            className="w-full text-left p-2.5 min-h-11 hover:bg-stone-50 rounded-xl cursor-pointer flex items-center justify-between gap-2 border border-line-soft"
                           >
                             <div>
                               <span className="font-mono font-bold text-stone-900 mr-2">
@@ -577,7 +630,7 @@ export function ErpHeader() {
                             <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-300">
                               {b.status}
                             </span>
-                          </div>
+                          </button>
                         ))}
                       </div>
                     </div>
@@ -591,13 +644,14 @@ export function ErpHeader() {
                       </div>
                       <div className="space-y-1">
                         {filteredCustomers.map((c) => (
-                          <div
+                          <button
+                            type="button"
                             key={c.id}
                             onClick={() => {
                               setShowSearchModal(false);
                               router.push(`/erp/customers?id=${c.id}`);
                             }}
-                            className="p-2.5 hover:bg-stone-50 rounded-xl cursor-pointer flex items-center justify-between border border-line-soft"
+                            className="w-full text-left p-2.5 min-h-11 hover:bg-stone-50 rounded-xl cursor-pointer flex items-center justify-between gap-2 border border-line-soft"
                           >
                             <div>
                               <span className="font-semibold text-stone-900 mr-2">{c.name}</span>
@@ -608,7 +662,7 @@ export function ErpHeader() {
                             <span className="text-[10px] font-mono text-stone-600 bg-stone-100 px-1.5 py-0.5 rounded border border-stone-200">
                               {c.id}
                             </span>
-                          </div>
+                          </button>
                         ))}
                       </div>
                     </div>

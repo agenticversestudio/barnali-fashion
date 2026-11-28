@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, Suspense } from "react";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   Users,
   Search,
@@ -29,7 +30,9 @@ import { useAuth } from "@/context/AuthContext";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { StatCard } from "@/components/ui/StatCard";
 
-export default function CustomersPage() {
+function CustomersContent() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const { isAdmin } = useAuth();
   const [customers, setCustomers] = useState<CustomerDto[]>([]);
   const [loading, setLoading] = useState(true);
@@ -52,6 +55,18 @@ export default function CustomersPage() {
 
   // View mode: table or cards
   const [viewMode, setViewMode] = useState<"grid" | "table">("grid");
+
+  // Deep link from the header search: /erp/customers?id=CUST-001
+  useEffect(() => {
+    const id = searchParams.get("id");
+    if (!id) return;
+    customersApi.getById(id).then((cust) => setSelectedCustomer(cust)).catch(() => { });
+  }, [searchParams]);
+
+  const closeCustomer = () => {
+    setSelectedCustomer(null);
+    if (searchParams.get("id")) router.replace("/erp/customers");
+  };
 
   const loadCustomers = useCallback(async () => {
     setLoading(true);
@@ -490,7 +505,7 @@ export default function CustomersPage() {
                 </h3>
               </div>
               <button
-                onClick={() => setSelectedCustomer(null)}
+                onClick={closeCustomer}
                 className="w-10 h-10 -mr-2 rounded-lg flex items-center justify-center text-mute hover:text-ink hover:bg-ivory-deep"
               >
                 <X className="w-5 h-5" />
@@ -557,7 +572,7 @@ export default function CustomersPage() {
             <div className="flex items-center gap-2 pt-2 border-t border-line">
               <Link
                 href={`/erp/bookings?q=${selectedCustomer.phone}`}
-                onClick={() => setSelectedCustomer(null)}
+                onClick={closeCustomer}
                 className="flex-1 py-2.5 bg-ivory hover:bg-ivory-deep text-ink-soft border border-line font-semibold rounded-xl text-center text-xs transition-colors"
               >
                 Booking History
@@ -566,7 +581,7 @@ export default function CustomersPage() {
                 href={`/erp/bookings/new?customerId=${selectedCustomer.id}&name=${encodeURIComponent(
                   selectedCustomer.name
                 )}&phone=${getCleanPhone(selectedCustomer.phone)}`}
-                onClick={() => setSelectedCustomer(null)}
+                onClick={closeCustomer}
                 className="flex-1 py-2.5 bg-plum hover:bg-plum-dark text-white font-semibold rounded-xl text-center text-xs shadow-xs transition-colors"
               >
                 Create Booking
@@ -728,5 +743,13 @@ export default function CustomersPage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function CustomersPage() {
+  return (
+    <Suspense fallback={<div className="p-8 text-center text-xs text-[#8C8499]">Loading customers...</div>}>
+      <CustomersContent />
+    </Suspense>
   );
 }

@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, Suspense } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import {
   Shirt,
   Search,
@@ -30,8 +30,8 @@ import { CostumeThumb } from "@/components/ui/CostumeThumb";
 import type { GarmentDto, GarmentStatus } from "@/types/api";
 import { useAuth } from "@/context/AuthContext";
 
-export default function InventoryPage() {
-  const router = useRouter();
+function InventoryContent() {
+  const searchParams = useSearchParams();
   const { isAdmin } = useAuth();
 
   const [garments, setGarments] = useState<GarmentDto[]>([]);
@@ -67,6 +67,16 @@ export default function InventoryPage() {
   const [rack, setRack] = useState("Rack A-01");
   const [shelf, setShelf] = useState("Shelf 1");
   const [description, setDescription] = useState("");
+
+  // Deep link from the header search / other pages: /erp/inventory?sku=LF-001
+  useEffect(() => {
+    const sku = searchParams.get("sku");
+    if (sku) {
+      setSearchTerm(sku);
+      setSelectedCategory("ALL");
+      setSelectedStatus("ALL");
+    }
+  }, [searchParams]);
 
   const loadGarments = useCallback(async () => {
     setLoading(true);
@@ -387,12 +397,21 @@ export default function InventoryPage() {
                     >
                       Details
                     </Link>
-                    <Link
-                      href={`/erp/bookings/new?sku=${g.id}`}
-                      className="min-h-10 flex items-center justify-center bg-plum hover:bg-plum-dark text-white font-semibold rounded-lg text-[11px] transition-colors"
-                    >
-                      Book Now
-                    </Link>
+                    {g.status === "UNAVAILABLE" ? (
+                      <span
+                        aria-disabled="true"
+                        className="min-h-10 flex items-center justify-center bg-stone-100 text-stone-400 font-semibold rounded-lg text-[11px] cursor-not-allowed"
+                      >
+                        Retired
+                      </span>
+                    ) : (
+                      <Link
+                        href={`/erp/bookings/new?sku=${g.id}`}
+                        className="min-h-10 flex items-center justify-center bg-plum hover:bg-plum-dark text-white font-semibold rounded-lg text-[11px] transition-colors"
+                      >
+                        Book Now
+                      </Link>
+                    )}
                   </div>
                 </div>
               </div>
@@ -458,12 +477,21 @@ export default function InventoryPage() {
                         >
                           Details
                         </Link>
-                        <Link
-                          href={`/erp/bookings/new?sku=${g.id}`}
-                          className="px-3 min-h-10 inline-flex items-center bg-plum hover:bg-plum-dark text-white font-semibold rounded-lg text-[11px] transition-colors"
-                        >
-                          Book
-                        </Link>
+                        {g.status === "UNAVAILABLE" ? (
+                          <span
+                            aria-disabled="true"
+                            className="px-3 min-h-10 inline-flex items-center bg-stone-100 text-stone-400 font-semibold rounded-lg text-[11px] cursor-not-allowed"
+                          >
+                            Retired
+                          </span>
+                        ) : (
+                          <Link
+                            href={`/erp/bookings/new?sku=${g.id}`}
+                            className="px-3 min-h-10 inline-flex items-center bg-plum hover:bg-plum-dark text-white font-semibold rounded-lg text-[11px] transition-colors"
+                          >
+                            Book
+                          </Link>
+                        )}
                       </div>
                     </td>
                   </tr>
@@ -525,14 +553,14 @@ export default function InventoryPage() {
                 <button
                   type="button"
                   onClick={() => setEditingRackGarment(null)}
-                  className="flex-1 py-2 rounded-xl border border-stone-200 text-stone-600 font-semibold"
+                  className="flex-1 min-h-11 rounded-xl border border-stone-200 text-stone-600 font-semibold"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={savingLocation}
-                  className="flex-1 py-2 bg-plum text-white rounded-xl font-semibold shadow-xs flex items-center justify-center gap-1.5"
+                  className="flex-1 min-h-11 bg-plum text-white rounded-xl font-semibold shadow-xs flex items-center justify-center gap-1.5"
                 >
                   {savingLocation ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
                   <span>Save Location</span>
@@ -744,14 +772,14 @@ export default function InventoryPage() {
                   setShowAddModal(false);
                   setAddError(null);
                 }}
-                  className="flex-1 py-2.5 rounded-xl border border-stone-200 text-stone-700 font-semibold"
+                  className="flex-1 min-h-11 rounded-xl border border-stone-200 text-stone-700 font-semibold"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={creating}
-                  className="flex-1 py-2.5 bg-plum hover:bg-plum-dark text-white rounded-xl font-semibold shadow-xs flex items-center justify-center gap-1.5"
+                  className="flex-1 min-h-11 bg-plum hover:bg-plum-dark text-white rounded-xl font-semibold shadow-xs flex items-center justify-center gap-1.5"
                 >
                   {creating ? (
                     <>
@@ -771,5 +799,13 @@ export default function InventoryPage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function InventoryPage() {
+  return (
+    <Suspense fallback={<div className="p-8 text-center text-xs text-[#8C8499]">Loading inventory...</div>}>
+      <InventoryContent />
+    </Suspense>
   );
 }
