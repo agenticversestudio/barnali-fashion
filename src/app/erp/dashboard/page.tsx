@@ -31,6 +31,7 @@ import { addDaysISO, daysBetween, localISO, relativeDays, waLink } from "@/lib/d
 import { formatTrialReminderWhatsApp, formatPackingReadyWhatsApp } from "@/lib/whatsappReceipt";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { StatCard } from "@/components/ui/StatCard";
+import { CostumeCalendar } from "@/components/dashboard/CostumeCalendar";
 import type { AlertDto, BookingDto, GarmentDto, SyncStatus } from "@/types/api";
 import { useAuth } from "@/context/AuthContext";
 
@@ -143,8 +144,6 @@ export default function DashboardPage() {
       return { date, chips };
     });
   }, [bookings, todayStr]);
-
-  const weekHasAny = week.some((d) => d.chips.length > 0);
 
   return (
     <div className="space-y-5 md:space-y-6 animate-in fade-in">
@@ -443,76 +442,7 @@ export default function DashboardPage() {
       </section>
 
       {/* Costume calendar strip */}
-      <section className="surface p-5" aria-label="Costume calendar, next 7 days">
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <span className="eyebrow text-[#7C3AED]">NEXT 7 DAYS</span>
-            <h2 className="section-title text-lg text-[#18141E] mt-0.5">Costume Calendar</h2>
-          </div>
-          <div className="hidden sm:flex items-center gap-3 text-[11px] text-[#5B5566]">
-            <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-[#D97706]" />Pickup</span>
-            <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-[#0284C7]" />Return due</span>
-          </div>
-        </div>
-
-        <div className="mt-4 -mx-1 overflow-x-auto pb-1">
-          <div className="grid grid-flow-col auto-cols-[minmax(7.5rem,1fr)] gap-2.5 px-1 min-w-max md:min-w-0 md:grid-flow-row md:grid-cols-7 md:auto-cols-auto">
-            {week.map((d, i) => {
-              const dt = new Date(+d.date.slice(0, 4), +d.date.slice(5, 7) - 1, +d.date.slice(8, 10));
-              const isToday = i === 0;
-              return (
-                <div
-                  key={d.date}
-                  className={cn(
-                    "rounded-2xl border p-3 min-h-24 flex flex-col gap-2 transition-all",
-                    isToday
-                      ? "bg-gradient-to-br from-[#BE123C] to-[#7C3AED] text-white border-transparent shadow-md"
-                      : "bg-[#F8F6FA] border-[#E8E2F0]"
-                  )}
-                >
-                  <div className="flex items-baseline justify-between">
-                    <span className={cn("text-[10px] font-bold uppercase tracking-wider", isToday ? "text-white/85" : "text-[#8C8499]")}>
-                      {isToday ? "Today" : dt.toLocaleDateString("en-IN", { weekday: "short" })}
-                    </span>
-                    <span className={cn("num text-xs font-bold", isToday ? "text-white" : "text-[#18141E]")}>{dt.getDate()}</span>
-                  </div>
-                  <div className="flex flex-wrap gap-1">
-                    {d.chips.slice(0, 6).map((c, k) => (
-                      <Link
-                        key={`${c.bookingId}-${c.code}-${k}`}
-                        href={`/erp/bookings?orderId=${c.bookingId}`}
-                        title={`${c.kind === "pickup" ? "Pickup" : "Return due"}: ${c.name}`}
-                        className={cn(
-                          "text-[10px] font-semibold px-2 py-1 rounded-lg border w-full block leading-tight",
-                          isToday
-                            ? "bg-white/20 text-white border-white/30 hover:bg-white/30"
-                            : c.kind === "pickup"
-                              ? "bg-[#FEF3C7] text-[#92400E] border-[#FDE68A]"
-                              : "bg-[#E0F2FE] text-[#075985] border-[#BAE6FD]"
-                        )}
-                      >
-                        <span className="num block">{c.code}</span>
-                        <span className="block font-medium truncate opacity-80">{c.name}</span>
-                      </Link>
-                    ))}
-                    {d.chips.length > 6 && (
-                      <span className={cn("num text-[10px] self-center", isToday ? "text-white/80" : "text-[#8C8499]")}>
-                        +{d.chips.length - 6}
-                      </span>
-                    )}
-                    {d.chips.length === 0 && (
-                      <span className={cn("text-[10px]", isToday ? "text-white/60" : "text-[#8C8499]/70")}>free</span>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-        {!weekHasAny && !loading && (
-          <p className="text-[11px] text-[#8C8499] mt-3">No pickups or returns scheduled this week.</p>
-        )}
-      </section>
+      <CostumeCalendar week={week} loading={loading} />
 
       {/* Multi-color Wardrobe Ledger (6-state stock bar) */}
       <section className="surface p-5" aria-label="Inventory by state">
