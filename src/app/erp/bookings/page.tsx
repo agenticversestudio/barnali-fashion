@@ -229,6 +229,50 @@ function BookingsContent() {
     if (searchParams.get("orderId")) router.replace("/erp/bookings");
   };
 
+  // Reschedule (admin only)
+  const [rescheduleOrder, setRescheduleOrder] = useState<BookingDto | null>(null);
+  const [rsPickup, setRsPickup] = useState("");
+  const [rsReturn, setRsReturn] = useState("");
+  const [rsReason, setRsReason] = useState("");
+  const [rsError, setRsError] = useState<string | null>(null);
+  const [rsSaving, setRsSaving] = useState(false);
+
+  const openReschedule = (b: BookingDto) => {
+    setRescheduleOrder(b);
+    setRsPickup(b.pickupDate);
+    setRsReturn(b.returnDueDate);
+    setRsReason("");
+    setRsError(null);
+  };
+
+  const submitReschedule = async () => {
+    if (!rescheduleOrder) return;
+    if (!rsReason.trim()) {
+      setRsError("Give a reason (kept in the audit log).");
+      return;
+    }
+    if (rsReturn < rsPickup) {
+      setRsError("Return date cannot be before the pickup date.");
+      return;
+    }
+    setRsSaving(true);
+    setRsError(null);
+    try {
+      const updated = await bookingsApi.reschedule(rescheduleOrder.id, {
+        pickupDate: rsPickup,
+        returnDueDate: rsReturn,
+        reason: rsReason.trim(),
+      });
+      setRescheduleOrder(null);
+      setSelectedOrder(updated);
+      await loadBookings();
+    } catch (err: any) {
+      setRsError(err?.message || "Could not reschedule this booking");
+    } finally {
+      setRsSaving(false);
+    }
+  };
+
   const [copiedReceipt, setCopiedReceipt] = useState(false);
   const copyReceipt = async () => {
     if (!whatsappReceipt) return;
@@ -1035,14 +1079,25 @@ function BookingsContent() {
             </div>
 
             <div className="flex items-center justify-between pt-3 border-t border-stone-100">
-              {isAdmin && selectedOrder.status === "CONFIRMED" && (
-                <button
-                  onClick={() => handleCancelBooking(selectedOrder.id)}
-                  className="px-3 min-h-11 bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold rounded-xl text-xs flex items-center gap-1.5"
-                >
-                  <Ban className="w-3.5 h-3.5" />
-                  <span>Cancel Booking</span>
-                </button>
+              {isAdmin && (selectedOrder.status === "CONFIRMED" || selectedOrder.status === "OUT_ON_RENT") && (
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => openReschedule(selectedOrder)}
+                    className="px-3 min-h-11 bg-amber-50 hover:bg-amber-100 text-amber-800 font-semibold rounded-xl text-xs flex items-center gap-1.5"
+                  >
+                    <Calendar className="w-3.5 h-3.5" />
+                    <span>Reschedule</span>
+                  </button>
+                  {selectedOrder.status === "CONFIRMED" && (
+                    <button
+                      onClick={() => handleCancelBooking(selectedOrder.id)}
+                      className="px-3 min-h-11 bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold rounded-xl text-xs flex items-center gap-1.5"
+                    >
+                      <Ban className="w-3.5 h-3.5" />
+                      <span>Cancel Booking</span>
+                    </button>
+                  )}
+                </div>
               )}
 
               <div className="ml-auto flex items-center gap-2">
@@ -1065,6 +1120,76 @@ function BookingsContent() {
                   Print Invoice
                 </Link>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+      {/* RESCHEDULE MODAL (admin) */}
+      {rescheduleOrder && (
+        <div className="fixed inset-0 bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-4 z-[60] animate-in fade-in">
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 border border-line shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+            <div>
+              <span className="num text-xs text-plum font-bold">{rescheduleOrder.id}</span>
+              <h3 className="font-serif font-bold text-lg text-stone-900">Reschedule booking</h3>
+              <p className="text-[11px] text-stone-500 mt-1">
+                Every costume is re-checked against other bookings (1-day buffer). Currently {formatDate(rescheduleOrder.pickupDate)} to{" "}
+                {formatDate(rescheduleOrder.returnDueDate)}.
+              </p>
+            </div>
+            <div className="grid grid-cols-2 gap-3 text-xs">
+              <label className="block">
+                <span className="block text-[11px] font-bold text-stone-700 uppercase mb-1">Pickup</span>
+                <input
+                  type="date"
+                  value={rsPickup}
+                  min={todayIST()}
+                  disabled={rescheduleOrder.status === "OUT_ON_RENT"}
+                  onChange={(e) => setRsPickup(e.target.value)}
+                  className="w-full p-2.5 min-h-11 bg-ivory border border-line rounded-xl disabled:opacity-60"
+                />
+              </label>
+              <label className="block">
+                <span className="block text-[11px] font-bold text-stone-700 uppercase mb-1">Return due</span>
+                <input
+                  type="date"
+                  value={rsReturn}
+                  min={rsPickup}
+                  onChange={(e) => setRsReturn(e.target.value)}
+                  className="w-full p-2.5 min-h-11 bg-ivory border border-line rounded-xl"
+                />
+              </label>
+            </div>
+            {rescheduleOrder.status === "OUT_ON_RENT" && (
+              <p className="text-[11px] text-stone-500">Already out on rent: only the return date can change.</p>
+            )}
+            <input
+              type="text"
+              value={rsReason}
+              onChange={(e) => setRsReason(e.target.value)}
+              maxLength={300}
+              placeholder="Reason, e.g. event date moved / customer asked for 2 more days"
+              className="w-full p-2.5 min-h-11 bg-ivory border border-line rounded-xl text-xs"
+            />
+            {rsError && (
+              <div role="alert" className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-800 text-xs">
+                {rsError}
+              </div>
+            )}
+            <div className="flex justify-end gap-2">
+              <button
+                onClick={() => setRescheduleOrder(null)}
+                className="px-4 min-h-11 rounded-xl border border-stone-200 text-stone-700 font-semibold text-xs"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={submitReschedule}
+                disabled={rsSaving}
+                className="px-4 min-h-11 rounded-xl bg-plum hover:bg-plum-dark text-white font-bold text-xs flex items-center gap-2"
+              >
+                {rsSaving && <Loader2 className="w-4 h-4 animate-spin" />}
+                <span>Save new dates</span>
+              </button>
             </div>
           </div>
         </div>

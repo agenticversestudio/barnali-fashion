@@ -1,11 +1,12 @@
 import type { BookingDto, NextAction, PayMode, ReturnResponse, SessionUser } from "@/types/api";
 import { audit } from "../audit";
-import { tx, type Exec } from "../db";
-import { fail } from "../http";
+import { db, tx, type Exec } from "../db";
+import { fail, isConflictError } from "../http";
 import { nextCounter, pad, todayIST } from "../ids";
-import { depositStatusAfter, lateDays, settle } from "../pricing";
+import { daysBetween, depositStatusAfter, lateDays, settle } from "../pricing";
 import { PAY_MODES, int, obj, reqDate, reqInt, reqOneOf, str, strArray } from "../validate";
-import { getBookingDto, getBookingRow, getSetting, totalPaidIn } from "./bookings";
+import { MAX_DAYS } from "./bookingOps";
+import { conflictError, findConflicts, getBookingDto, getBookingRow, getSetting, totalPaidIn } from "./bookings";
 import { closedOn } from "./cash";
 
 const grand = (r: { rental_total: unknown; deposit_total: unknown; dry_clean_charge: unknown; transit_charge: unknown }) =>
@@ -195,6 +196,49 @@ export async function cancelBooking(admin: SessionUser, id: string, b: Record<st
     if (refund && refund.amount > 0) await insertPayment(x, id, "REFUND", refund.amount, refund.mode, "Advance refund on cancellation", admin.id);
     await audit(x, admin.id, "booking.cancel", "booking", id, { status: "CONFIRMED", paid }, { status: "CANCELLED", refunded: refund?.amount ?? 0, advanceKept: paid - (refund?.amount ?? 0), reason });
   });
+  return getBookingDto(id);
+}
+
+// ---------------------------------------------------------------- reschedule (admin)
+/**
+ * Move a booking's dates. CONFIRMED: both dates may move (not into the past). OUT_ON_RENT: only the return date may move
+ * (an extension or an agreed early return); the pickup already happened. The database overlap trigger re-checks every garment.
+ */
+export async function rescheduleBooking(admin: SessionUser, id: string, b: Record<string, unknown>): Promise<BookingDto> {
+  const pickup = reqDate(b, "pickupDate");
+  const due = reqDate(b, "returnDueDate");
+  const reason = str(b, "reason", { max: 300 })!;
+  if (due < pickup) fail("VALIDATION", "returnDueDate must not be before pickupDate", { field: "returnDueDate" });
+  if (daysBetween(pickup, due) + 1 > MAX_DAYS) fail("VALIDATION", `Rental cannot be longer than ${MAX_DAYS} days`, { field: "returnDueDate" });
+
+  let garmentIds: string[] = [];
+  try {
+    await tx(async (x) => {
+      const row = await getBookingRow(id, x);
+      const status = String(row.status);
+      if (status !== "CONFIRMED" && status !== "OUT_ON_RENT") fail("RULE", `A ${status} booking cannot be rescheduled`);
+      if (status === "OUT_ON_RENT" && pickup !== String(row.pickup_date))
+        fail("RULE", "This booking is already out on rent: only the return date can change", { field: "pickupDate" });
+      if (status === "CONFIRMED" && pickup < todayIST()) fail("VALIDATION", "pickupDate is in the past", { field: "pickupDate" });
+      if (pickup === String(row.pickup_date) && due === String(row.return_due_date)) fail("RULE", "The dates are unchanged");
+
+      garmentIds = (await bookingGarments(x, id)).map((g) => g.id);
+      // the trigger raises GARMENT_CONFLICT here if any garment is held by another active booking in the new window
+      await x.execute({ sql: "UPDATE booking_items SET pickup_date=?, return_due_date=? WHERE booking_id=? AND active=1", args: [pickup, due, id] });
+      await x.execute({
+        sql: "UPDATE bookings SET pickup_date=?, return_due_date=?, updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?",
+        args: [pickup, due, id],
+      });
+      await audit(
+        x, admin.id, "booking.reschedule", "booking", id,
+        { pickup: row.pickup_date, due: row.return_due_date },
+        { pickup, due, reason },
+      );
+    });
+  } catch (e) {
+    if (isConflictError(e)) throw conflictError(await findConflicts(db(), garmentIds, pickup, due, id));
+    throw e;
+  }
   return getBookingDto(id);
 }
 

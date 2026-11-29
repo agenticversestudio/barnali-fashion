@@ -194,6 +194,7 @@ export interface Settlement {
   lateDays: number; lateFee: number; deductions: number; refund: number; additionalDue: number; depositStatus: DepositStatus;
 }
 export interface ReturnResponse { booking: BookingDto; settlement: Settlement }
+export interface RescheduleRequest { pickupDate: string; returnDueDate: string; reason: string }
 export interface CancelRequest { reason?: string; refundAdvance?: { amount: number; mode: PayMode } }
 export interface UpdateBookingRequest { // money fields: admin only, audited
   eventName?: string; eventDate?: string; notes?: string; dryCleanCharge?: number; transitCharge?: number;

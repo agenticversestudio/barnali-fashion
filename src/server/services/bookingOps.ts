@@ -9,7 +9,7 @@ import { conflictError, findConflicts, getBookingDto } from "./bookings";
 import { closedOn } from "./cash";
 import type { Row } from "@tursodatabase/serverless/compat";
 
-const MAX_DAYS = 30;
+export const MAX_DAYS = 30;
 const MAX_GARMENTS = 20;
 const NOT_BOOKABLE = ["DAMAGED_REPAIR", "UNAVAILABLE"];
 

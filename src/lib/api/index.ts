@@ -41,6 +41,7 @@ import type {
   CashClosingDto,
   CashTodayDto,
   CloseCashRequest,
+  RescheduleRequest,
   ReportSummary,
   SyncStatus,
   SettingsDto,
@@ -161,6 +162,9 @@ export const bookingsApi = {
   addPayment: (id: string, data: AddPaymentRequest) => unwrap<BookingDto>(api.post(`/bookings/${id}/payments`, data), "booking"),
 
   cancel: (id: string, data: CancelRequest) => unwrap<BookingDto>(api.post(`/bookings/${id}/cancel`, data), "booking"),
+
+  reschedule: (id: string, data: RescheduleRequest) =>
+    unwrap<BookingDto>(api.post(`/bookings/${id}/reschedule`, data), "booking"),
 };
 
 // ======================== CARE ========================
