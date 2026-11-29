@@ -27,7 +27,7 @@ import {
 } from "lucide-react";
 import { alertsApi, bookingsApi, garmentsApi, syncApi } from "@/lib/api";
 import { formatDate, formatINR, cn, plural } from "@/lib/utils";
-import { addDaysISO, daysBetween, localISO, relativeDays, waLink } from "@/lib/dates";
+import { addDaysISO, daysBetween, todayIST, relativeDays, waLink } from "@/lib/dates";
 import { formatTrialReminderWhatsApp, formatPackingReadyWhatsApp } from "@/lib/whatsappReceipt";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { StatCard } from "@/components/ui/StatCard";
@@ -85,7 +85,7 @@ export default function DashboardPage() {
   }, [loadDashboardData]);
 
   useEffect(() => {
-    setTodayStr(localISO());
+    setTodayStr(todayIST());
   }, []);
 
   const handleSyncNow = async () => {

@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { bookingsApi } from "@/lib/api";
 import { formatINR, formatDate } from "@/lib/utils";
+import { todayIST } from "@/lib/dates";
 import { formatWhatsAppReceipt, buildWhatsAppLink } from "@/lib/whatsappReceipt";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import type { BookingDto, NextAction, Settlement } from "@/types/api";
@@ -27,10 +28,6 @@ import { useAuth } from "@/context/AuthContext";
 import { PhotoCapture } from "@/components/operations/PhotoCapture";
 import { AddPaymentModal } from "@/components/operations/AddPaymentModal";
 import { EmptyState } from "@/components/ui/EmptyState";
-
-function localISO(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
 
 const NEXT_LABEL: Record<NextAction, string> = {
   AVAILABLE: "Back to rack",
@@ -69,7 +66,7 @@ function ReturnsCounterContent() {
   const [extraPaymentAmount, setExtraPaymentAmount] = useState<number>(0);
 
   useEffect(() => {
-    const d = localISO(new Date());
+    const d = todayIST();
     setToday(d);
     setActualReturnDate(d);
   }, []);
@@ -88,7 +85,7 @@ function ReturnsCounterContent() {
     setRefundPayMode("CASH");
     setPhotoIds([]);
     setActionError(null);
-    setActualReturnDate(localISO(new Date()));
+    setActualReturnDate(todayIST());
   }, []);
 
   const selectBooking = (b: BookingDto | null) => {

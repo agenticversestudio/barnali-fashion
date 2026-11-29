@@ -26,7 +26,7 @@ import {
 } from "lucide-react";
 import { bookingsApi } from "@/lib/api";
 import { formatINR, formatDate, plural } from "@/lib/utils";
-import { localISO } from "@/lib/dates";
+import { todayIST } from "@/lib/dates";
 import { formatWhatsAppReceipt, buildWhatsAppLink } from "@/lib/whatsappReceipt";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -61,7 +61,7 @@ function BookingsContent() {
   const [damageCharge, setDamageCharge] = useState<number>(0);
 
   useEffect(() => {
-    setActualReturnDate(localISO());
+    setActualReturnDate(todayIST());
   }, []);
   const [cleaningCharge, setCleaningCharge] = useState<number>(0);
   const [returnNotes, setReturnNotes] = useState("");
@@ -279,7 +279,7 @@ function BookingsContent() {
             onClick={() => {
               setReturnBooking(b);
               setReturnPhotoIds([]);
-              setActualReturnDate(localISO());
+              setActualReturnDate(todayIST());
               setDamageCharge(0);
               setCleaningCharge(0);
               setReturnNotes("");

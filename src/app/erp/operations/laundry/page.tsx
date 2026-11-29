@@ -21,7 +21,7 @@ import { careApi, garmentsApi } from "@/lib/api";
 import { formatINR, formatDate, plural } from "@/lib/utils";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { StatCard } from "@/components/ui/StatCard";
-import { addDaysISO, daysBetween, localISO } from "@/lib/dates";
+import { addDaysISO, daysBetween, todayIST } from "@/lib/dates";
 import type { CareJobDto, CareKind, GarmentDto } from "@/types/api";
 
 export default function StitchingAndDryCleanPage() {
@@ -53,8 +53,8 @@ export default function StitchingAndDryCleanPage() {
   const [rcvDate, setRcvDate] = useState("");
 
   useEffect(() => {
-    const nowStr = localISO();
-    const inThreeDays = addDaysISO(localISO(), 3);
+    const nowStr = todayIST();
+    const inThreeDays = addDaysISO(todayIST(), 3);
     setOutDate(nowStr);
     setRcvDate(nowStr);
     setExpectedDate(inThreeDays);
@@ -157,7 +157,7 @@ export default function StitchingAndDryCleanPage() {
 
   const [todayStr, setTodayStr] = useState("");
   useEffect(() => {
-    setTodayStr(localISO());
+    setTodayStr(todayIST());
   }, []);
   const outJobs = outJobsAll;
   const overdueCount = outJobs.filter((j) => j.isOverdue).length;

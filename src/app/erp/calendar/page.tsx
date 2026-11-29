@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import { garmentsApi } from "@/lib/api";
 import { formatDate, formatINR } from "@/lib/utils";
-import { localISO } from "@/lib/dates";
+import { todayIST } from "@/lib/dates";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import type { AvailabilityRow } from "@/types/api";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -37,10 +37,11 @@ export default function AvailabilityCalendarPage() {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    const now = new Date();
-    setYear(now.getFullYear());
-    setMonth(now.getMonth() + 1);
-    setTodayStr(localISO(now));
+    // India date, not the device clock: the matrix and "today" marker must flip at midnight IST
+    const today = todayIST();
+    setYear(+today.slice(0, 4));
+    setMonth(+today.slice(5, 7));
+    setTodayStr(today);
     setReady(true);
   }, []);
   const [selectedCell, setSelectedCell] = useState<{

@@ -14,6 +14,7 @@ import {
 import { reportsApi } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { formatINR } from "@/lib/utils";
+import { todayIST } from "@/lib/dates";
 import type { ReportSummary } from "@/types/api";
 import { EmptyState } from "@/components/ui/EmptyState";
 
@@ -26,13 +27,6 @@ const CSV_EXPORTS: { type: CsvType; label: string }[] = [
   { type: "customers", label: "Customers" },
   { type: "cashclosings", label: "Cash Closings" },
 ];
-
-/** Local calendar date as YYYY-MM-DD (toISOString would shift it by the UTC offset around midnight). */
-function localISO(d: Date): string {
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${d.getFullYear()}-${m}-${day}`;
-}
 
 export default function ReportsPage() {
   const { isAdmin, loading: authLoading } = useAuth();
@@ -73,9 +67,8 @@ export default function ReportsPage() {
       setLoading(false);
       return;
     }
-    const now = new Date();
-    const start = localISO(new Date(now.getFullYear(), now.getMonth(), 1));
-    const today = localISO(now);
+    const today = todayIST();
+    const start = `${today.slice(0, 8)}01`;
     setFromDate(start);
     setToDate(today);
     loadSummary(start, today);
@@ -101,7 +94,7 @@ export default function ReportsPage() {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `barnali-${type}-${localISO(new Date())}.csv`;
+      a.download = `barnali-${type}-${todayIST()}.csv`;
       document.body.appendChild(a);
       a.click();
       a.remove();

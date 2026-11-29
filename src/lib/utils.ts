@@ -20,7 +20,9 @@ export function formatINR(amount: number): string {
 
 export function formatDate(dateString: string): string {
   if (!dateString) return "-";
-  const date = new Date(dateString);
+  // "YYYY-MM-DD" is a calendar date: build it from its parts so it never shifts by the device's UTC offset
+  const ymd = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateString);
+  const date = ymd ? new Date(+ymd[1], +ymd[2] - 1, +ymd[3]) : new Date(dateString);
   return date.toLocaleDateString("en-IN", {
     day: "numeric",
     month: "short",

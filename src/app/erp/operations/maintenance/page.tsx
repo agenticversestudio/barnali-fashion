@@ -16,12 +16,9 @@ import {
 } from "lucide-react";
 import { careApi, garmentsApi } from "@/lib/api";
 import { formatINR, formatDate } from "@/lib/utils";
+import { addDaysISO, todayIST } from "@/lib/dates";
 import type { CareJobDto, GarmentDto } from "@/types/api";
 import { EmptyState } from "@/components/ui/EmptyState";
-
-function localISO(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
 
 type ReceiveNext = "AVAILABLE" | "RETURNED_CLEANING" | "DAMAGED_REPAIR";
 
@@ -52,11 +49,10 @@ function MaintenanceContent() {
   const [receiving, setReceiving] = useState(false);
 
   const resetCreateForm = useCallback(() => {
-    const today = new Date();
     setSubType("Waist / Blouse Alteration");
     setVendorName("In-House Master Salim (Boutique Tailor)");
-    setOutDate(localISO(today));
-    setExpectedDate(localISO(new Date(today.getTime() + 86400000 * 2)));
+    setOutDate(todayIST());
+    setExpectedDate(addDaysISO(todayIST(), 2));
     setCost("200");
     setNotes("");
     setFormError(null);
@@ -149,7 +145,7 @@ function MaintenanceContent() {
     setReceiving(true);
     try {
       await careApi.receive(receiveJob.id, {
-        rcvDate: localISO(new Date()),
+        rcvDate: todayIST(),
         cost: amount,
         nextStatus: rcvNext,
       });

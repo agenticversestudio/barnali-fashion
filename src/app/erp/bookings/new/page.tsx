@@ -24,7 +24,7 @@ import {
 } from "lucide-react";
 import { bookingsApi, customersApi, garmentsApi } from "@/lib/api";
 import { formatINR } from "@/lib/utils";
-import { localISO, addDaysISO } from "@/lib/dates";
+import { todayIST, addDaysISO } from "@/lib/dates";
 import { buildWhatsAppLink, getGarmentEmoji } from "@/lib/whatsappReceipt";
 import type { CustomerDto, GarmentDto, QuoteResponse, PayMode, ConflictInfo } from "@/types/api";
 
@@ -61,10 +61,10 @@ function NewBookingWizardContent() {
   const [today, setToday] = useState("");
 
   useEffect(() => {
-    const todayStr = localISO();
-    const tomorrow = addDaysISO(localISO(), 1);
-    const inTwoDays = addDaysISO(localISO(), 2);
-    const inFourDays = addDaysISO(localISO(), 4);
+    const todayStr = todayIST();
+    const tomorrow = addDaysISO(todayIST(), 1);
+    const inTwoDays = addDaysISO(todayIST(), 2);
+    const inFourDays = addDaysISO(todayIST(), 4);
     setToday(todayStr);
     setPickupDate(tomorrow);
     setEventDate(inTwoDays);
