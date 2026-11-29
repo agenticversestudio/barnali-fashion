@@ -16,6 +16,9 @@ export class ApiError extends Error {
 
 const BASE_URL = "/api/v1";
 
+/** Give up on a request after this long. */
+const REQUEST_TIMEOUT_MS = 30_000;
+
 export async function fetchApi<T>(
   path: string,
   options: RequestInit = {}
@@ -27,11 +30,38 @@ export async function fetchApi<T>(
     headers.set("Content-Type", "application/json");
   }
 
-  const res = await fetch(url, {
-    credentials: "same-origin",
-    ...options,
-    headers,
-  });
+  // A hung connection must not leave a spinner forever, and a dropped connection must not show "Failed to fetch".
+  const timeout = new AbortController();
+  const timer = setTimeout(() => timeout.abort(), REQUEST_TIMEOUT_MS);
+  const caller = options.signal;
+  if (caller) {
+    if (caller.aborted) timeout.abort();
+    else caller.addEventListener("abort", () => timeout.abort(), { once: true });
+  }
+
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      credentials: "same-origin",
+      ...options,
+      headers,
+      signal: timeout.signal,
+    });
+  } catch (e) {
+    if (caller?.aborted) throw e; // the caller cancelled on purpose
+    const method = (options.method || "GET").toUpperCase();
+    if (timeout.signal.aborted)
+      throw new ApiError(
+        "INTERNAL",
+        method === "GET"
+          ? "The server is taking too long to respond. Check your connection and try again."
+          : "The server did not respond in time. It may or may not have saved your change: check before trying again.",
+        0,
+      );
+    throw new ApiError("INTERNAL", "Cannot reach the server. Check your internet connection and try again.", 0);
+  } finally {
+    clearTimeout(timer);
+  }
 
   if (res.status === 204) {
     return {} as T;
