@@ -28,7 +28,7 @@ function MaintenanceContent() {
   const [loading, setLoading] = useState(true);
   const [showAddModal, setShowAddModal] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
+  const [notice, setNotice] = useState<{ kind: "ok" | "err" | "warn"; text: string } | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
 
   // Create form
@@ -144,21 +144,25 @@ function MaintenanceContent() {
 
     setReceiving(true);
     try {
-      await careApi.receive(receiveJob.id, {
+      const done = await careApi.receive(receiveJob.id, {
         rcvDate: todayIST(),
         cost: amount,
         nextStatus: rcvNext,
       });
       setReceiveJob(null);
-      setNotice({
-        kind: "ok",
-        text:
-          rcvNext === "AVAILABLE"
-            ? "Tailoring work completed. Garment is AVAILABLE again."
-            : rcvNext === "RETURNED_CLEANING"
-            ? "Tailoring work completed. Garment moved to cleaning."
-            : "Tailoring work recorded. Garment stays in DAMAGED / REPAIR.",
-      });
+      setNotice(
+        done.warning
+          ? { kind: "warn", text: `Tailoring work recorded. ${done.warning}` }
+          : {
+              kind: "ok",
+              text:
+                rcvNext === "AVAILABLE"
+                  ? "Tailoring work completed. Garment is AVAILABLE again."
+                  : rcvNext === "RETURNED_CLEANING"
+                  ? "Tailoring work completed. Garment moved to cleaning."
+                  : "Tailoring work recorded. Garment stays in DAMAGED / REPAIR.",
+            },
+      );
       await loadData();
     } catch (err: any) {
       setRcvError(err?.message || "Failed to complete care job");
@@ -198,7 +202,11 @@ function MaintenanceContent() {
         <div
           role={notice.kind === "ok" ? "status" : "alert"}
           className={`p-3 rounded-xl border text-xs flex items-center gap-2 ${
-            notice.kind === "ok" ? "bg-emerald-50 border-emerald-200 text-emerald-800" : "bg-rose-50 border-rose-200 text-rose-800"
+            notice.kind === "ok"
+              ? "bg-emerald-50 border-emerald-200 text-emerald-800"
+              : notice.kind === "warn"
+              ? "bg-amber-50 border-amber-200 text-amber-900"
+              : "bg-rose-50 border-rose-200 text-rose-800"
           }`}
         >
           {notice.kind === "ok" ? <CheckCircle2 className="w-4 h-4 shrink-0" /> : <AlertTriangle className="w-4 h-4 shrink-0" />}

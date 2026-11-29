@@ -206,11 +206,13 @@ export type CareKind = "STITCHING" | "DRY_CLEAN" | "REPAIR";
 export interface CareJobDto {
   id: string; garmentId: string; garmentName: string; bookingId?: string; kind: CareKind; vendorName: string; subType?: string;
   outDate: string; expectedDate?: string; rcvDate?: string; cost: number; notes?: string; status: "OUT" | "RECEIVED"; isOverdue: boolean;
+  /** set when receiving: something staff must act on (piece still in care, or a customer is waiting for it) */
+  warning?: string;
 }
 export interface CreateCareRequest {
   garmentId: string; kind: CareKind; vendorName: string; subType?: string; outDate: string; expectedDate?: string; cost?: number; notes?: string; bookingId?: string;
 }
-export interface ReceiveCareRequest { rcvDate: string; cost?: number; notes?: string; nextStatus: "AVAILABLE" | "RETURNED_CLEANING" | "DAMAGED_REPAIR" }
+export interface ReceiveCareRequest { rcvDate: string; cost?: number; notes?: string; nextStatus?: "AVAILABLE" | "RETURNED_CLEANING" | "DAMAGED_REPAIR" }
 
 // ---------- photos ----------
 export interface PresignRequest { garmentId?: string; kind: "MAIN" | "FRONT" | "BACK" | "DETAIL" | "HANDOVER" | "DAMAGE" | "STITCH_NOTE"; contentType: "image/webp" | "image/jpeg"; bytes: number }

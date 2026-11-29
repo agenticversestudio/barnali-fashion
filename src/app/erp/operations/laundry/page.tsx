@@ -49,6 +49,7 @@ export default function StitchingAndDryCleanPage() {
 
   // Receive Modal
   const [receiveJob, setReceiveJob] = useState<CareJobDto | null>(null);
+  const [receiveWarning, setReceiveWarning] = useState<string | null>(null);
   const [receiving, setReceiving] = useState(false);
   const [rcvDate, setRcvDate] = useState("");
 
@@ -135,11 +136,12 @@ export default function StitchingAndDryCleanPage() {
     if (!receiveJob) return;
     setReceiving(true);
     try {
-      await careApi.receive(receiveJob.id, {
+      const done = await careApi.receive(receiveJob.id, {
         rcvDate,
         nextStatus,
         cost: rcvCost ? Number(rcvCost) : undefined,
       });
+      setReceiveWarning(done.warning ?? null);
 
       closeReceiveModal();
       await loadData();
@@ -269,6 +271,14 @@ export default function StitchingAndDryCleanPage() {
           </button>
         </div>
       </div>
+
+      {receiveWarning && (
+        <div role="alert" className="p-3 rounded-xl border border-amber-200 bg-amber-50 text-amber-900 text-xs flex items-start gap-2">
+          <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+          <span>{receiveWarning}</span>
+          <button onClick={() => setReceiveWarning(null)} aria-label="Dismiss" className="ml-auto w-8 h-8 -mr-1 -mt-1 font-bold cursor-pointer">×</button>
+        </div>
+      )}
 
       {/* Vendor dispatch cards */}
       {loading ? (

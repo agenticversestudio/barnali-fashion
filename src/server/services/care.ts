@@ -3,6 +3,7 @@ import type { CareJobDto, CareKind, GarmentStatus, SessionUser } from "@/types/a
 import { db, tx } from "../db";
 import { fail } from "../http";
 import { nextCounter, pad, todayIST } from "../ids";
+import { addDays } from "../pricing";
 import { PAY_MODES, int, reqDate, reqInt, reqOneOf, str } from "../validate";
 import { getGarmentRow } from "./garments";
 
@@ -73,9 +74,11 @@ export async function createCare(user: SessionUser, b: Record<string, unknown>):
 
 export async function receiveCare(id: string, b: Record<string, unknown>): Promise<CareJobDto> {
   const rcv = reqDate(b, "rcvDate");
-  const next = reqOneOf(b, "nextStatus", ["AVAILABLE", "RETURNED_CLEANING", "DAMAGED_REPAIR"] as const);
+  // the piece goes back on the rack unless staff say it needs more work
+  const next = b.nextStatus === undefined ? "AVAILABLE" : reqOneOf(b, "nextStatus", ["AVAILABLE", "RETURNED_CLEANING", "DAMAGED_REPAIR"] as const);
   const cost = b.cost === undefined ? null : reqInt(b, "cost", { max: 10_000_000 });
   const notes = str(b, "notes", { optional: true, max: 1000 }) ?? null;
+  const warnings: string[] = [];
   await tx(async (x) => {
     const r = (await x.execute({ sql: "SELECT garment_id,status,out_date FROM care_jobs WHERE id=?", args: [id] })).rows[0];
     if (!r) fail("NOT_FOUND", "Care job not found");
@@ -87,8 +90,33 @@ export async function receiveCare(id: string, b: Record<string, unknown>): Promi
       args: [rcv, cost, notes, id],
     });
     const gid = String(r.garment_id);
-    const stillOut = (await x.execute({ sql: "SELECT 1 FROM care_jobs WHERE garment_id=? AND status='OUT' LIMIT 1", args: [gid] })).rows.length > 0;
-    if (!stillOut) await x.execute({ sql: "UPDATE garments SET status=?, updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND status='IN_CARE'", args: [next, gid] });
+    const stillOut = Number((await x.execute({ sql: "SELECT COUNT(*) n FROM care_jobs WHERE garment_id=? AND status='OUT'", args: [gid] })).rows[0].n);
+    const cur = String((await getGarmentRow(gid, x)).status);
+    let finalStatus = cur;
+    if (stillOut > 0) {
+      warnings.push(`${gid} still has ${stillOut} other care job(s) out, so it stays IN_CARE until they are received.`);
+    } else if (cur !== "IN_CARE") {
+      warnings.push(`${gid} is ${cur}, not IN_CARE, so its status was left as it is.`);
+    } else {
+      await x.execute({ sql: "UPDATE garments SET status=?, updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?", args: [next, gid] });
+      finalStatus = next;
+    }
+    // flag a piece that a customer is waiting for (pickup due within 24 hours, or already past due and never collected)
+    const due = (
+      await x.execute({
+        sql: `SELECT bi.booking_id, bi.pickup_date, c.name FROM booking_items bi
+              JOIN bookings b ON b.id = bi.booking_id JOIN customers c ON c.id = b.customer_id
+              WHERE bi.garment_id=? AND bi.active=1 AND b.status='CONFIRMED' AND bi.pickup_date <= ? ORDER BY bi.pickup_date LIMIT 1`,
+        args: [gid, addDays(todayIST(), 1)],
+      })
+    ).rows[0];
+    if (due)
+      warnings.push(
+        `${gid} is booked by ${due.name} (${due.booking_id}) for pickup on ${due.pickup_date}. ` +
+          (finalStatus === "AVAILABLE" ? "Make sure it is pressed and ready." : `It is ${finalStatus}, so it cannot be handed over: fix it in time or reschedule the booking.`),
+      );
   });
-  return one(id);
+  const job = await one(id);
+  if (warnings.length) job.warning = warnings.join(" ");
+  return job;
 }
