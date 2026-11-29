@@ -527,6 +527,7 @@ function InventoryContent() {
                     <CostumeThumb
                       src={g.mainPhotoUrl}
                       alt={g.name}
+                      code={g.id}
                       className="w-full h-full"
                     />
                   </div>
@@ -633,6 +634,7 @@ function InventoryContent() {
                         <CostumeThumb
                           src={g.mainPhotoUrl}
                           alt={g.name}
+                          code={g.id}
                           className="w-12 h-14 rounded-lg border border-line shrink-0"
                         />
                         <div className="min-w-0">
