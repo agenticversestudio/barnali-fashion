@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
+import { useRouter } from "next/navigation";
 import {
   ShieldCheck,
   UserCheck,
@@ -19,7 +20,8 @@ import type { UserDto, Role } from "@/types/api";
 import { useAuth } from "@/context/AuthContext";
 
 export default function StaffPage() {
-  const { user: currentUser, isAdmin } = useAuth();
+  const router = useRouter();
+  const { user: currentUser, isAdmin, loading: authLoading } = useAuth();
   const [users, setUsers] = useState<UserDto[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -52,8 +54,13 @@ export default function StaffPage() {
   }, []);
 
   useEffect(() => {
+    if (authLoading) return;
+    if (!isAdmin) {
+      router.replace("/erp/dashboard");
+      return;
+    }
     loadUsers();
-  }, [loadUsers]);
+  }, [authLoading, isAdmin, loadUsers, router]);
 
   const handleCreateUser = async (e: React.FormEvent) => {
     e.preventDefault();

@@ -37,9 +37,6 @@ function LoginContent() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Discreet quick-fill feedback
-  const [quickFilledRole, setQuickFilledRole] = useState<string | null>(null);
-
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!username.trim() || !password) {
@@ -59,20 +56,6 @@ function LoginContent() {
     } finally {
       setLoading(false);
     }
-  };
-
-  const handleQuickFill = (role: "admin" | "staff") => {
-    if (role === "admin") {
-      setUsername("admin");
-      setPassword("admin123");
-      setQuickFilledRole("Admin / Owner");
-    } else {
-      setUsername("staff");
-      setPassword("staff123");
-      setQuickFilledRole("Counter Staff");
-    }
-    setError(null);
-    setTimeout(() => setQuickFilledRole(null), 3000);
   };
 
   return (
@@ -235,19 +218,6 @@ function LoginContent() {
               </div>
             )}
 
-            {/* Subtle Quick-fill Notification Banner */}
-            {quickFilledRole && (
-              <div className="p-2.5 bg-emerald-50 border border-emerald-200/80 rounded-xl text-emerald-800 text-xs flex items-center justify-between gap-2 animate-in fade-in">
-                <div className="flex items-center gap-1.5 font-medium">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                  <span>Role loaded: <strong>{quickFilledRole}</strong></span>
-                </div>
-                <span className="text-[10px] text-emerald-700 bg-white border border-emerald-200 px-2 py-0.5 rounded-full font-mono">
-                  Ready to sign in
-                </span>
-              </div>
-            )}
-
             {/* Sign In Form */}
             <form onSubmit={handleLogin} className="space-y-4">
               {/* Username Field */}
@@ -329,40 +299,6 @@ function LoginContent() {
                 </button>
               </div>
             </form>
-
-            {/* Discreet Testing Roles (Clean, unobtrusive footer line) */}
-            <div className="pt-4 border-t border-[#F0ECF5] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-[#8C8499]">
-              <div className="flex items-center gap-1.5 text-[11px]">
-                <Sparkles className="w-3.5 h-3.5 text-[#D97706]" />
-                <span>Demo testing:</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => handleQuickFill("admin")}
-                  className={cn(
-                    "px-2.5 py-1 rounded-lg border text-[11px] font-medium transition-colors cursor-pointer",
-                    username === "admin"
-                      ? "bg-rose-50 border-[#BE123C] text-[#BE123C] font-semibold"
-                      : "bg-[#F8F6FA] hover:bg-white border-[#E8E2F0] text-[#5B5566]"
-                  )}
-                >
-                  Admin
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleQuickFill("staff")}
-                  className={cn(
-                    "px-2.5 py-1 rounded-lg border text-[11px] font-medium transition-colors cursor-pointer",
-                    username === "staff"
-                      ? "bg-rose-50 border-[#BE123C] text-[#BE123C] font-semibold"
-                      : "bg-[#F8F6FA] hover:bg-white border-[#E8E2F0] text-[#5B5566]"
-                  )}
-                >
-                  Staff
-                </button>
-              </div>
-            </div>
 
             {/* Mobile / Tablet Studio Location Info */}
             <div className="lg:hidden pt-2 text-center text-[10.5px] text-[#8C8499]">
