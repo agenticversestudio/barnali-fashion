@@ -84,6 +84,8 @@ function NewBookingWizardContent() {
 
   // Garments & Line Items (Step 1)
   const [selectedGarmentIds, setSelectedGarmentIds] = useState<string[]>([]);
+  const selectedRef = useRef<string[]>([]);
+  selectedRef.current = selectedGarmentIds;
 
   // Charges & Payments (Step 4)
   const [dryCleanCharge, setDryCleanCharge] = useState<number>(0);
@@ -123,7 +125,10 @@ function NewBookingWizardContent() {
             return [g, ...prev];
           });
         })
-        .catch(() => {});
+        .catch(() => {
+          // unknown SKU: don't leave an invisible piece in the selection
+          setSelectedGarmentIds((prev) => prev.filter((id) => id !== skuUpper));
+        });
     }
 
     if (qCustId) setSelectedCustomerId(qCustId);
@@ -170,8 +175,9 @@ function NewBookingWizardContent() {
           // Preserve any pre-selected garments that were directly fetched
           const map = new Map<string, GarmentDto>();
           items.forEach((g) => map.set(g.id, g));
+          // keep only pieces already chosen (e.g. from ?sku=); drop others no longer free for the new dates
           prev.forEach((g) => {
-            if (!map.has(g.id)) map.set(g.id, g);
+            if (!map.has(g.id) && selectedRef.current.includes(g.id)) map.set(g.id, g);
           });
           return Array.from(map.values());
         });
@@ -203,7 +209,9 @@ function NewBookingWizardContent() {
   };
 
   // Fetch Live Server Quote whenever garments, dates or charges change
+  const quoteSeq = useRef(0);
   const fetchQuote = useCallback(async () => {
+    const seq = ++quoteSeq.current; // only the newest request may update state
     if (selectedGarmentIds.length === 0 || !pickupDate || !returnDueDate || returnDueDate < pickupDate) {
       setQuote(null);
       setConflicts([]);
@@ -221,14 +229,16 @@ function NewBookingWizardContent() {
         transitCharge: Math.max(0, Math.round(Number(transitCharge) || 0)),
         advance: Math.max(0, Math.round(Number(advanceAmount) || 0)),
       });
+      if (seq !== quoteSeq.current) return;
       setQuote(q);
       setConflicts(q.conflicts || []);
       setQuoteError(null);
     } catch (err: any) {
+      if (seq !== quoteSeq.current) return;
       setQuote(null);
       setQuoteError(err?.message || "Could not calculate the quote.");
     } finally {
-      setQuoting(false);
+      if (seq === quoteSeq.current) setQuoting(false);
     }
   }, [selectedGarmentIds, pickupDate, returnDueDate, dryCleanCharge, transitCharge, advanceAmount]);
 
@@ -250,6 +260,7 @@ function NewBookingWizardContent() {
       }
     }
     if (s >= 3) {
+      if (quoting) return "Checking availability, wait a moment.";
       if (!eventDate || !pickupDate || !returnDueDate) return "Event, pickup and return dates are required.";
       if (today && pickupDate < today) return "Pickup date cannot be in the past.";
       if (returnDueDate < pickupDate) return "Return date cannot be before pickup date.";
@@ -756,8 +767,9 @@ function NewBookingWizardContent() {
                 value={customerPhone}
                 onChange={(e) => {
                   const v = e.target.value.replace(/\D/g, "").slice(0, 10);
+                  // WhatsApp mirrors the phone until the user types a different number there
+                  if (!customerWhatsapp || customerWhatsapp === customerPhone) setCustomerWhatsapp(v);
                   setCustomerPhone(v);
-                  if (!customerWhatsapp) setCustomerWhatsapp(v);
                   setSelectedCustomerId("");
                 }}
                 inputMode="numeric"
