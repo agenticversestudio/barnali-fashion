@@ -211,17 +211,17 @@ function InventoryContent() {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 sm:gap-4">
         <div>
-          <span className="eyebrow text-[#059669]">THE WARDROBE</span>
+          <span className="eyebrow text-[#059669]">WEDDING &amp; PRE-WEDDING COUTURE</span>
           <div className="flex items-center gap-2.5 sm:gap-3 mt-1 flex-wrap">
             <h1 className="text-2xl sm:text-[28px] md:text-[30px] font-semibold tracking-[-0.02em] text-[#18141E]">
-              Costumes &amp; Inventory
+              Wedding &amp; Pre-Wedding Jode
             </h1>
             <span className="num text-[11px] font-semibold bg-[#D1FAE5] text-[#059669] border border-[#A7F3D0] px-3 py-0.5 rounded-full">
-              {plural(garments.length, "piece")}
+              {plural(garments.length, "joda/piece")}
             </span>
           </div>
           <p className="text-xs text-[#5B5566] mt-1">
-            Godown rack tracking, booking availability and care states.
+            Indian wedding couple sets, bridal lehengas, groom sherwanis, and pre-wedding photography shoot attires (शादी के जोड़े).
           </p>
         </div>
 
@@ -236,7 +236,7 @@ function InventoryContent() {
               className="flex items-center gap-1.5 sm:gap-2 px-4 sm:px-5 py-2 sm:py-2.5 min-h-10 sm:min-h-11 bg-gradient-to-r from-[#BE123C] to-[#7C3AED] hover:from-[#9F1239] hover:to-[#6D28D9] text-white rounded-full text-xs sm:text-sm font-medium shadow-[0_4px_14px_-2px_rgba(190,18,60,0.35)] transition-all shrink-0 cursor-pointer"
             >
               <Plus className="w-4 h-4 text-white" />
-              <span>Add Costume</span>
+              <span>Add Wedding Outfit</span>
             </button>
           )}
 

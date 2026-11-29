@@ -46,7 +46,7 @@ export function formatWhatsAppReceipt(booking: BookingDto, options: ReceiptOptio
 
   // 1. BRAND HEADER
   lines.push(`👑 *${shopName}*`);
-  lines.push(`_Bridal & Luxury Festive Studio_ 🌺`);
+  lines.push(`_Indian Wedding & Pre-Wedding Couple Joda Rentals_ 🌺`);
   lines.push(divider);
   lines.push("");
 

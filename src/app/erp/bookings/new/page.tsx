@@ -384,10 +384,10 @@ function NewBookingWizardContent() {
           </Link>
           <div>
             <div className="flex items-center gap-2">
-              <span className="eyebrow text-plum">QUICK BOOKING WIZARD</span>
+              <span className="eyebrow text-plum">WEDDING JODA BOOKING WIZARD</span>
             </div>
             <h1 className="font-display font-bold text-lg sm:text-xl text-ink">
-              New Rental Booking
+              Wedding &amp; Pre-Wedding Joda Booking
             </h1>
           </div>
         </div>
@@ -482,10 +482,10 @@ function NewBookingWizardContent() {
             <div>
               <span className="eyebrow text-plum">STEP 1 OF 4</span>
               <h2 className="font-display font-bold text-ink text-base sm:text-lg">
-                Choose Costumes &amp; Jewellery
+                Choose Wedding Joda &amp; Bridal Sets
               </h2>
               <p className="text-xs text-mute mt-0.5">
-                Browse catalogue with live system availability and godown rack locations.
+                Browse Indian wedding couple sets, bridal lehengas, groom sherwanis, and pre-wedding photography shoot attires (शादी के जोड़े).
               </p>
             </div>
             <div className="flex items-center gap-2 self-start sm:self-auto">
@@ -655,10 +655,10 @@ function NewBookingWizardContent() {
             <div>
               <div className="font-semibold text-xs sm:text-sm text-ink">
                 {selectedGarmentIds.length === 0
-                  ? "No costume selected yet"
+                  ? "No wedding outfit selected yet"
                   : selectedGarmentIds.length === 1
-                  ? "1 Costume Selected"
-                  : `${selectedGarmentIds.length} Costumes Selected`}
+                  ? "1 Wedding Joda / Outfit Selected"
+                  : `${selectedGarmentIds.length} Wedding Jode Selected`}
               </div>
               <div className="text-[11px] text-mute mt-0.5">
                 Base Rent: <strong className="font-mono text-plum">{formatINR(totalBaseRent)}</strong> · Deposit:{" "}
@@ -976,7 +976,7 @@ function NewBookingWizardContent() {
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold text-ink-soft uppercase tracking-wider">
-                Selected Costumes ({selectedCostumes.length})
+                Selected Wedding Jode &amp; Outfits ({selectedCostumes.length})
               </span>
               <button
                 type="button"
@@ -1220,7 +1220,7 @@ function NewBookingWizardContent() {
           {(() => {
             const slipText =
               `👑 *BARNALI FASHION*\n` +
-              `_Bridal & Festive Couture Studio_ 🌺\n` +
+              `_Indian Wedding & Pre-Wedding Couple Joda Rentals_ 🌺\n` +
               `━━━━━━━━━━━━━━━━━━━━\n\n` +
               `🧾 *BOOKING CONFIRMATION SLIP*\n` +
               `🏷️ *Receipt No:* \`#${createdBookingId}\`\n` +
@@ -1231,7 +1231,7 @@ function NewBookingWizardContent() {
               `📅 *RENTAL SCHEDULE*\n` +
               `• 📦 *Pickup Date:* ${pickupDate}\n` +
               `• ⏳ *Return Due Date:* *${returnDueDate}*\n\n` +
-              `👗 *RESERVED COUTURE PIECES*\n` +
+              `👑 *RESERVED WEDDING JODE & ATTIRES*\n` +
               selectedCostumes
                 .map(
                   (g, idx) =>
