@@ -171,6 +171,8 @@ export function ErpHeader() {
     return () => clearTimeout(timer);
   }, [searchQuery]);
 
+  if (pathname === "/erp/login") return null;
+
   return (
     <>
       <header className="h-16 bg-white/75 backdrop-blur-xl border-b border-[#E8E2F0] px-3.5 md:px-6 flex items-center justify-between sticky top-0 z-30 select-none">
