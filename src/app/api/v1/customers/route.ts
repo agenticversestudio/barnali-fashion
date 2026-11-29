@@ -10,7 +10,7 @@ export const GET = route(async (req: Request) => {
   return json({ customers: await searchCustomers(qStr(p, "q"), qLimit(p, 30, 100), user.role) });
 });
 
-/** Create, or update-by-phone if the number already exists (counter staff don't need to search first). */
+/** Create, or return the existing customer if the phone is already registered (blank fields get filled, nothing is overwritten). */
 export const POST = route(async (req: Request) => {
   const user = await requireUser(req);
   const f = parseCustomer(await readJson(req));

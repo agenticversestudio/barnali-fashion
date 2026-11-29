@@ -106,9 +106,14 @@ export function parseCustomer(o: Record<string, unknown>, partial = false): Cust
   };
 }
 
-/** Find by id (if given) or phone; update supplied fields; create if new. Run inside the caller's transaction. */
+/**
+ * Find by id (if given) or phone; create if new. Run inside the caller's transaction.
+ * An explicit id means staff picked that customer, so supplied fields update it. A match by phone alone is only a guess
+ * (typo, shared family phone), so it must never overwrite the stored name or details: it only fills fields that are still blank.
+ */
 export async function upsertCustomer(x: Exec, f: CustomerFields): Promise<string> {
   let existing: Row | undefined;
+  const matchedByPhoneOnly = !f.id;
   if (f.id) {
     existing = (await x.execute({ sql: "SELECT id,phone FROM customers WHERE id=?", args: [f.id] })).rows[0];
     if (!existing) return fail("NOT_FOUND", "Customer not found", { field: "customer.id" });
@@ -119,6 +124,15 @@ export async function upsertCustomer(x: Exec, f: CustomerFields): Promise<string
     if (f.phone && f.phone !== existing.phone) {
       const clash = await x.execute({ sql: "SELECT 1 FROM customers WHERE phone=? AND id<>?", args: [f.phone, String(existing.id)] });
       if (clash.rows.length) fail("RULE", "Another customer already uses this phone number", { field: "phone" });
+    }
+    if (matchedByPhoneOnly) {
+      // fill blanks only; name and phone are never touched
+      await x.execute({
+        sql: `UPDATE customers SET whatsapp=COALESCE(NULLIF(whatsapp,''),?), address=COALESCE(NULLIF(address,''),?),
+              city=COALESCE(NULLIF(city,''),?), pincode=COALESCE(NULLIF(pincode,''),?), notes=COALESCE(NULLIF(notes,''),?) WHERE id=?`,
+        args: [f.whatsapp ?? null, f.address ?? null, f.city ?? null, f.pincode ?? null, f.notes ?? null, String(existing.id)],
+      });
+      return String(existing.id);
     }
     await x.execute({
       sql: `UPDATE customers SET name=COALESCE(?,name), phone=COALESCE(?,phone), whatsapp=COALESCE(?,whatsapp), address=COALESCE(?,address),
