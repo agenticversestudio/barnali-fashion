@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Barnali Fashion ERP — Bridal & Occasion Studio",
     short_name: "Barnali ERP",
     description: "Rental operations, counter bookings, and godown rack management for Barnali Fashion, Bargarh.",
-    start_url: "/erp/dashboard",
+    start_url: "/erp/login",
     display: "standalone",
     orientation: "portrait-primary",
     background_color: "#FAF5EB",

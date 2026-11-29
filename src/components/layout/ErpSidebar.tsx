@@ -10,7 +10,6 @@ import {
   Users,
   ClipboardList,
   Sparkles,
-  ExternalLink,
   ShieldCheck,
   User,
   LogOut,
@@ -212,9 +211,7 @@ export function ErpSidebar() {
 
         <div className="px-3 py-1.5 bg-[#F5F2F8] rounded-lg text-[10.5px] text-[#5B5566] border border-[#EBE6F0] flex items-center justify-between">
           <span className="truncate">LIC Office Rd, Bargarh</span>
-          <Link href="/" target="_blank" aria-label="Open public storefront" className="text-[#8C8499] hover:text-[#BE123C] shrink-0 ml-2">
-            <ExternalLink className="w-3.5 h-3.5" />
-          </Link>
+          <span className="shrink-0 ml-2 text-[#8C8499]">Bargarh, Odisha</span>
         </div>
       </div>
     </aside>

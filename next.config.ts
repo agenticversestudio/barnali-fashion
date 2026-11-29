@@ -4,6 +4,16 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  // Private ERP portal: legacy public storefront URLs go straight to staff sign-in.
+  async redirects() {
+    return [
+      "/collections",
+      "/about",
+      "/contact",
+      "/how-it-works",
+      "/garment/:path*",
+    ].map((source) => ({ source, destination: "/erp/login", permanent: false }));
+  },
   async headers() {
     return [
       {

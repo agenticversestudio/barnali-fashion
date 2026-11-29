@@ -7,8 +7,15 @@ import { NextResponse, type NextRequest } from "next/server";
  * Turn on with ERP_AUTH_GUARD=1 (set in Vercel env at T6.2).
  */
 export function proxy(request: NextRequest) {
-  if (process.env.ERP_AUTH_GUARD !== "1") return NextResponse.next();
   const { pathname } = request.nextUrl;
+  // Private ERP portal: the root has no public page. Signed-in staff land on the dashboard, everyone else on login.
+  if (pathname === "/") {
+    const url = request.nextUrl.clone();
+    url.pathname = request.cookies.has("bf_session") ? "/erp/dashboard" : "/erp/login";
+    url.search = "";
+    return NextResponse.redirect(url);
+  }
+  if (process.env.ERP_AUTH_GUARD !== "1") return NextResponse.next();
   if (pathname === "/erp/login") return NextResponse.next();
   if (request.cookies.has("bf_session")) return NextResponse.next();
   const url = request.nextUrl.clone();
@@ -17,4 +24,4 @@ export function proxy(request: NextRequest) {
   return NextResponse.redirect(url);
 }
 
-export const config = { matcher: ["/erp/:path*"] };
+export const config = { matcher: ["/", "/erp/:path*"] };

@@ -8,7 +8,6 @@ import {
   Eye,
   EyeOff,
   ArrowRight,
-  Globe,
   AlertCircle,
   Loader2,
   User,
@@ -90,11 +89,7 @@ function LoginContent() {
 
       {/* Top Navbar */}
       <header className="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-4 sm:pt-6 flex items-center justify-between relative z-10">
-        <Link
-          href="/"
-          className="flex items-center gap-2.5 group transition-transform active:scale-95"
-          aria-label="Barnali Fashion Home"
-        >
+        <div className="flex items-center gap-2.5" aria-label="Barnali Fashion">
           <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#BE123C] to-[#881337] text-amber-200 font-serif font-bold flex items-center justify-center text-sm shadow-sm shadow-[#BE123C]/20 border border-[#BE123C]/30">
             BF
           </div>
@@ -106,15 +101,9 @@ function LoginContent() {
               Bridal &amp; Luxury Festive Studio
             </span>
           </div>
-        </Link>
+        </div>
 
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 min-h-[38px] rounded-full bg-white/90 hover:bg-white border border-[#E8E2F0] text-xs font-semibold text-[#5B5566] hover:text-[#BE123C] shadow-2xs transition-colors backdrop-blur-md"
-        >
-          <Globe className="w-3.5 h-3.5 text-[#D97706]" />
-          <span>Customer Showroom</span>
-        </Link>
+        <span className="text-[11px] font-semibold text-[#5B5566] tracking-wide">Staff Sign In</span>
       </header>
 
       {/* Main Container: Centered on mobile/tablet, 2-Column Split on Desktop */}

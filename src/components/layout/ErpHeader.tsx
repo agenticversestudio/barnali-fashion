@@ -8,7 +8,6 @@ import {
   Search,
   Menu,
   X,
-  ExternalLink,
   User,
   ChevronDown,
   RotateCcw,
@@ -290,15 +289,6 @@ export function ErpHeader() {
                     <div className="num text-[10px] text-mute mt-0.5">@{user?.username} · {user?.role}</div>
                   </div>
                   <div className="pt-1 border-t border-line-soft space-y-1">
-                    <Link
-                      href="/"
-                      target="_blank"
-                      onClick={() => setShowUserMenu(false)}
-                      className="flex items-center justify-between px-2.5 min-h-10 rounded-lg text-ink-soft hover:bg-ivory font-medium"
-                    >
-                      <span>Public storefront</span>
-                      <ExternalLink className="w-3.5 h-3.5 text-mute" />
-                    </Link>
                     <button
                       onClick={() => {
                         setShowUserMenu(false);
@@ -468,19 +458,6 @@ export function ErpHeader() {
                     </Link>
                   );
                 })}
-
-                <Link
-                  href="/"
-                  target="_blank"
-                  onClick={() => setShowMobileDrawer(false)}
-                  className="flex items-center justify-between px-3 py-2.5 rounded-xl text-stone-700 hover:bg-stone-50 font-medium"
-                >
-                  <span className="flex items-center gap-3">
-                    <ExternalLink className="w-4 h-4 text-stone-400" />
-                    <span>Storefront</span>
-                  </span>
-                  <span className="text-[10px] text-stone-400">View &rarr;</span>
-                </Link>
               </div>
 
               {/* Active User on Mobile Drawer */}

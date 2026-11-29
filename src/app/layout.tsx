@@ -29,9 +29,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Barnali Fashion — Rental Business Management ERP & Boutique Studio",
+  title: "Barnali Fashion — Studio Management ERP",
   description:
-    "Complete Rental Business Management Platform & Boutique Customer Website for Barnali Fashion, Bargarh, Odisha.",
+    "Enterprise Rental Business Management & Studio ERP for Barnali Fashion, Bargarh, Odisha.",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
