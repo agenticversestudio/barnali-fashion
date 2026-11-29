@@ -6,6 +6,7 @@ import { nextCounter, pad, todayIST } from "../ids";
 import { depositStatusAfter, lateDays, settle } from "../pricing";
 import { PAY_MODES, int, obj, reqDate, reqInt, reqOneOf, str, strArray } from "../validate";
 import { getBookingDto, getBookingRow, getSetting, totalPaidIn } from "./bookings";
+import { closedOn } from "./cash";
 
 const grand = (r: { rental_total: unknown; deposit_total: unknown; dry_clean_charge: unknown; transit_charge: unknown }) =>
   Number(r.rental_total) + Number(r.deposit_total) + Number(r.dry_clean_charge) + Number(r.transit_charge);
@@ -25,6 +26,9 @@ async function bookingGarments(x: Exec, bookingId: string) {
 }
 
 async function insertPayment(x: Exec, bookingId: string, kind: string, amount: number, mode: PayMode, note: string | null, userId: string) {
+  if (mode === "CASH" && (await closedOn(x, todayIST()))) {
+    fail("RULE", "Today's cash register is already closed. Re-open cash closing to record new cash payments.");
+  }
   await x.execute({
     sql: "INSERT INTO payments(booking_id,kind,amount,mode,paid_on,note,recorded_by) VALUES (?,?,?,?,?,?,?)",
     args: [bookingId, kind, amount, mode, todayIST(), note, userId],

@@ -22,13 +22,32 @@ const cashStmts = (date: string, needPrev: boolean): InStatement[] => [
     args: [date],
   },
   { sql: "SELECT COALESCE(SUM(amount),0) s FROM expenses WHERE mode='CASH' AND date=?", args: [date] },
-  ...(needPrev ? [{ sql: "SELECT actual_cash FROM cash_closings WHERE date < ? ORDER BY date DESC LIMIT 1", args: [date] }] : []),
+  ...(needPrev ? [
+    { sql: "SELECT actual_cash, date as prev_date FROM cash_closings WHERE date < ? ORDER BY date DESC LIMIT 1", args: [date] },
+    {
+      sql: `SELECT COALESCE(SUM(CASE WHEN kind <> 'REFUND' THEN amount END),0) - COALESCE(SUM(CASE WHEN kind = 'REFUND' THEN amount END),0) as net_unclosed_cin
+            FROM payments WHERE mode='CASH' AND paid_on > COALESCE((SELECT date FROM cash_closings WHERE date < ? ORDER BY date DESC LIMIT 1), '1970-01-01') AND paid_on < ?`,
+      args: [date, date],
+    },
+    {
+      sql: `SELECT COALESCE(SUM(amount),0) as net_unclosed_exp
+            FROM expenses WHERE mode='CASH' AND date > COALESCE((SELECT date FROM cash_closings WHERE date < ? ORDER BY date DESC LIMIT 1), '1970-01-01') AND date < ?`,
+      args: [date, date],
+    },
+  ] : []),
 ];
 function cashFrom(rs: { rows: Row[] }[], openingOverride?: number) {
-  const [p, e, prev] = rs;
-  const opening = openingOverride ?? (prev?.rows[0] ? Number(prev.rows[0].actual_cash) : 0);
+  const [p, e, prev, unclosedPayments, unclosedExpenses] = rs;
+  const lastActual = prev?.rows[0] ? Number(prev.rows[0].actual_cash) : 0;
+  const unclosedNet = unclosedPayments?.rows[0] ? (Number(unclosedPayments.rows[0].net_unclosed_cin) - Number(unclosedExpenses?.rows[0]?.net_unclosed_exp || 0)) : 0;
+  const opening = openingOverride ?? (lastActual + unclosedNet);
   const cashIn = Number(p.rows[0].cin), cashRefunds = Number(p.rows[0].cout), cashExpenses = Number(e.rows[0].s);
   return { openingCash: opening, cashIn, cashRefunds, cashExpenses, expectedCash: opening + cashIn - cashRefunds - cashExpenses };
+}
+
+/** Check if cash closing is already finalized on a given calendar date. */
+export async function closedOn(x: Exec, date: string): Promise<boolean> {
+  return (await x.execute({ sql: "SELECT 1 FROM cash_closings WHERE date=?", args: [date] })).rows.length > 0;
 }
 
 /** expected_cash = opening + cash received − cash refunds − cash expenses, all from the ledgers (PRD §4.9). */
@@ -53,7 +72,7 @@ export async function cashToday(date = todayIST()): Promise<CashTodayDto> {
 
 export async function closeCash(admin: SessionUser, b: Record<string, unknown>): Promise<CashClosingDto> {
   const date = b.date === undefined ? todayIST() : str(b, "date", { max: 10 })!;
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) fail("VALIDATION", "date: must be YYYY-MM-DD", { field: "date" });
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || isNaN(Date.parse(date))) fail("VALIDATION", "date: must be a valid calendar date YYYY-MM-DD", { field: "date" });
   if (date > todayIST()) fail("VALIDATION", "Cannot close a future day", { field: "date" });
   const actual = reqInt(b, "actualCash", { max: 100_000_000 });
   const openingOverride = int(b, "openingCash", { optional: true, max: 100_000_000 });

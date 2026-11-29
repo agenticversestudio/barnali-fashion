@@ -27,7 +27,8 @@ import { cn } from "@/lib/utils";
 function LoginContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const nextUrl = searchParams.get("next") || "/erp/dashboard";
+  const rawNext = searchParams.get("next");
+  const nextUrl = rawNext && rawNext.startsWith("/erp/") && !rawNext.startsWith("//") ? rawNext : "/erp/dashboard";
   const { refreshUser } = useAuth();
 
   // Secure initial state: clean inputs with zero raw credentials exposed

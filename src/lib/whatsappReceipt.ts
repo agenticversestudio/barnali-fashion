@@ -1,4 +1,5 @@
 import { formatINR, formatDate } from "./utils";
+import { todayIST } from "./dates";
 import type { BookingDto } from "@/types/api";
 
 interface ReceiptOptions {
@@ -61,7 +62,7 @@ export function formatWhatsAppReceipt(booking: BookingDto, options: ReceiptOptio
   }
 
   lines.push(`🏷️ *Receipt No:* \`#${booking.id}\``);
-  lines.push(`📅 *Date:* ${formatDate(new Date().toISOString().split("T")[0])}`);
+  lines.push(`📅 *Date:* ${formatDate(todayIST())}`);
   lines.push(divider);
   lines.push("");
 
@@ -118,10 +119,14 @@ export function formatWhatsAppReceipt(booking: BookingDto, options: ReceiptOptio
   if (isCompleted) {
     lines.push(`• 📋 Order Status: *COMPLETED & CLOSED* ✅`);
     if ((booking.refundAmount || 0) > 0) {
-      lines.push(`🎉 *Deposit Refunded to Client: ${formatINR(booking.refundAmount)}*`);
+      if (booking.depositStatus === "REFUNDED" || booking.depositStatus === "PARTIALLY_REFUNDED") {
+        lines.push(`🎉 *Deposit Refunded to Client: ${formatINR(booking.refundAmount)}*`);
+      } else {
+        lines.push(`⏳ *Deposit Refund Pending: ${formatINR(booking.refundAmount)}*`);
+      }
     }
     if ((booking.additionalDue || 0) > 0) {
-      lines.push(`⚠️ *Extra Liability Paid: ${formatINR(booking.additionalDue)}*`);
+      lines.push(`⚠️ *Extra Amount Due (Damages/Late): ${formatINR(booking.additionalDue)}*`);
     }
   } else if (booking.balanceDue > 0) {
     lines.push(`⚠️ *BALANCE DUE AT HANDOVER: ${formatINR(booking.balanceDue)}*`);

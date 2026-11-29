@@ -6,6 +6,7 @@ import { daysBetween, quote } from "../pricing";
 import { PAY_MODES, int, obj, reqDate, reqInt, reqOneOf, str, strArray } from "../validate";
 import { parseCustomer, upsertCustomer } from "./customers";
 import { conflictError, findConflicts, getBookingDto } from "./bookings";
+import { closedOn } from "./cash";
 import type { Row } from "@tursodatabase/serverless/compat";
 
 const MAX_DAYS = 30;
@@ -101,6 +102,10 @@ export async function createBooking(user: SessionUser, b: Record<string, unknown
           sql: "INSERT INTO booking_items(booking_id,garment_id,rental_price,security_deposit,pickup_date,return_due_date) VALUES (?,?,?,?,?,?)",
           args: [bookingId, String(g.id), Number(g.rental_price), Number(g.security_deposit), cart.pickupDate, cart.returnDueDate],
         });
+      }
+      
+      if (advAmount > 0 && advMode === "CASH" && (await closedOn(x, today))) {
+        fail("RULE", "Today's cash register is already closed. Re-open cash closing to record new cash payments.");
       }
       if (advAmount > 0)
         await x.execute({

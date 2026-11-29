@@ -6,6 +6,7 @@ import { fail } from "../http";
 import { nextCounter, pad } from "../ids";
 import { likeArg } from "../query";
 import { int, reqDate, reqInt, reqOneOf, str } from "../validate";
+import { closedOn } from "./cash";
 
 const COLS = "id,date,category,description,amount,mode,receipt_no";
 const MODES = ["CASH", "UPI", "BANK_TRANSFER"] as const;
@@ -30,6 +31,9 @@ export async function createExpense(user: SessionUser, b: Record<string, unknown
     amount: reqInt(b, "amount", { min: 1, max: 100_000_000 }), mode: reqOneOf(b, "mode", MODES), receipt: str(b, "receiptNo", { optional: true, max: 60 }) ?? null,
   };
   return tx(async (x) => {
+    if (v.mode === "CASH" && (await closedOn(x, v.date))) {
+      fail("RULE", `That day's cash (${v.date}) is already closed; cash expense cannot be added`);
+    }
     const id = `EXP-${pad(await nextCounter(x, "expense"), 4)}`;
     await x.execute({
       sql: "INSERT INTO expenses(id,date,category,description,amount,mode,receipt_no,recorded_by) VALUES (?,?,?,?,?,?,?,?)",
@@ -69,8 +73,4 @@ export async function deleteExpense(user: SessionUser, id: string): Promise<void
     await x.execute({ sql: "DELETE FROM expenses WHERE id=?", args: [id] });
     await audit(x, user.id, "expense.delete", "expense", id, { amount: before.amount, mode: before.mode, date: before.date, description: before.description });
   });
-}
-
-async function closedOn(x: Exec, date: string): Promise<boolean> {
-  return (await x.execute({ sql: "SELECT 1 FROM cash_closings WHERE date=?", args: [date] })).rows.length > 0;
 }

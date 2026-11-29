@@ -1,5 +1,19 @@
 /** Client-side date helpers for display logic only (no API / business rules). */
 
+/** Calendar date in Asia/Kolkata (IST) as YYYY-MM-DD regardless of client OS timezone. */
+export function todayIST(): string {
+  try {
+    return new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Kolkata",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(new Date());
+  } catch {
+    return localISO();
+  }
+}
+
 /** Local calendar date as YYYY-MM-DD (not UTC, so India evenings do not roll to tomorrow). */
 export function localISO(d: Date = new Date()): string {
   const y = d.getFullYear();
