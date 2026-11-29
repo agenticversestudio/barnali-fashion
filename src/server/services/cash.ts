@@ -5,7 +5,7 @@ import type { InStatement } from "@tursodatabase/serverless/compat";
 import { db, readAll, tx, type Exec } from "../db";
 import { fail } from "../http";
 import { todayIST } from "../ids";
-import { int, reqInt, str } from "../validate";
+import { int, isValidDate, reqInt, str } from "../validate";
 
 const CL_COLS = "c.id,c.date,c.opening_cash,c.cash_in,c.cash_refunds,c.cash_expenses,c.expected_cash,c.actual_cash,c.variance,c.notes,c.created_at,COALESCE(u.name,c.verified_by) AS by_name";
 const closingDto = (r: Row): CashClosingDto => ({
@@ -72,7 +72,7 @@ export async function cashToday(date = todayIST()): Promise<CashTodayDto> {
 
 export async function closeCash(admin: SessionUser, b: Record<string, unknown>): Promise<CashClosingDto> {
   const date = b.date === undefined ? todayIST() : str(b, "date", { max: 10 })!;
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || isNaN(Date.parse(date))) fail("VALIDATION", "date: must be a valid calendar date YYYY-MM-DD", { field: "date" });
+  if (!isValidDate(date)) fail("VALIDATION", "date: must be a valid calendar date YYYY-MM-DD", { field: "date" });
   if (date > todayIST()) fail("VALIDATION", "Cannot close a future day", { field: "date" });
   const actual = reqInt(b, "actualCash", { max: 100_000_000 });
   const openingOverride = int(b, "openingCash", { optional: true, max: 100_000_000 });
