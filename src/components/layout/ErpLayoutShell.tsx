@@ -5,13 +5,10 @@ import { usePathname } from "next/navigation";
 import { ErpSidebar } from "./ErpSidebar";
 import { ErpHeader } from "./ErpHeader";
 import { MobileBottomNav } from "./MobileBottomNav";
-import { useSidebar } from "@/context/SidebarContext";
-import { cn } from "@/lib/utils";
 
 export function ErpLayoutShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const isLoginPage = pathname === "/erp/login";
-  const { isCollapsed } = useSidebar();
 
   // Login page has its own standalone, balanced full-screen layout.
   // It must NOT inherit the ERP sidebar, header, bottom nav, or the lg:pl left offset.
@@ -26,15 +23,12 @@ export function ErpLayoutShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-transparent flex flex-col font-sans text-[#18141E] antialiased selection:bg-[#BE123C] selection:text-white overflow-x-hidden min-w-0">
       {/* Desktop Sidebar: Only rendered on authenticated ERP pages at lg: (1024px+) */}
-      <Suspense fallback={<div className={cn("bg-white/85 backdrop-blur-xl fixed inset-y-0 left-0 hidden lg:block border-r border-[#EBE6F0]", isCollapsed ? "w-20" : "w-64")} />}>
+      <Suspense fallback={<div className="bg-white/85 backdrop-blur-xl fixed inset-y-0 left-0 hidden lg:block w-(--sidebar-w) border-r border-[#EBE6F0]" />}>
         <ErpSidebar />
       </Suspense>
 
-      {/* Content Area: dynamically shifts between lg:pl-20 (rail) and lg:pl-64 (expanded) */}
-      <div className={cn(
-        "flex flex-col flex-1 min-w-0 transition-[padding] duration-200 ease-in-out",
-        isCollapsed ? "lg:pl-20" : "lg:pl-64"
-      )}>
+      {/* Content Area: offset = the sidebar's width (shared --sidebar-w), so there is never a gap or overlap */}
+      <div className="erp-content flex flex-col flex-1 min-w-0 lg:pl-(--sidebar-w) transition-[padding] duration-200 ease-in-out">
         <Suspense fallback={<div className="h-16 bg-white/80 backdrop-blur-md border-b border-[#E8E2F0]" />}>
           <ErpHeader />
         </Suspense>

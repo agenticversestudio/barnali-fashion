@@ -159,8 +159,7 @@ export function ErpSidebar() {
   return (
     <aside
       className={cn(
-        "hidden lg:flex fixed top-0 bottom-0 left-0 bg-white/95 backdrop-blur-xl border-r border-[#EBE6F0] flex-col z-30 select-none overflow-x-hidden min-w-0 transition-[width] duration-200 ease-in-out",
-        isCollapsed ? "w-20" : "w-64"
+        "hidden lg:flex fixed top-0 bottom-0 left-0 bg-white/95 backdrop-blur-xl border-r border-[#EBE6F0] flex-col z-30 select-none overflow-x-hidden min-w-0 transition-[width] duration-200 ease-in-out w-(--sidebar-w)"
       )}
     >
       {/* 1. BRAND HEADER BLOCK */}

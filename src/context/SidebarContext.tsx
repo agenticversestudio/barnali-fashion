@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useSyncExternalStore } from "react";
 
 interface SidebarContextType {
   isCollapsed: boolean;
@@ -14,54 +14,68 @@ const SidebarContext = createContext<SidebarContextType>({
   setCollapsed: () => {},
 });
 
-const STORAGE_KEY = "bf_sidebar_collapsed";
+/** Keep in sync with the pre-paint script in src/app/layout.tsx. */
+export const SIDEBAR_STORAGE_KEY = "bf_sidebar_collapsed";
+const CHANGE_EVENT = "bf-sidebar-change";
+/** Compact laptops default to the slim rail until the user picks a side. */
+const COMPACT_QUERY = "(min-width: 1024px) and (max-width: 1279.98px)";
+
+/**
+ * Single source of truth: saved choice if there is one, otherwise the viewport default.
+ * Read live from the browser (not copied into React state), so refresh, resize and other tabs can never disagree.
+ */
+function read(): boolean {
+  let saved: string | null = null;
+  try {
+    saved = localStorage.getItem(SIDEBAR_STORAGE_KEY);
+  } catch {
+    // storage blocked: fall through to the viewport default
+  }
+  return saved !== null ? saved === "true" : window.matchMedia(COMPACT_QUERY).matches;
+}
+
+/** The layout CSS reads --sidebar-w from this attribute, so width and content offset always change together. */
+function applyAttribute() {
+  document.documentElement.dataset.sidebar = read() ? "collapsed" : "expanded";
+}
+
+function subscribe(onChange: () => void) {
+  const handler = () => {
+    applyAttribute();
+    onChange();
+  };
+  const mq = window.matchMedia(COMPACT_QUERY);
+  window.addEventListener("storage", handler);
+  window.addEventListener(CHANGE_EVENT, handler);
+  mq.addEventListener("change", handler);
+  applyAttribute();
+  return () => {
+    window.removeEventListener("storage", handler);
+    window.removeEventListener(CHANGE_EVENT, handler);
+    mq.removeEventListener("change", handler);
+  };
+}
+
+function write(value: boolean) {
+  try {
+    localStorage.setItem(SIDEBAR_STORAGE_KEY, String(value));
+  } catch {
+    // storage blocked: the change still applies for this page view via the event below
+  }
+  window.dispatchEvent(new Event(CHANGE_EVENT));
+}
 
 export function SidebarProvider({ children }: { children: React.ReactNode }) {
-  const [isCollapsed, setIsCollapsed] = useState(false);
-  const [mounted, setMounted] = useState(false);
+  // server snapshot is "expanded"; the pre-paint script has already set the right width, so no layout jump
+  const isCollapsed = useSyncExternalStore(subscribe, read, () => false);
 
-  // Restore saved preference on mount
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved !== null) {
-        setIsCollapsed(saved === "true");
-      } else if (window.innerWidth >= 1024 && window.innerWidth < 1280) {
-        // Default to slim rail on compact laptop screens
-        setIsCollapsed(true);
-      }
-    } catch {
-      // Ignore localStorage read errors
-    }
-    setMounted(true);
-  }, []);
-
-  const toggleSidebar = useCallback(() => {
-    setIsCollapsed((prev) => {
-      const next = !prev;
-      try {
-        localStorage.setItem(STORAGE_KEY, String(next));
-      } catch {
-        // Ignore localStorage write errors
-      }
-      return next;
-    });
-  }, []);
-
-  const setCollapsed = useCallback((val: boolean) => {
-    setIsCollapsed(val);
-    try {
-      localStorage.setItem(STORAGE_KEY, String(val));
-    } catch {
-      // Ignore localStorage write errors
-    }
-  }, []);
+  const setCollapsed = useCallback((val: boolean) => write(val), []);
+  const toggleSidebar = useCallback(() => write(!read()), []);
 
   // Keyboard shortcut: Ctrl+B or Cmd+B to toggle sidebar rail
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "b") {
-        // Prevent toggle if active in an input/textarea
         const tag = (e.target as HTMLElement)?.tagName?.toLowerCase();
         if (tag === "input" || tag === "textarea") return;
         e.preventDefault();
@@ -72,11 +86,8 @@ export function SidebarProvider({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [toggleSidebar]);
 
-  return (
-    <SidebarContext.Provider value={{ isCollapsed, toggleSidebar, setCollapsed }}>
-      {children}
-    </SidebarContext.Provider>
-  );
+  const value = useMemo(() => ({ isCollapsed, toggleSidebar, setCollapsed }), [isCollapsed, toggleSidebar, setCollapsed]);
+  return <SidebarContext.Provider value={value}>{children}</SidebarContext.Provider>;
 }
 
 export function useSidebar() {

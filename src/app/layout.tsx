@@ -56,7 +56,16 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${plusJakarta.variable} ${inter.variable} ${playfair.variable} ${geistMono.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
+      <head>
+        {/* Runs before first paint: sets the sidebar width from the saved choice (or viewport default) so a refresh never flashes a wrong or blank rail. Mirrors SidebarContext. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var s=null;try{s=localStorage.getItem('bf_sidebar_collapsed')}catch(e){}var w=window.innerWidth;var c=s!==null?s==='true':(w>=1024&&w<1280);document.documentElement.dataset.sidebar=c?'collapsed':'expanded'}catch(e){}})();`,
+          }}
+        />
+      </head>
       <body className="min-h-full flex flex-col">
         {children}
         <script

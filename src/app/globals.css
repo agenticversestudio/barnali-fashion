@@ -38,6 +38,8 @@
     --bg-surface: rgba(255, 255, 255, 0.95);
     --bg-subtle: #f5f2f8;
     --sidebar-bg: rgba(255, 255, 255, 0.85);
+    /* desktop sidebar width; the aside and the content offset both read this, so they can never disagree */
+    --sidebar-w: 16rem;
 
     --brand-primary: #be123c;
     --brand-primary-hover: #9f1239;
@@ -203,6 +205,10 @@ button:disabled {
   animation: erp-slide-left 200ms ease-out both;
 }
 
+html[data-sidebar="collapsed"] {
+  --sidebar-w: 5rem;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -231,7 +237,7 @@ button:disabled {
   body nav {
     display: none !important;
   }
-  [class*="lg:pl-64"] {
+  .erp-content {
     padding-left: 0 !important;
   }
   main {
