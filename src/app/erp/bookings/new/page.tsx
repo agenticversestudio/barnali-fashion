@@ -21,18 +21,28 @@ import {
   Sparkles,
   MessageCircle,
   Copy,
+  Check,
+  ArrowRight,
+  Filter,
 } from "lucide-react";
 import { bookingsApi, customersApi, garmentsApi } from "@/lib/api";
-import { formatINR } from "@/lib/utils";
+import { formatINR, formatDate } from "@/lib/utils";
 import { todayIST, addDaysISO } from "@/lib/dates";
 import { buildWhatsAppLink, getGarmentEmoji } from "@/lib/whatsappReceipt";
+import { CostumeThumb } from "@/components/ui/CostumeThumb";
+import { StatusBadge } from "@/components/ui/StatusBadge";
 import type { CustomerDto, GarmentDto, QuoteResponse, PayMode, ConflictInfo } from "@/types/api";
 
 function NewBookingWizardContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  // Wizard Step: 1 = Customer, 2 = Dates & Event, 3 = Garments, 4 = Financial Quote, 5 = Confirmation
+  // Wizard Step:
+  // 1 = Costumes (Visual Selection & Wardrobe Inspection)
+  // 2 = Customer (Client Information)
+  // 3 = Dates & Schedule (Event, Pickup, Return with automated conflict check)
+  // 4 = Financial Quote (Live Tariff, Deposit, Advance, Mode, Remarks)
+  // 5 = Confirmation (Turso DB Booking created & WhatsApp Receipt)
   const [step, setStep] = useState<number>(1);
 
   // Data
@@ -43,9 +53,10 @@ function NewBookingWizardContent() {
   const [stepError, setStepError] = useState<string | null>(null);
   const [quoteError, setQuoteError] = useState<string | null>(null);
   const [garmentSearch, setGarmentSearch] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState<string>("ALL");
   const [customerSearch, setCustomerSearch] = useState("");
 
-  // Customer State
+  // Customer State (Step 2)
   const [selectedCustomerId, setSelectedCustomerId] = useState<string>("");
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
@@ -53,7 +64,7 @@ function NewBookingWizardContent() {
   const [customerAddress, setCustomerAddress] = useState("");
   const [customerCity, setCustomerCity] = useState("Bargarh");
 
-  // Dates & Event State (Default: Pickup tomorrow, event in 2 days, return in 4 days)
+  // Dates & Event State (Step 3) - Default: Pickup tomorrow, event in 2 days, return in 4 days
   const [eventName, setEventName] = useState("Wedding Reception");
   const [eventDate, setEventDate] = useState("");
   const [pickupDate, setPickupDate] = useState("");
@@ -71,10 +82,10 @@ function NewBookingWizardContent() {
     setReturnDueDate(inFourDays);
   }, []);
 
-  // Garments & Line Items
+  // Garments & Line Items (Step 1)
   const [selectedGarmentIds, setSelectedGarmentIds] = useState<string[]>([]);
 
-  // Charges & Payments
+  // Charges & Payments (Step 4)
   const [dryCleanCharge, setDryCleanCharge] = useState<number>(0);
   const [transitCharge, setTransitCharge] = useState<number>(0);
   const [advanceAmount, setAdvanceAmount] = useState<number>(2000);
@@ -86,20 +97,35 @@ function NewBookingWizardContent() {
   const [quoting, setQuoting] = useState(false);
   const [conflicts, setConflicts] = useState<ConflictInfo[]>([]);
 
-  // Submission State
+  // Submission State (Step 5)
   const [submitting, setSubmitting] = useState(false);
   const [createdBookingId, setCreatedBookingId] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [copiedSlip, setCopiedSlip] = useState(false);
 
-  // Pre-fill from query params if available (lists are loaded separately)
+  // Pre-fill from query params if available
   useEffect(() => {
     const qSku = searchParams.get("sku");
     const qCustId = searchParams.get("customerId");
     const qName = searchParams.get("name");
     const qPhone = searchParams.get("phone");
 
-    if (qSku) setSelectedGarmentIds([qSku.toUpperCase()]);
+    if (qSku) {
+      const skuUpper = qSku.toUpperCase();
+      setSelectedGarmentIds((prev) => (prev.includes(skuUpper) ? prev : [skuUpper, ...prev]));
+      // Fetch garment directly to ensure photo, rack and metadata are immediately cached
+      garmentsApi
+        .getById(skuUpper)
+        .then((g: GarmentDto) => {
+          garmentCache.current.set(g.id, g);
+          setGarments((prev) => {
+            if (prev.some((x) => x.id === g.id)) return prev;
+            return [g, ...prev];
+          });
+        })
+        .catch(() => {});
+    }
+
     if (qCustId) setSelectedCustomerId(qCustId);
     if (qName) setCustomerName(qName);
     if (qPhone) {
@@ -108,13 +134,13 @@ function NewBookingWizardContent() {
     }
   }, [searchParams]);
 
+  // Load existing customers directory
   useEffect(() => {
     customersApi
       .list()
       .then((res) => {
         const items = res.items || [];
         setCustomers(items);
-        // a ?customerId= link only carries the id: fill the rest from the directory
         const qCustId = searchParams.get("customerId");
         const hit = qCustId ? items.find((c) => c.id === qCustId) : undefined;
         if (hit) {
@@ -129,7 +155,7 @@ function NewBookingWizardContent() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Only costumes that are free for the chosen dates (server applies the buffer days + status rules)
+  // Fetch available garments for current dates
   useEffect(() => {
     if (!pickupDate || !returnDueDate || returnDueDate < pickupDate) return;
     let alive = true;
@@ -140,7 +166,15 @@ function NewBookingWizardContent() {
         if (!alive) return;
         const items = res.items || [];
         items.forEach((g) => garmentCache.current.set(g.id, g));
-        setGarments(items);
+        setGarments((prev) => {
+          // Preserve any pre-selected garments that were directly fetched
+          const map = new Map<string, GarmentDto>();
+          items.forEach((g) => map.set(g.id, g));
+          prev.forEach((g) => {
+            if (!map.has(g.id)) map.set(g.id, g);
+          });
+          return Array.from(map.values());
+        });
       })
       .catch(() => alive && setGarments([]))
       .finally(() => alive && setLoadingGarments(false));
@@ -202,35 +236,46 @@ function NewBookingWizardContent() {
     fetchQuote();
   }, [fetchQuote]);
 
-  // Per-step validation: returns the first problem, or null when the step is complete
+  // Per-step validation
+  // Step 1 = Costumes, Step 2 = Customer, Step 3 = Dates, Step 4 = Quote
   const validateStep = (s: number): string | null => {
     if (s >= 1) {
-      if (!customerName.trim()) return "Customer name is required.";
-      if (!/^\d{10}$/.test(customerPhone.trim())) return "Phone must be a 10-digit mobile number.";
-      if (customerWhatsapp.trim() && !/^\d{10}$/.test(customerWhatsapp.trim())) return "WhatsApp must be a 10-digit number (or leave it empty).";
+      if (selectedGarmentIds.length === 0) return "Please select at least one costume or jewellery piece.";
     }
     if (s >= 2) {
+      if (!customerName.trim()) return "Customer name is required.";
+      if (!/^\d{10}$/.test(customerPhone.trim())) return "Phone must be a 10-digit mobile number.";
+      if (customerWhatsapp.trim() && !/^\d{10}$/.test(customerWhatsapp.trim())) {
+        return "WhatsApp must be a 10-digit number (or leave it empty).";
+      }
+    }
+    if (s >= 3) {
       if (!eventDate || !pickupDate || !returnDueDate) return "Event, pickup and return dates are required.";
       if (today && pickupDate < today) return "Pickup date cannot be in the past.";
       if (returnDueDate < pickupDate) return "Return date cannot be before pickup date.";
-      if ((Date.parse(returnDueDate) - Date.parse(pickupDate)) / 86400000 + 1 > 30) return "A rental cannot be longer than 30 days.";
-    }
-    if (s >= 3) {
-      if (selectedGarmentIds.length === 0) return "Select at least one costume.";
+      if ((Date.parse(returnDueDate) - Date.parse(pickupDate)) / 86400000 + 1 > 30) {
+        return "A rental cannot be longer than 30 days.";
+      }
+      if (conflicts.length > 0) {
+        return "A selected costume is already reserved for these dates. Remove it or adjust your rental dates.";
+      }
     }
     if (s >= 4) {
-      if (conflicts.length > 0) return "A selected costume is already reserved for these dates. Remove it or change the dates.";
+      if (conflicts.length > 0) {
+        return "A selected costume is already reserved for these dates. Remove it or change the dates.";
+      }
       if (quoteError) return quoteError;
       if (!quote) return "Wait for the quote to load.";
       const adv = Math.round(Number(advanceAmount) || 0);
       if (adv < 0) return "Advance cannot be negative.";
-      if (adv > quote.grandTotal) return `Advance cannot be more than the grand total (${formatINR(quote.grandTotal)}).`;
+      if (adv > quote.grandTotal) {
+        return `Advance cannot be more than the grand total (${formatINR(quote.grandTotal)}).`;
+      }
     }
     return null;
   };
 
   const goToStep = (target: number) => {
-    // going back is always allowed; going forward needs every earlier step to be valid
     if (target > step) {
       const err = validateStep(target - 1);
       if (err) {
@@ -291,41 +336,65 @@ function NewBookingWizardContent() {
     .map((id) => garmentCache.current.get(id) || garments.find((g) => g.id === id))
     .filter((g): g is GarmentDto => !!g);
 
+  const totalBaseRent = selectedCostumes.reduce((s, g) => s + (g.rentalPrice || 0), 0);
+  const totalBaseDeposit = selectedCostumes.reduce((s, g) => s + (g.securityDeposit || 0), 0);
+
+  // Dynamic categories list from loaded wardrobe
+  const uniqueCategories = [
+    "ALL",
+    ...Array.from(new Set(garments.map((g) => g.category.toUpperCase()))).sort(),
+  ];
+
+  const filteredGarments = garments.filter((g) => {
+    const q = garmentSearch.trim().toLowerCase();
+    const matchesSearch =
+      !q ||
+      g.name.toLowerCase().includes(q) ||
+      g.id.toLowerCase().includes(q) ||
+      g.category.toLowerCase().includes(q) ||
+      (g.colour && g.colour.toLowerCase().includes(q)) ||
+      (g.fabric && g.fabric.toLowerCase().includes(q)) ||
+      g.rack.toLowerCase().includes(q);
+    const matchesCategory =
+      selectedCategory === "ALL" || g.category.toUpperCase() === selectedCategory;
+    return matchesSearch && matchesCategory;
+  });
+
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
+    <div className="max-w-4xl mx-auto space-y-5 px-1 sm:px-2 pb-16">
       {/* Top Header */}
-      <div className="flex items-center justify-between bg-white p-4 rounded-2xl border border-line shadow-2xs">
+      <div className="flex items-center justify-between bg-white p-3.5 sm:p-4 rounded-2xl border border-line shadow-2xs">
         <div className="flex items-center gap-3">
           <Link
             href="/erp/bookings"
-            className="p-2 rounded-xl border border-stone-200 hover:bg-stone-50 text-stone-600 transition-colors min-h-10"
+            className="p-2 rounded-xl border border-line hover:bg-ivory text-ink-soft hover:text-ink transition-colors min-h-10 min-w-10 flex items-center justify-center"
           >
             <ArrowLeft className="w-4 h-4" />
           </Link>
           <div>
-            <h1 className="font-serif font-bold text-lg md:text-xl text-stone-900">
-              New Booking
+            <div className="flex items-center gap-2">
+              <span className="eyebrow text-plum">QUICK BOOKING WIZARD</span>
+            </div>
+            <h1 className="font-display font-bold text-lg sm:text-xl text-ink">
+              New Rental Booking
             </h1>
-            <p className="text-xs text-stone-500">
-              Transactional booking with automated quote and double-booking conflict check.
-            </p>
           </div>
         </div>
 
         {step < 5 && (
-          <div className="text-xs font-semibold text-plum bg-plum/10 px-3 py-1.5 rounded-full font-mono">
+          <div className="text-xs font-semibold text-plum bg-plum/10 border border-plum/20 px-3 py-1.5 rounded-full font-mono shrink-0">
             Step {step} of 4
           </div>
         )}
       </div>
 
-      {/* Wizard Progress Steps Indicator */}
+      {/* Wizard Progress Steps Indicator: 1. Costumes -> 2. Customer -> 3. Dates -> 4. Quote */}
       {step < 5 && (
-        <div className="grid grid-cols-4 gap-2 text-center text-xs">
+        <div className="grid grid-cols-4 gap-1.5 sm:gap-2.5 text-center text-xs">
           {[
-            { s: 1, title: "1. Customer", icon: UserCheck },
-            { s: 2, title: "2. Dates", icon: Calendar },
-            { s: 3, title: "3. Costumes", icon: Shirt },
+            { s: 1, title: "1. Costumes", icon: Shirt },
+            { s: 2, title: "2. Customer", icon: UserCheck },
+            { s: 3, title: "3. Dates", icon: Calendar },
             { s: 4, title: "4. Quote", icon: Wallet },
           ].map((item) => {
             const Icon = item.icon;
@@ -335,16 +404,17 @@ function NewBookingWizardContent() {
               <button
                 key={item.s}
                 onClick={() => goToStep(item.s)}
-                className={`p-3 rounded-xl border flex items-center justify-center gap-2 transition-colors ${
+                className={`p-2.5 sm:p-3 rounded-xl border flex items-center justify-center gap-1.5 sm:gap-2 transition-all cursor-pointer ${
                   isCurrent
                     ? "bg-plum text-white border-plum font-bold shadow-xs"
                     : isDone
                     ? "bg-emerald-50 text-emerald-800 border-emerald-200 font-semibold"
-                    : "bg-white text-stone-500 border-stone-200"
+                    : "bg-white text-ink-soft border-line hover:border-plum/30"
                 }`}
               >
-                <Icon className="w-3.5 h-3.5" />
+                <Icon className="w-3.5 h-3.5 shrink-0" />
                 <span className="hidden sm:inline">{item.title}</span>
+                <span className="sm:hidden font-mono text-[11px] font-bold">Step {item.s}</span>
               </button>
             );
           })}
@@ -352,44 +422,271 @@ function NewBookingWizardContent() {
       )}
 
       {stepError && step < 5 && (
-        <div role="alert" className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-800 text-xs flex items-center gap-2">
+        <div
+          role="alert"
+          className="p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-rose-800 text-xs flex items-center gap-2.5 animate-in fade-in"
+        >
           <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
-          <span>{stepError}</span>
+          <span className="font-medium">{stepError}</span>
         </div>
       )}
 
-      {/* Conflicts Alert Banner */}
+      {/* Conflicts Alert Banner (if schedule overlap is detected) */}
       {conflicts.length > 0 && (
-        <div className="p-4 bg-rose-50 border border-rose-200 rounded-2xl text-xs text-rose-900 space-y-2">
+        <div className="p-4 bg-rose-50 border border-rose-200 rounded-2xl text-xs text-rose-900 space-y-2 animate-in fade-in">
           <div className="flex items-center gap-2 font-bold text-sm text-rose-800">
             <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
             <span>Schedule Conflict Detected (Double-Booking Prevented)</span>
           </div>
           <div className="space-y-1">
             {conflicts.map((c, i) => (
-              <div key={i} className="pl-6 text-[11px]">
-                • <strong className="font-mono">{c.garmentId}</strong> ({c.garmentName || "Costume"}) is already reserved by booking{" "}
-                <strong className="font-mono">{c.heldBy}</strong> for{" "}
-                <span className="font-semibold">{c.from} to {c.to}</span>.
+              <div key={i} className="pl-6 text-[11px] flex items-center justify-between">
+                <div>
+                  • <strong className="font-mono">{c.garmentId}</strong> ({c.garmentName || "Costume"}) is already reserved by booking{" "}
+                  <strong className="font-mono">{c.heldBy}</strong> for{" "}
+                  <span className="font-semibold">{c.from} to {c.to}</span>.
+                </div>
+                <button
+                  type="button"
+                  onClick={() => toggleGarment(c.garmentId)}
+                  className="text-[10px] text-rose-700 underline font-semibold hover:text-rose-900 cursor-pointer ml-2 shrink-0"
+                >
+                  Remove Piece
+                </button>
               </div>
             ))}
           </div>
         </div>
       )}
 
-      {/* STEP 1: Customer Details */}
+      {/* =========================================================================
+          STEP 1: COSTUMES & WARDROBE SELECTION
+          - Visual Product Cards with Photo/Preview, SKU, Rack, Rent & Deposit
+          - Category Filter Chips + Live Search
+          - Sticky / Bottom Selection Summary Bar
+          ========================================================================= */}
       {step === 1 && (
-        <div className="bg-white rounded-2xl border border-line p-6 shadow-2xs space-y-5">
-          <div className="border-b border-stone-100 pb-3 flex items-center justify-between">
+        <div className="bg-white rounded-2xl border border-line p-4 sm:p-6 shadow-2xs space-y-5">
+          <div className="border-b border-line-soft pb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div>
-              <h2 className="font-bold text-stone-900 text-sm">Step 1: Client Information</h2>
-              <p className="text-xs text-stone-500">Search existing customer or enter new profile</p>
+              <span className="eyebrow text-plum">STEP 1 OF 4</span>
+              <h2 className="font-display font-bold text-ink text-base sm:text-lg">
+                Choose Costumes &amp; Jewellery
+              </h2>
+              <p className="text-xs text-mute mt-0.5">
+                Browse catalogue with live system availability and godown rack locations.
+              </p>
             </div>
+            <div className="flex items-center gap-2 self-start sm:self-auto">
+              <span className="num font-bold text-xs bg-plum/10 text-plum border border-plum/20 px-3 py-1 rounded-full">
+                {selectedGarmentIds.length} Selected
+              </span>
+            </div>
+          </div>
+
+          {/* Search Bar & Category Filter Pills */}
+          <div className="space-y-2.5">
+            <div className="relative">
+              <input
+                type="text"
+                value={garmentSearch}
+                onChange={(e) => setGarmentSearch(e.target.value)}
+                placeholder="Search by SKU (e.g. LF-001), name, colour, or rack location..."
+                className="w-full pl-9 pr-4 py-2.5 bg-ivory border border-line rounded-xl text-xs text-ink focus:outline-none focus:ring-2 focus:ring-plum/30 focus:border-plum"
+              />
+              <Search className="w-4 h-4 text-mute absolute left-3 top-3" />
+            </div>
+
+            {/* Category Pills */}
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar text-xs">
+              {uniqueCategories.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setSelectedCategory(cat)}
+                  className={`px-3 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                    selectedCategory === cat
+                      ? "bg-plum text-white shadow-2xs"
+                      : "bg-ivory hover:bg-stone-100 text-ink-soft border border-line"
+                  }`}
+                >
+                  {cat === "ALL" ? "All Pieces" : cat}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between text-[11px] text-mute pt-1">
+            <span>
+              Showing {filteredGarments.length} outfits available for rental window{" "}
+              <span className="font-mono font-semibold text-ink">{pickupDate}</span> to{" "}
+              <span className="font-mono font-semibold text-ink">{returnDueDate}</span>.
+            </span>
+            {loadingGarments && (
+              <span className="text-plum font-semibold flex items-center gap-1">
+                <Loader2 className="w-3 h-3 animate-spin" />
+                <span>Checking...</span>
+              </span>
+            )}
+          </div>
+
+          {/* Visual Garment Cards Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-3.5 max-h-[520px] overflow-y-auto pr-1">
+            {filteredGarments.map((g) => {
+              const isSelected = selectedGarmentIds.includes(g.id);
+              return (
+                <article
+                  key={g.id}
+                  onClick={() => toggleGarment(g.id)}
+                  className={`group relative overflow-hidden rounded-2xl border transition-all cursor-pointer flex flex-col ${
+                    isSelected
+                      ? "bg-plum/5 border-plum ring-2 ring-plum shadow-xs"
+                      : "bg-white border-line hover:border-plum/40 hover:shadow-2xs"
+                  }`}
+                >
+                  {/* Card Media (aspect-[16/10] compact catalogue ratio) */}
+                  <div className="aspect-[16/10] relative overflow-hidden bg-ivory-deep">
+                    <CostumeThumb
+                      src={g.mainPhotoUrl}
+                      alt={g.name}
+                      code={g.id}
+                      className="absolute inset-0"
+                      imgClassName="group-hover:scale-105 transition-transform duration-500"
+                    />
+
+                    {/* Top-Left: SKU Badge */}
+                    <div className="absolute top-2 left-2 z-10">
+                      <span className="num font-bold text-[10px] bg-black/75 text-white px-2 py-0.5 rounded-md backdrop-blur-xs shadow-xs">
+                        {g.id}
+                      </span>
+                    </div>
+
+                    {/* Top-Right: Selection Indicator Checkbox */}
+                    <div className="absolute top-2 right-2 z-10">
+                      <div
+                        className={`w-6 h-6 rounded-lg flex items-center justify-center transition-all ${
+                          isSelected
+                            ? "bg-plum text-white shadow-xs"
+                            : "bg-white/90 border border-line text-transparent"
+                        }`}
+                      >
+                        <Check className="w-3.5 h-3.5 stroke-[3]" />
+                      </div>
+                    </div>
+
+                    {/* Bottom-Right: Live Status Badge */}
+                    <div className="absolute bottom-2 right-2 z-10">
+                      <StatusBadge status={g.status} className="text-[10px] py-0.5 px-2 shadow-xs backdrop-blur-xs" />
+                    </div>
+
+                    {/* Bottom-Left: Size Tag */}
+                    <div className="absolute bottom-2 left-2 z-10">
+                      <span className="num text-[10px] font-bold bg-white/95 text-plum border border-plum/30 px-2 py-0.5 rounded-full shadow-2xs backdrop-blur-xs">
+                        Size {g.size}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Card Details */}
+                  <div className="p-3 flex-1 flex flex-col justify-between gap-2">
+                    <div>
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="eyebrow-mute text-[9px] uppercase tracking-wider truncate">
+                          {g.category}
+                        </span>
+                        <div className="flex items-center gap-1 text-[10.5px] text-ink-soft shrink-0">
+                          <MapPin className="w-3 h-3 text-plum shrink-0" />
+                          <span className="num font-semibold">{g.rack}{g.shelf ? ` · ${g.shelf}` : ""}</span>
+                        </div>
+                      </div>
+                      <h3
+                        className="font-display font-semibold text-xs sm:text-[13px] text-ink line-clamp-2 mt-0.5 leading-snug"
+                        title={g.name}
+                      >
+                        {g.name}
+                      </h3>
+                      {g.colour && (
+                        <span className="text-[10.5px] text-mute truncate block mt-0.5">
+                          {g.colour}{g.fabric ? ` · ${g.fabric}` : ""}
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Pricing Row */}
+                    <div className="pt-2 border-t border-line-soft flex items-baseline justify-between">
+                      <div>
+                        <span className="eyebrow-mute text-[8px] block">Rent</span>
+                        <span className="num font-display font-bold text-sm sm:text-base text-plum leading-none">
+                          {formatINR(g.rentalPrice)}
+                        </span>
+                      </div>
+                      <div className="text-right">
+                        <span className="eyebrow-mute text-[8px] block">Deposit</span>
+                        <span className="num text-[11px] font-semibold text-ink-soft leading-none">
+                          {formatINR(g.securityDeposit)}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+
+          {!loadingGarments && filteredGarments.length === 0 && (
+            <div className="p-8 text-center text-xs text-mute border border-dashed border-line rounded-2xl bg-ivory">
+              No costume found matching your search. Try adjusting the search term or category filter.
+            </div>
+          )}
+
+          {/* Selection Bottom Summary Bar & Action */}
+          <div className="pt-3 border-t border-line-soft flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-plum/5 p-3.5 sm:p-4 rounded-xl border border-plum/15">
+            <div>
+              <div className="font-semibold text-xs sm:text-sm text-ink">
+                {selectedGarmentIds.length === 0
+                  ? "No costume selected yet"
+                  : selectedGarmentIds.length === 1
+                  ? "1 Costume Selected"
+                  : `${selectedGarmentIds.length} Costumes Selected`}
+              </div>
+              <div className="text-[11px] text-mute mt-0.5">
+                Base Rent: <strong className="font-mono text-plum">{formatINR(totalBaseRent)}</strong> · Deposit:{" "}
+                <strong className="font-mono text-ink-soft">{formatINR(totalBaseDeposit)}</strong>
+              </div>
+            </div>
+
+            <button
+              onClick={() => goToStep(2)}
+              disabled={selectedGarmentIds.length === 0}
+              className="px-6 py-2.5 bg-plum hover:bg-plum-dark disabled:opacity-40 text-white font-semibold rounded-xl text-xs shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer min-h-10 shrink-0"
+            >
+              <span>Next: Client Information</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* =========================================================================
+          STEP 2: CUSTOMER DETAILS
+          - Quick Search Existing Clients
+          - Contact & Address Form
+          ========================================================================= */}
+      {step === 2 && (
+        <div className="bg-white rounded-2xl border border-line p-4 sm:p-6 shadow-2xs space-y-5">
+          <div className="border-b border-line-soft pb-3">
+            <span className="eyebrow text-plum">STEP 2 OF 4</span>
+            <h2 className="font-display font-bold text-ink text-base sm:text-lg">
+              Client Information
+            </h2>
+            <p className="text-xs text-mute mt-0.5">
+              Select an existing client or register a new customer profile.
+            </p>
           </div>
 
           {/* Quick Search Existing Customers */}
           <div className="space-y-2">
-            <label className="block text-[11px] font-bold text-stone-600 uppercase">
+            <label className="block text-[11px] font-bold text-ink-soft uppercase tracking-wider">
               Quick Search Existing Customers
             </label>
             <div className="relative">
@@ -397,14 +694,14 @@ function NewBookingWizardContent() {
                 type="text"
                 value={customerSearch}
                 onChange={(e) => setCustomerSearch(e.target.value)}
-                placeholder="Type name or phone number..."
-                className="w-full pl-9 pr-4 py-2 bg-ivory border border-line rounded-xl text-xs"
+                placeholder="Search client by name or 10-digit mobile number..."
+                className="w-full pl-9 pr-4 py-2 bg-ivory border border-line rounded-xl text-xs text-ink focus:outline-none focus:ring-2 focus:ring-plum/30 focus:border-plum"
               />
-              <Search className="w-4 h-4 text-stone-400 absolute left-3 top-2.5" />
+              <Search className="w-4 h-4 text-mute absolute left-3 top-2.5" />
             </div>
 
             {customerSearch && (
-              <div className="max-h-40 overflow-y-auto divide-y divide-stone-100 border border-stone-200 rounded-xl bg-white shadow-lg">
+              <div className="max-h-44 overflow-y-auto divide-y divide-line-soft border border-line rounded-xl bg-white shadow-lg">
                 {customers
                   .filter(
                     (c) =>
@@ -418,13 +715,14 @@ function NewBookingWizardContent() {
                         handleSelectCustomer(c);
                         setCustomerSearch("");
                       }}
-                      className="p-2.5 hover:bg-stone-50 cursor-pointer flex items-center justify-between text-xs"
+                      className="p-2.5 hover:bg-ivory cursor-pointer flex items-center justify-between text-xs"
                     >
                       <div>
-                        <span className="font-bold text-stone-800">{c.name}</span>
-                        <span className="text-[11px] text-stone-500 ml-2 font-mono">+91 {c.phone}</span>
+                        <span className="font-bold text-ink">{c.name}</span>
+                        <span className="text-[11px] text-mute ml-2 font-mono">+91 {c.phone}</span>
+                        {c.city && <span className="text-[10px] text-mute ml-2">({c.city})</span>}
                       </div>
-                      <span className="text-[10px] bg-stone-100 px-2 py-0.5 rounded text-stone-600">
+                      <span className="text-[10px] bg-plum/10 text-plum font-semibold px-2 py-0.5 rounded">
                         Select
                       </span>
                     </div>
@@ -433,9 +731,10 @@ function NewBookingWizardContent() {
             )}
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs pt-2">
+          {/* Customer Input Fields */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4 text-xs pt-1">
             <div>
-              <label className="block text-[11px] font-bold text-stone-700 uppercase mb-1">
+              <label className="block text-[11px] font-bold text-ink-soft uppercase tracking-wider mb-1">
                 Customer Name *
               </label>
               <input
@@ -443,13 +742,13 @@ function NewBookingWizardContent() {
                 value={customerName}
                 onChange={(e) => setCustomerName(e.target.value)}
                 placeholder="e.g. Smt. Sunita Sahu"
-                className="w-full p-2.5 bg-ivory border border-line rounded-xl font-medium"
+                className="w-full p-2.5 bg-ivory border border-line rounded-xl font-medium text-ink focus:outline-none focus:ring-2 focus:ring-plum/30 focus:border-plum"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold text-stone-700 uppercase mb-1">
+              <label className="block text-[11px] font-bold text-ink-soft uppercase tracking-wider mb-1">
                 Phone Number (10 digits) *
               </label>
               <input
@@ -459,19 +758,18 @@ function NewBookingWizardContent() {
                   const v = e.target.value.replace(/\D/g, "").slice(0, 10);
                   setCustomerPhone(v);
                   if (!customerWhatsapp) setCustomerWhatsapp(v);
-                  // a different number means a different person: let the server match/create by phone
                   setSelectedCustomerId("");
                 }}
                 inputMode="numeric"
                 placeholder="9876543210"
                 maxLength={10}
-                className="w-full p-2.5 bg-ivory border border-line rounded-xl font-mono font-bold"
+                className="w-full p-2.5 bg-ivory border border-line rounded-xl font-mono font-bold text-ink focus:outline-none focus:ring-2 focus:ring-plum/30 focus:border-plum"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold text-stone-700 uppercase mb-1">
+              <label className="block text-[11px] font-bold text-ink-soft uppercase tracking-wider mb-1">
                 WhatsApp Number
               </label>
               <input
@@ -481,12 +779,12 @@ function NewBookingWizardContent() {
                 inputMode="numeric"
                 placeholder="9876543210"
                 maxLength={10}
-                className="w-full p-2.5 bg-ivory border border-line rounded-xl font-mono"
+                className="w-full p-2.5 bg-ivory border border-line rounded-xl font-mono text-ink focus:outline-none focus:ring-2 focus:ring-plum/30 focus:border-plum"
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold text-stone-700 uppercase mb-1">
+              <label className="block text-[11px] font-bold text-ink-soft uppercase tracking-wider mb-1">
                 Town / City
               </label>
               <input
@@ -494,12 +792,12 @@ function NewBookingWizardContent() {
                 value={customerCity}
                 onChange={(e) => setCustomerCity(e.target.value)}
                 placeholder="Bargarh"
-                className="w-full p-2.5 bg-ivory border border-line rounded-xl font-medium"
+                className="w-full p-2.5 bg-ivory border border-line rounded-xl font-medium text-ink focus:outline-none focus:ring-2 focus:ring-plum/30 focus:border-plum"
               />
             </div>
 
             <div className="sm:col-span-2">
-              <label className="block text-[11px] font-bold text-stone-700 uppercase mb-1">
+              <label className="block text-[11px] font-bold text-ink-soft uppercase tracking-wider mb-1">
                 Local Address / Landmark
               </label>
               <input
@@ -507,15 +805,21 @@ function NewBookingWizardContent() {
                 value={customerAddress}
                 onChange={(e) => setCustomerAddress(e.target.value)}
                 placeholder="e.g. Near Bhatli Chowk, Ward 4"
-                className="w-full p-2.5 bg-ivory border border-line rounded-xl font-medium"
+                className="w-full p-2.5 bg-ivory border border-line rounded-xl font-medium text-ink focus:outline-none focus:ring-2 focus:ring-plum/30 focus:border-plum"
               />
             </div>
           </div>
 
-          <div className="flex justify-end pt-3">
+          <div className="flex justify-between pt-3 border-t border-line-soft">
             <button
-              onClick={() => goToStep(2)}
-              className="px-6 py-2.5 bg-plum text-white font-semibold rounded-xl text-xs shadow-xs hover:bg-plum-dark"
+              onClick={() => goToStep(1)}
+              className="px-5 py-2.5 rounded-xl border border-line hover:bg-ivory text-ink-soft text-xs font-semibold min-h-10 cursor-pointer"
+            >
+              &larr; Back to Costumes
+            </button>
+            <button
+              onClick={() => goToStep(3)}
+              className="px-6 py-2.5 bg-plum hover:bg-plum-dark text-white font-semibold rounded-xl text-xs shadow-xs min-h-10 cursor-pointer"
             >
               Next: Event &amp; Dates &rarr;
             </button>
@@ -523,17 +827,27 @@ function NewBookingWizardContent() {
         </div>
       )}
 
-      {/* STEP 2: Event & Dates */}
-      {step === 2 && (
-        <div className="bg-white rounded-2xl border border-line p-6 shadow-2xs space-y-5">
-          <div className="border-b border-stone-100 pb-3">
-            <h2 className="font-bold text-stone-900 text-sm">Step 2: Event &amp; Rental Schedule</h2>
-            <p className="text-xs text-stone-500">Pick-up, wedding/function date, and expected return deadline</p>
+      {/* =========================================================================
+          STEP 3: EVENT & RENTAL SCHEDULE
+          - Event Name, Event Date
+          - Store Pickup Date, Return Due Date
+          - Automated Conflict Check & Real-time Overlap Warnings
+          ========================================================================= */}
+      {step === 3 && (
+        <div className="bg-white rounded-2xl border border-line p-4 sm:p-6 shadow-2xs space-y-5">
+          <div className="border-b border-line-soft pb-3">
+            <span className="eyebrow text-plum">STEP 3 OF 4</span>
+            <h2 className="font-display font-bold text-ink text-base sm:text-lg">
+              Event &amp; Rental Schedule
+            </h2>
+            <p className="text-xs text-mute mt-0.5">
+              Set pickup date, event occasion, and return deadline. Conflict check runs automatically.
+            </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4 text-xs">
             <div className="sm:col-span-2">
-              <label className="block text-[11px] font-bold text-stone-700 uppercase mb-1">
+              <label className="block text-[11px] font-bold text-ink-soft uppercase tracking-wider mb-1">
                 Event / Occasion Name
               </label>
               <input
@@ -541,26 +855,26 @@ function NewBookingWizardContent() {
                 value={eventName}
                 onChange={(e) => setEventName(e.target.value)}
                 placeholder="e.g. Sangeet & Reception, Bridal Photoshoot"
-                className="w-full p-2.5 bg-ivory border border-line rounded-xl font-medium"
+                className="w-full p-2.5 bg-ivory border border-line rounded-xl font-medium text-ink focus:outline-none focus:ring-2 focus:ring-plum/30 focus:border-plum"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold text-stone-700 uppercase mb-1">
+              <label className="block text-[11px] font-bold text-ink-soft uppercase tracking-wider mb-1">
                 Event Date *
               </label>
               <input
                 type="date"
                 value={eventDate}
                 onChange={(e) => setEventDate(e.target.value)}
-                className="w-full p-2.5 bg-ivory border border-line rounded-xl font-mono font-medium"
+                className="w-full p-2.5 bg-ivory border border-line rounded-xl font-mono font-medium text-ink focus:outline-none focus:ring-2 focus:ring-plum/30 focus:border-plum"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold text-stone-700 uppercase mb-1">
+              <label className="block text-[11px] font-bold text-ink-soft uppercase tracking-wider mb-1">
                 Store Pickup Date *
               </label>
               <input
@@ -572,13 +886,13 @@ function NewBookingWizardContent() {
                   setPickupDate(v);
                   if (v && returnDueDate && returnDueDate < v) setReturnDueDate(v);
                 }}
-                className="w-full p-2.5 bg-ivory border border-line rounded-xl font-mono font-semibold text-plum"
+                className="w-full p-2.5 bg-ivory border border-line rounded-xl font-mono font-semibold text-plum focus:outline-none focus:ring-2 focus:ring-plum/30 focus:border-plum"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold text-stone-700 uppercase mb-1">
+              <label className="block text-[11px] font-bold text-ink-soft uppercase tracking-wider mb-1">
                 Return Due Date *
               </label>
               <input
@@ -586,118 +900,40 @@ function NewBookingWizardContent() {
                 value={returnDueDate}
                 min={pickupDate}
                 onChange={(e) => setReturnDueDate(e.target.value)}
-                className="w-full p-2.5 bg-ivory border border-line rounded-xl font-mono font-semibold text-rose-800"
+                className="w-full p-2.5 bg-ivory border border-line rounded-xl font-mono font-semibold text-rose-800 focus:outline-none focus:ring-2 focus:ring-plum/30 focus:border-plum"
                 required
               />
             </div>
           </div>
 
-          <div className="flex justify-between pt-3">
-            <button
-              onClick={() => goToStep(1)}
-              className="px-5 py-2.5 rounded-xl border border-stone-200 text-stone-700 text-xs font-semibold"
-            >
-              &larr; Back
-            </button>
-            <button
-              onClick={() => goToStep(3)}
-              className="px-6 py-2.5 bg-plum text-white font-semibold rounded-xl text-xs shadow-xs hover:bg-plum-dark"
-            >
-              Next: Select Costumes &rarr;
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* STEP 3: Costume Selection */}
-      {step === 3 && (
-        <div className="bg-white rounded-2xl border border-line p-6 shadow-2xs space-y-5">
-          <div className="border-b border-stone-100 pb-3 flex items-center justify-between">
-            <div>
-              <h2 className="font-bold text-stone-900 text-sm">Step 3: Select Rental Pieces</h2>
-              <p className="text-xs text-stone-500">Pick costumes from inventory for these dates</p>
-            </div>
-            <div className="text-xs font-mono font-bold text-plum">
-              {selectedGarmentIds.length} Selected
+          {/* Quick Schedule Preview Summary */}
+          <div className="p-3 bg-ivory border border-line rounded-xl text-xs space-y-1">
+            <div className="flex items-center gap-2 text-ink-soft font-medium">
+              <Clock className="w-3.5 h-3.5 text-plum shrink-0" />
+              <span>
+                Rental duration:{" "}
+                <strong className="font-mono text-ink">
+                  {pickupDate && returnDueDate && returnDueDate >= pickupDate
+                    ? Math.round((Date.parse(returnDueDate) - Date.parse(pickupDate)) / 86400000) + 1
+                    : 0}{" "}
+                  days
+                </strong>{" "}
+                ({formatDate(pickupDate)} &rarr; {formatDate(returnDueDate)})
+              </span>
             </div>
           </div>
 
-          {/* Search Box */}
-          <div className="relative">
-            <input
-              type="text"
-              value={garmentSearch}
-              onChange={(e) => setGarmentSearch(e.target.value)}
-              placeholder="Filter costumes by SKU, name, or category..."
-              className="w-full pl-9 pr-4 py-2 bg-ivory border border-line rounded-xl text-xs"
-            />
-            <Search className="w-4 h-4 text-stone-400 absolute left-3 top-2.5" />
-          </div>
-
-          <p className="text-[11px] text-stone-500">
-            Showing costumes free from <span className="font-mono font-semibold">{pickupDate}</span> to{" "}
-            <span className="font-mono font-semibold">{returnDueDate}</span> (cleaning buffer included).
-            {loadingGarments && <span className="ml-2 text-plum">Checking availability…</span>}
-          </p>
-
-          {/* Garments Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 max-h-[480px] overflow-y-auto pr-1">
-            {garments
-              .filter(
-                (g) =>
-                  g.name.toLowerCase().includes(garmentSearch.toLowerCase()) ||
-                  g.id.toLowerCase().includes(garmentSearch.toLowerCase()) ||
-                  g.category.toLowerCase().includes(garmentSearch.toLowerCase())
-              )
-              .map((g) => {
-                const isSelected = selectedGarmentIds.includes(g.id);
-                return (
-                  <div
-                    key={g.id}
-                    onClick={() => toggleGarment(g.id)}
-                    className={`p-3 rounded-xl border cursor-pointer transition-all flex items-start gap-3 ${
-                      isSelected
-                        ? "bg-plum/5 border-plum shadow-xs ring-1 ring-plum"
-                        : "bg-white border-stone-200 hover:border-stone-300"
-                    }`}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={isSelected}
-                      onChange={() => {}}
-                      className="mt-1 h-4 w-4 text-plum rounded border-stone-300 pointer-events-none"
-                    />
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between">
-                        <span className="font-mono text-[10px] font-bold text-plum">{g.id}</span>
-                        <span className="text-[10px] text-stone-400">{g.rack}</span>
-                      </div>
-                      <div className="font-bold text-xs text-stone-900 truncate mt-0.5">{g.name}</div>
-                      <div className="text-[11px] text-stone-500 mt-1">
-                        Rent: <span className="font-mono font-bold text-stone-800">{formatINR(g.rentalPrice)}</span> · Dep: {formatINR(g.securityDeposit)}
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-          </div>
-
-          {!loadingGarments && garments.length === 0 && (
-            <div className="p-6 text-center text-xs text-stone-500 border border-dashed border-stone-200 rounded-xl">
-              No costume is free for these dates. Go back and try different dates.
-            </div>
-          )}
-
-          <div className="flex justify-between pt-3 border-t border-stone-100">
+          <div className="flex justify-between pt-3 border-t border-line-soft">
             <button
               onClick={() => goToStep(2)}
-              className="px-5 py-2.5 rounded-xl border border-stone-200 text-stone-700 text-xs font-semibold"
+              className="px-5 py-2.5 rounded-xl border border-line hover:bg-ivory text-ink-soft text-xs font-semibold min-h-10 cursor-pointer"
             >
-              &larr; Back
+              &larr; Back to Customer
             </button>
             <button
               onClick={() => goToStep(4)}
-              className="px-6 py-2.5 bg-plum text-white font-semibold rounded-xl text-xs shadow-xs hover:bg-plum-dark"
+              disabled={conflicts.length > 0}
+              className="px-6 py-2.5 bg-plum hover:bg-plum-dark disabled:opacity-40 text-white font-semibold rounded-xl text-xs shadow-xs min-h-10 cursor-pointer"
             >
               Next: Financial Quote &rarr;
             </button>
@@ -705,30 +941,81 @@ function NewBookingWizardContent() {
         </div>
       )}
 
-      {/* STEP 4: Financial Quote & Settlement */}
+      {/* =========================================================================
+          STEP 4: FINANCIAL QUOTE & SETTLEMENT
+          - Visual Product Review Cards for Selected Outfits
+          - Charges (Dry Clean, Transit, Advance) + Payment Mode & Notes
+          - Server-side Live Quote Breakdown
+          - Submit Booking Button
+          ========================================================================= */}
       {step === 4 && (
-        <div className="bg-white rounded-2xl border border-line p-6 shadow-2xs space-y-5">
-          <div className="border-b border-stone-100 pb-3">
-            <h2 className="font-bold text-stone-900 text-sm">Step 4: Real-time Tariff &amp; Deposit Quote</h2>
-            <p className="text-xs text-stone-500">Live computation from server-side pricing engine</p>
+        <div className="bg-white rounded-2xl border border-line p-4 sm:p-6 shadow-2xs space-y-5">
+          <div className="border-b border-line-soft pb-3">
+            <span className="eyebrow text-plum">STEP 4 OF 4</span>
+            <h2 className="font-display font-bold text-ink text-base sm:text-lg">
+              Real-time Tariff &amp; Deposit Quote
+            </h2>
+            <p className="text-xs text-mute mt-0.5">
+              Review selected items, add extra services, and confirm advance payment.
+            </p>
           </div>
 
-          {/* Selected Items summary */}
+          {/* Visual Selected Items Cards */}
           <div className="space-y-2">
-            <span className="text-[11px] font-bold text-stone-600 uppercase block">
-              Selected Costumes ({selectedCostumes.length})
-            </span>
-            <div className="divide-y divide-stone-100 border border-stone-200 rounded-xl overflow-hidden bg-stone-50/50">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-bold text-ink-soft uppercase tracking-wider">
+                Selected Costumes ({selectedCostumes.length})
+              </span>
+              <button
+                type="button"
+                onClick={() => goToStep(1)}
+                className="text-[11px] text-plum hover:underline font-semibold cursor-pointer"
+              >
+                + Edit Selection
+              </button>
+            </div>
+
+            <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
               {selectedCostumes.map((g) => (
-                <div key={g.id} className="p-3 flex items-center justify-between text-xs">
-                  <div>
-                    <span className="font-mono font-bold text-plum mr-2">{g.id}</span>
-                    <span className="font-semibold text-stone-800">{g.name}</span>
-                    <span className="text-stone-400 text-[11px] ml-2 font-mono">({g.rack})</span>
+                <div
+                  key={g.id}
+                  className="p-2.5 sm:p-3 bg-white rounded-xl border border-line flex items-center justify-between gap-3 shadow-2xs"
+                >
+                  <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                    <div className="w-12 h-12 rounded-lg overflow-hidden shrink-0 border border-line bg-ivory">
+                      <CostumeThumb
+                        src={g.mainPhotoUrl}
+                        alt={g.name}
+                        code={g.id}
+                        className="w-full h-full"
+                      />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <span className="num font-bold text-[11px] bg-plum/10 text-plum border border-plum/20 px-2 py-0.5 rounded-md">
+                          {g.id}
+                        </span>
+                        <span className="text-[10px] text-mute uppercase font-semibold">
+                          {g.category} · Size {g.size}
+                        </span>
+                      </div>
+                      <div className="font-display font-semibold text-xs text-ink truncate mt-0.5">
+                        {g.name}
+                      </div>
+                      <div className="flex items-center gap-1 text-[10.5px] text-ink-soft">
+                        <MapPin className="w-3 h-3 text-plum shrink-0" />
+                        <span className="num font-medium">{g.rack}{g.shelf ? ` · ${g.shelf}` : ""}</span>
+                      </div>
+                    </div>
                   </div>
-                  <div className="text-right font-mono">
-                    <span className="font-bold text-stone-800">{formatINR(g.rentalPrice)}</span>
-                    <span className="text-[10px] text-stone-500 block">Dep: {formatINR(g.securityDeposit)}</span>
+
+                  <div className="text-right shrink-0">
+                    <div className="num font-display font-bold text-xs sm:text-sm text-plum">
+                      {formatINR(g.rentalPrice)}
+                    </div>
+                    <div className="num text-[10px] text-mute">
+                      Dep: {formatINR(g.securityDeposit)}
+                    </div>
                   </div>
                 </div>
               ))}
@@ -738,7 +1025,7 @@ function NewBookingWizardContent() {
           {/* Optional Charges & Advance Inputs */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs pt-1">
             <div>
-              <label className="block text-[11px] font-bold text-stone-700 uppercase mb-1">
+              <label className="block text-[11px] font-bold text-ink-soft uppercase tracking-wider mb-1">
                 Dry Clean Charge (₹)
               </label>
               <input
@@ -747,12 +1034,12 @@ function NewBookingWizardContent() {
                 step={1}
                 value={dryCleanCharge}
                 onChange={(e) => setDryCleanCharge(Number(e.target.value) || 0)}
-                className="w-full p-2 bg-ivory border border-line rounded-xl font-mono text-stone-800"
+                className="w-full p-2.5 bg-ivory border border-line rounded-xl font-mono text-ink focus:outline-none focus:ring-2 focus:ring-plum/30 focus:border-plum"
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold text-stone-700 uppercase mb-1">
+              <label className="block text-[11px] font-bold text-ink-soft uppercase tracking-wider mb-1">
                 Transit / Delivery (₹)
               </label>
               <input
@@ -761,12 +1048,12 @@ function NewBookingWizardContent() {
                 step={1}
                 value={transitCharge}
                 onChange={(e) => setTransitCharge(Number(e.target.value) || 0)}
-                className="w-full p-2 bg-ivory border border-line rounded-xl font-mono text-stone-800"
+                className="w-full p-2.5 bg-ivory border border-line rounded-xl font-mono text-ink focus:outline-none focus:ring-2 focus:ring-plum/30 focus:border-plum"
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold text-stone-700 uppercase mb-1">
+              <label className="block text-[11px] font-bold text-ink-soft uppercase tracking-wider mb-1">
                 Advance Paid Now (₹) *
               </label>
               <input
@@ -775,7 +1062,7 @@ function NewBookingWizardContent() {
                 step={1}
                 value={advanceAmount}
                 onChange={(e) => setAdvanceAmount(Number(e.target.value) || 0)}
-                className="w-full p-2 bg-ivory border border-line rounded-xl font-mono font-bold text-plum"
+                className="w-full p-2.5 bg-ivory border border-line rounded-xl font-mono font-bold text-plum focus:outline-none focus:ring-2 focus:ring-plum/30 focus:border-plum"
                 required
               />
             </div>
@@ -783,13 +1070,13 @@ function NewBookingWizardContent() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
             <div>
-              <label className="block text-[11px] font-bold text-stone-700 uppercase mb-1">
+              <label className="block text-[11px] font-bold text-ink-soft uppercase tracking-wider mb-1">
                 Advance Payment Mode
               </label>
               <select
                 value={paymentMode}
                 onChange={(e) => setPaymentMode(e.target.value as PayMode)}
-                className="w-full p-2 bg-ivory border border-line rounded-xl font-medium"
+                className="w-full p-2.5 bg-ivory border border-line rounded-xl font-medium text-ink focus:outline-none focus:ring-2 focus:ring-plum/30 focus:border-plum"
               >
                 <option value="UPI">UPI / GPay / PhonePe</option>
                 <option value="CASH">Cash at Counter</option>
@@ -799,7 +1086,7 @@ function NewBookingWizardContent() {
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold text-stone-700 uppercase mb-1">
+              <label className="block text-[11px] font-bold text-ink-soft uppercase tracking-wider mb-1">
                 Booking Remarks / Fitting Notes
               </label>
               <input
@@ -807,45 +1094,45 @@ function NewBookingWizardContent() {
                 value={bookingNotes}
                 onChange={(e) => setBookingNotes(e.target.value)}
                 placeholder="e.g. Alter blouse waist by 1 inch"
-                className="w-full p-2 bg-ivory border border-line rounded-xl text-xs"
+                className="w-full p-2.5 bg-ivory border border-line rounded-xl text-xs text-ink focus:outline-none focus:ring-2 focus:ring-plum/30 focus:border-plum"
               />
             </div>
           </div>
 
           {/* Live Quote Breakdown Card */}
           {quoting ? (
-            <div className="p-4 bg-stone-50 rounded-xl text-center text-xs text-stone-500 flex items-center justify-center gap-2">
+            <div className="p-4 bg-ivory border border-line rounded-xl text-center text-xs text-mute flex items-center justify-center gap-2">
               <Loader2 className="w-4 h-4 animate-spin text-plum" />
               <span>Fetching server-side quote...</span>
             </div>
           ) : quoteError ? (
-            <div role="alert" className="p-3 bg-red-50 border border-red-200 rounded-xl text-red-800 text-xs flex items-center gap-2">
+            <div role="alert" className="p-3.5 bg-red-50 border border-red-200 rounded-xl text-red-800 text-xs flex items-center gap-2">
               <AlertTriangle className="w-4 h-4 text-red-600 shrink-0" />
               <span>{quoteError}</span>
             </div>
           ) : quote ? (
             <div className="p-4 bg-ivory border border-line rounded-xl space-y-2 text-xs">
-              <div className="flex justify-between text-stone-600">
+              <div className="flex justify-between text-ink-soft">
                 <span>Rental Service Tariff:</span>
-                <span className="font-mono font-semibold">{formatINR(quote.rentalTotal)}</span>
+                <span className="font-mono font-semibold text-ink">{formatINR(quote.rentalTotal)}</span>
               </div>
-              <div className="flex justify-between text-stone-600">
+              <div className="flex justify-between text-ink-soft">
                 <span>Refundable Security Deposit:</span>
-                <span className="font-mono font-semibold">{formatINR(quote.depositTotal)}</span>
+                <span className="font-mono font-semibold text-ink">{formatINR(quote.depositTotal)}</span>
               </div>
               {quote.dryCleanCharge > 0 && (
-                <div className="flex justify-between text-stone-600">
+                <div className="flex justify-between text-ink-soft">
                   <span>Dry Clean Charge:</span>
                   <span className="font-mono">{formatINR(quote.dryCleanCharge)}</span>
                 </div>
               )}
               {quote.transitCharge > 0 && (
-                <div className="flex justify-between text-stone-600">
+                <div className="flex justify-between text-ink-soft">
                   <span>Transit / Delivery:</span>
                   <span className="font-mono">{formatINR(quote.transitCharge)}</span>
                 </div>
               )}
-              <div className="pt-2 border-t border-stone-200 flex justify-between font-bold text-sm text-stone-900">
+              <div className="pt-2 border-t border-line flex justify-between font-bold text-sm text-ink">
                 <span>Grand Total:</span>
                 <span className="font-mono text-plum">{formatINR(quote.grandTotal)}</span>
               </div>
@@ -861,23 +1148,23 @@ function NewBookingWizardContent() {
           ) : null}
 
           {submitError && (
-            <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-red-800 text-xs flex items-center gap-2">
+            <div className="p-3.5 bg-red-50 border border-red-200 rounded-xl text-red-800 text-xs flex items-center gap-2">
               <AlertTriangle className="w-4 h-4 text-red-600 shrink-0" />
               <span>{submitError}</span>
             </div>
           )}
 
-          <div className="flex justify-between pt-3 border-t border-stone-100">
+          <div className="flex justify-between pt-3 border-t border-line-soft">
             <button
               onClick={() => goToStep(3)}
-              className="px-5 py-2.5 rounded-xl border border-stone-200 text-stone-700 text-xs font-semibold"
+              className="px-5 py-2.5 rounded-xl border border-line hover:bg-ivory text-ink-soft text-xs font-semibold min-h-10 cursor-pointer"
             >
-              &larr; Back
+              &larr; Back to Dates
             </button>
             <button
               onClick={handleSubmitBooking}
               disabled={submitting || quoting || !quote || conflicts.length > 0}
-              className="px-6 py-2.5 bg-plum hover:bg-plum-dark disabled:opacity-50 text-white font-bold rounded-xl text-xs shadow-xs flex items-center gap-2"
+              className="px-6 py-2.5 bg-plum hover:bg-plum-dark disabled:opacity-50 text-white font-bold rounded-xl text-xs shadow-xs flex items-center gap-2 min-h-10 cursor-pointer"
             >
               {submitting ? (
                 <>
@@ -895,9 +1182,11 @@ function NewBookingWizardContent() {
         </div>
       )}
 
-      {/* STEP 5: Success & WhatsApp Slip */}
+      {/* =========================================================================
+          STEP 5: SUCCESS CONFIRMATION & WHATSAPP RECEIPT
+          ========================================================================= */}
       {step === 5 && createdBookingId && (
-        <div className="bg-white rounded-3xl border border-line p-8 shadow-xl text-center space-y-6">
+        <div className="bg-white rounded-3xl border border-line p-6 sm:p-8 shadow-xl text-center space-y-6 animate-in zoom-in-95">
           <div className="w-16 h-16 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto border border-emerald-200">
             <CheckCircle2 className="w-8 h-8" />
           </div>
@@ -906,12 +1195,12 @@ function NewBookingWizardContent() {
             <span className="text-xs font-mono font-bold text-plum uppercase tracking-wider">
               Booking Created Successfully
             </span>
-            <h2 className="font-serif font-bold text-2xl text-stone-900">
+            <h2 className="font-display font-bold text-2xl text-ink">
               {createdBookingId}
             </h2>
-            <p className="text-xs text-stone-500 max-w-md mx-auto">
-              Garments locked in database for dates {pickupDate} to {returnDueDate}. Advance of{" "}
-              <strong>{formatINR(advanceAmount)}</strong> recorded in payment ledger.
+            <p className="text-xs text-mute max-w-md mx-auto">
+              Garments locked in database for dates {formatDate(pickupDate)} to {formatDate(returnDueDate)}. Advance of{" "}
+              <strong className="text-ink">{formatINR(advanceAmount)}</strong> recorded in payment ledger.
             </p>
           </div>
 
@@ -931,7 +1220,12 @@ function NewBookingWizardContent() {
               `• 📦 *Pickup Date:* ${pickupDate}\n` +
               `• ⏳ *Return Due Date:* *${returnDueDate}*\n\n` +
               `👗 *RESERVED COUTURE PIECES*\n` +
-              selectedCostumes.map((g, idx) => `*${idx + 1}. ${getGarmentEmoji(g.name, g.category)} ${g.name}* (\`${g.id}\`)`).join("\n") +
+              selectedCostumes
+                .map(
+                  (g, idx) =>
+                    `*${idx + 1}. ${getGarmentEmoji(g.name, g.category)} ${g.name}* (\`${g.id}\`)`
+                )
+                .join("\n") +
               `\n────────────────────\n\n` +
               `💰 *PAYMENT SUMMARY*\n` +
               `• Grand Total: ₹${quote?.grandTotal || 0}\n` +
@@ -968,7 +1262,7 @@ function NewBookingWizardContent() {
                       setCopiedSlip(false);
                     }
                   }}
-                  className="inline-flex items-center gap-2 px-5 py-3 bg-white hover:bg-stone-50 border border-stone-200 text-stone-700 font-bold rounded-xl text-xs shadow-xs transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-2 px-5 py-3 bg-white hover:bg-ivory border border-line text-ink font-bold rounded-xl text-xs shadow-xs transition-colors cursor-pointer"
                 >
                   <Copy className="w-4 h-4 text-plum" />
                   <span>{copiedSlip ? "Copied to Clipboard! ✓" : "Copy Slip (for Desktop)"}</span>
@@ -976,10 +1270,11 @@ function NewBookingWizardContent() {
               </div>
             );
           })()}
-          <div className="flex items-center justify-center gap-3 pt-4 border-t border-stone-100">
+
+          <div className="flex items-center justify-center gap-3 pt-4 border-t border-line-soft">
             <Link
               href={`/erp/billing/invoices?bookingId=${createdBookingId}`}
-              className="px-4 py-2.5 rounded-xl border border-stone-200 hover:bg-stone-50 text-stone-700 font-semibold text-xs"
+              className="px-4 py-2.5 rounded-xl border border-line hover:bg-ivory text-ink-soft hover:text-ink font-semibold text-xs"
             >
               Print Receipt / Invoice
             </Link>
@@ -998,7 +1293,7 @@ function NewBookingWizardContent() {
 
 export default function NewBookingWizardPage() {
   return (
-    <Suspense fallback={<div className="p-8 text-center text-xs text-[#8C8499]">Loading booking wizard...</div>}>
+    <Suspense fallback={<div className="p-8 text-center text-xs text-mute">Loading booking wizard...</div>}>
       <NewBookingWizardContent />
     </Suspense>
   );
