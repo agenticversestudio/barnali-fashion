@@ -91,6 +91,25 @@ export async function closeCash(admin: SessionUser, b: Record<string, unknown>):
   });
 }
 
+/**
+ * Admin: undo TODAY's closing so late cash can be recorded, then close again. History is never reopened.
+ * The old figures and the reason are kept in the audit log.
+ */
+export async function reopenCash(admin: SessionUser, b: Record<string, unknown>): Promise<void> {
+  const reason = str(b, "reason", { max: 300 })!;
+  const date = todayIST();
+  await tx(async (x) => {
+    const row = await closingOn(x, date);
+    if (!row) fail("RULE", "Today's cash is not closed, nothing to reopen");
+    await x.execute({ sql: "DELETE FROM cash_closings WHERE date=?", args: [date] });
+    await audit(
+      x, admin.id, "cash.reopen", "cash_closing", row!.id,
+      { expected: row!.expectedCash, actual: row!.actualCash, variance: row!.variance, verifiedBy: row!.verifiedBy },
+      { reason },
+    );
+  });
+}
+
 export async function listClosings(f: { from?: string; to?: string; limit: number }): Promise<CashClosingDto[]> {
   const where = ["1=1"]; const args: (string | number)[] = [];
   if (f.from) { where.push("c.date >= ?"); args.push(f.from); }

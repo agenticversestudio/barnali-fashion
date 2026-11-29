@@ -208,6 +208,8 @@ export const cashApi = {
 
   close: (data: CloseCashRequest) => unwrap<CashClosingDto>(api.post("/cash/closing", data), "closing"),
 
+  reopen: (reason: string) => api.post<{ ok: true }>("/cash/reopen", { reason }),
+
   getClosings: (limit?: number) => api.get<{ closings: CashClosingDto[] }>(`/cash/closings${toQueryString({ limit })}`),
 };
 

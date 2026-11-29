@@ -31,6 +31,9 @@ export default function CashClosingPage() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
+  const [showReopen, setShowReopen] = useState(false);
+  const [reopenReason, setReopenReason] = useState("");
+  const [reopening, setReopening] = useState(false);
 
   const loadCashData = useCallback(async () => {
     setLoading(true);
@@ -98,6 +101,28 @@ export default function CashClosingPage() {
       setFormError(err?.message || "Failed to save cash closing");
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleReopen = async () => {
+    const reason = reopenReason.trim();
+    if (!reason) {
+      setFormError("Give a reason for reopening today's cash (kept in the audit log).");
+      return;
+    }
+    setFormError(null);
+    setSavedMsg(null);
+    setReopening(true);
+    try {
+      await cashApi.reopen(reason);
+      setShowReopen(false);
+      setReopenReason("");
+      await loadCashData();
+      setSavedMsg("Today's cash is reopened. Record the late cash, then close it again.");
+    } catch (err: any) {
+      setFormError(err?.message || "Could not reopen today's cash");
+    } finally {
+      setReopening(false);
     }
   };
 
@@ -269,6 +294,54 @@ export default function CashClosingPage() {
             <div role="status" className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-800 flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
               <span>{savedMsg}</span>
+            </div>
+          )}
+
+          {todayData?.closed && (
+            <div className="pt-2 space-y-2">
+              {!showReopen ? (
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => setShowReopen(true)}
+                    className="px-4 min-h-11 rounded-xl border border-stone-200 hover:bg-stone-50 text-stone-700 font-semibold text-xs"
+                  >
+                    Reopen today&apos;s cash
+                  </button>
+                </div>
+              ) : (
+                <div className="p-3 rounded-xl border border-amber-200 bg-amber-50 space-y-2">
+                  <p className="text-[11px] text-amber-900">
+                    Reopening removes today&apos;s frozen closing so late cash can be recorded. You must close it again afterwards.
+                  </p>
+                  <input
+                    type="text"
+                    value={reopenReason}
+                    onChange={(e) => setReopenReason(e.target.value)}
+                    maxLength={300}
+                    placeholder="Reason, e.g. late balance payment after closing"
+                    className="w-full p-2.5 bg-white border border-amber-200 rounded-xl"
+                  />
+                  <div className="flex justify-end gap-2">
+                    <button
+                      type="button"
+                      onClick={() => { setShowReopen(false); setReopenReason(""); setFormError(null); }}
+                      className="px-4 min-h-11 rounded-xl border border-stone-200 bg-white text-stone-700 font-semibold text-xs"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleReopen}
+                      disabled={reopening}
+                      className="px-4 min-h-11 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs flex items-center gap-2"
+                    >
+                      {reopening && <Loader2 className="w-4 h-4 animate-spin" />}
+                      <span>Confirm reopen</span>
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
