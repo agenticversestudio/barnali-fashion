@@ -215,6 +215,18 @@ export async function updateBooking(user: SessionUser, id: string, b: Record<str
     const status = String(row.status);
     if (status === "CANCELLED") fail("RULE", "A cancelled booking cannot be edited");
     if ((dry !== undefined || transit !== undefined) && status === "COMPLETED") fail("RULE", "Charges cannot be changed after the booking is completed");
+    if (dry !== undefined || transit !== undefined) {
+      // never let the total drop below what the customer has already paid: that money would be stranded (no refund path before return)
+      const newTotal =
+        Number(row.rental_total) + Number(row.deposit_total) + (dry ?? Number(row.dry_clean_charge)) + (transit ?? Number(row.transit_charge));
+      const paid = await totalPaidIn(x, id);
+      if (newTotal < paid)
+        fail(
+          "RULE",
+          `Charges cannot be lowered so the total (₹${newTotal}) is below the ₹${paid} already received. To give money back, cancel the booking with an advance refund and create it again.`,
+          { total: newTotal, paid },
+        );
+    }
     let settleFields: { late_fee: number; refund: number; additional: number; deposit_status: string } | undefined;
     if (damage !== undefined || cleaning !== undefined) {
       if (status !== "COMPLETED") fail("RULE", "Damage / cleaning charges can only be corrected after return");
