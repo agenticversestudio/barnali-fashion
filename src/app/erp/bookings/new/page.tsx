@@ -20,6 +20,7 @@ import {
   Clock,
   Sparkles,
   MessageCircle,
+  Copy,
 } from "lucide-react";
 import { bookingsApi, customersApi, garmentsApi } from "@/lib/api";
 import { formatINR } from "@/lib/utils";
@@ -89,6 +90,7 @@ function NewBookingWizardContent() {
   const [submitting, setSubmitting] = useState(false);
   const [createdBookingId, setCreatedBookingId] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [copiedSlip, setCopiedSlip] = useState(false);
 
   // Pre-fill from query params if available (lists are loaded separately)
   useEffect(() => {
@@ -913,47 +915,67 @@ function NewBookingWizardContent() {
             </p>
           </div>
 
-          {/* Quick WhatsApp Share Button */}
-          <div className="pt-2">
-            <a
-              href={buildWhatsAppLink(
-                customerPhone,
-                `👑 *BARNALI FASHION*\n` +
-                `_Bridal & Festive Couture Studio_ 🌺\n` +
-                `━━━━━━━━━━━━━━━━━━━━\n\n` +
-                `🧾 *BOOKING CONFIRMATION SLIP*\n` +
-                `🏷️ *Receipt No:* \`#${createdBookingId}\`\n` +
-                `━━━━━━━━━━━━━━━━━━━━\n\n` +
-                `👤 *CUSTOMER DETAILS*\n` +
-                `• *Client Name:* ${customerName}\n` +
-                (customerPhone ? `• *Phone:* ${customerPhone}\n\n` : `\n`) +
-                `📅 *RENTAL SCHEDULE*\n` +
-                `• 📦 *Pickup Date:* ${pickupDate}\n` +
-                `• ⏳ *Return Due Date:* *${returnDueDate}*\n\n` +
-                `👗 *RESERVED COUTURE PIECES*\n` +
-                selectedCostumes.map((g, idx) => `*${idx + 1}. ${getGarmentEmoji(g.name, g.category)} ${g.name}* (\`${g.id}\`)`).join("\n") +
-                `\n────────────────────\n\n` +
-                `💰 *PAYMENT SUMMARY*\n` +
-                `• Grand Total: ₹${quote?.grandTotal || 0}\n` +
-                `• ✅ *Advance Received:* ₹${advanceAmount} (${paymentMode})\n` +
-                `• ⚠️ *Balance Due at Handover:* *₹${quote?.balanceDue || 0}*\n` +
-                `━━━━━━━━━━━━━━━━━━━━\n\n` +
-                `🛡️ *STUDIO POLICY HIGHLIGHTS*\n` +
-                `• Security deposit is 100% refundable upon safe return of outfits.\n` +
-                `• Please do not wash or iron delicate bridal embroidery at home.\n\n` +
-                `📍 *Studio Address:* LIC Office Road, Bargarh, Odisha\n` +
-                `📞 *Helpline:* +91 79782 56488\n\n` +
-                `_Thank you for choosing Barnali Fashion! We look forward to making your special day memorable._ ✨💖`
-              )}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-5 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs shadow-md transition-colors"
-            >
-              <MessageCircle className="w-4 h-4" />
-              <span>Send WhatsApp Confirmation Slip</span>
-            </a>
-          </div>
+          {/* Quick WhatsApp Share & Copy Buttons */}
+          {(() => {
+            const slipText =
+              `👑 *BARNALI FASHION*\n` +
+              `_Bridal & Festive Couture Studio_ 🌺\n` +
+              `━━━━━━━━━━━━━━━━━━━━\n\n` +
+              `🧾 *BOOKING CONFIRMATION SLIP*\n` +
+              `🏷️ *Receipt No:* \`#${createdBookingId}\`\n` +
+              `━━━━━━━━━━━━━━━━━━━━\n\n` +
+              `👤 *CUSTOMER DETAILS*\n` +
+              `• *Client Name:* ${customerName}\n` +
+              (customerPhone ? `• *Phone:* ${customerPhone}\n\n` : `\n`) +
+              `📅 *RENTAL SCHEDULE*\n` +
+              `• 📦 *Pickup Date:* ${pickupDate}\n` +
+              `• ⏳ *Return Due Date:* *${returnDueDate}*\n\n` +
+              `👗 *RESERVED COUTURE PIECES*\n` +
+              selectedCostumes.map((g, idx) => `*${idx + 1}. ${getGarmentEmoji(g.name, g.category)} ${g.name}* (\`${g.id}\`)`).join("\n") +
+              `\n────────────────────\n\n` +
+              `💰 *PAYMENT SUMMARY*\n` +
+              `• Grand Total: ₹${quote?.grandTotal || 0}\n` +
+              `• ✅ *Advance Received:* ₹${advanceAmount} (${paymentMode})\n` +
+              `• ⚠️ *Balance Due at Handover:* *₹${quote?.balanceDue || 0}*\n` +
+              `━━━━━━━━━━━━━━━━━━━━\n\n` +
+              `🛡️ *STUDIO POLICY HIGHLIGHTS*\n` +
+              `• Security deposit is 100% refundable upon safe return of outfits.\n` +
+              `• Please do not wash or iron delicate bridal embroidery at home.\n\n` +
+              `📍 *Studio Address:* LIC Office Road, Bargarh, Odisha\n` +
+              `📞 *Helpline:* +91 79782 56488\n\n` +
+              `_Thank you for choosing Barnali Fashion! We look forward to making your special day memorable._ ✨💖`;
 
+            return (
+              <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
+                <a
+                  href={buildWhatsAppLink(customerPhone, slipText)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-5 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs shadow-md transition-colors"
+                >
+                  <MessageCircle className="w-4 h-4" />
+                  <span>Send WhatsApp Slip</span>
+                </a>
+
+                <button
+                  type="button"
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(slipText);
+                      setCopiedSlip(true);
+                      setTimeout(() => setCopiedSlip(false), 2500);
+                    } catch {
+                      setCopiedSlip(false);
+                    }
+                  }}
+                  className="inline-flex items-center gap-2 px-5 py-3 bg-white hover:bg-stone-50 border border-stone-200 text-stone-700 font-bold rounded-xl text-xs shadow-xs transition-colors cursor-pointer"
+                >
+                  <Copy className="w-4 h-4 text-plum" />
+                  <span>{copiedSlip ? "Copied to Clipboard! ✓" : "Copy Slip (for Desktop)"}</span>
+                </button>
+              </div>
+            );
+          })()}
           <div className="flex items-center justify-center gap-3 pt-4 border-t border-stone-100">
             <Link
               href={`/erp/billing/invoices?bookingId=${createdBookingId}`}
