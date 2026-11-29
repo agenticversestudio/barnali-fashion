@@ -218,7 +218,7 @@ export interface RegisterPhotoRequest { objectKey: string; kind: PresignRequest[
 
 // ---------- alerts / admin ----------
 export interface AlertDto {
-  type: "PICKUP_SOON" | "RETURN_DUE" | "RETURN_OVERDUE" | "CARE_OVERDUE" | "REFUND_PENDING";
+  type: "PICKUP_SOON" | "PICKUP_OVERDUE" | "RETURN_DUE" | "RETURN_OVERDUE" | "CARE_OVERDUE" | "REFUND_PENDING";
   title: string; message: string; refId: string; date?: string;
 }
 export interface ExpenseDto { id: string; date: string; category: string; description: string; amount: number; mode: "CASH" | "UPI" | "BANK_TRANSFER"; receiptNo?: string }

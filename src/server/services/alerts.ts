@@ -14,8 +14,8 @@ export async function getAlerts(): Promise<AlertDto[]> {
   const [pickups, returns, care, refunds] = await readAll(db(), [
     q(
       `SELECT b.id, b.pickup_date, c.name FROM bookings b JOIN customers c ON c.id=b.customer_id
-       WHERE b.status='CONFIRMED' AND b.pickup_date BETWEEN ? AND ? ORDER BY b.pickup_date`,
-      [today, soon],
+       WHERE b.status='CONFIRMED' AND b.pickup_date <= ? ORDER BY b.pickup_date`,
+      [soon],
     ),
     q(
       `SELECT b.id, b.return_due_date, c.name FROM bookings b JOIN customers c ON c.id=b.customer_id
@@ -34,8 +34,14 @@ export async function getAlerts(): Promise<AlertDto[]> {
     ),
   ]);
 
-  for (const r of pickups.rows)
-    out.push({ type: "PICKUP_SOON", title: "Pickup coming up", message: `${r.name} picks up on ${r.pickup_date} (${r.id})`, refId: String(r.id), date: String(r.pickup_date) });
+  for (const r of pickups.rows) {
+    const pickup = String(r.pickup_date);
+    // still CONFIRMED after the pickup day = never collected: its dates stay blocked until handed over or cancelled
+    if (pickup < today)
+      out.push({ type: "PICKUP_OVERDUE", title: "Pickup missed", message: `${r.name} has not collected (${r.id}), was due ${pickup}. Hand over or cancel to free the dates.`, refId: String(r.id), date: pickup });
+    else
+      out.push({ type: "PICKUP_SOON", title: "Pickup coming up", message: `${r.name} picks up on ${pickup} (${r.id})`, refId: String(r.id), date: pickup });
+  }
 
   for (const r of returns.rows) {
     const due = String(r.return_due_date);
