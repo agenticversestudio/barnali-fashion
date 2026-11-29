@@ -3,6 +3,7 @@
 | Item | Status | Where |
 |------|--------|-------|
 | Passwords: PBKDF2-SHA256, 210k iterations, per-user salt, stored as `pbkdf2$iters$salt$hash` | done | `src/server/password.ts` |
+| Login IP throttle: 10 failed logins from one IP in 5 minutes blocks that IP until the window ends ("Too many attempts, please try again in a few minutes"). Stored in `login_attempts` (migration 005); best effort, so a missing table never blocks sign-in. Per-account lockout below still applies | done, tested (`tests/audit/login-throttle.test.ts`) | `auth.ts` |
 | Login lockout: 5 wrong → 15 min lock; right password refused while locked. Each attempt is **reserved atomically before** the password is checked, so a burst of parallel guesses is capped at 5 (found and fixed in the 2026-11-27 audit: the old read-then-write let 30 parallel guesses all be verified) | done, tested (`tests/audit/security.test.ts`) | `auth.ts` |
 | Same error for unknown user / wrong password; dummy hash (same PBKDF2 cost as a real hash, was 1,000 iterations vs 210,000) equalises timing | done | `auth.ts` |
 | Session token: 32 random bytes; only SHA-256 stored in DB; cookie `HttpOnly; SameSite=Lax; Path=/; Secure` (prod) | done | `auth.ts` |

@@ -8,6 +8,10 @@ const DAY = 86_400_000;
 const SESSION_DAYS: Record<Role, number> = { staff: 30, admin: 7 };
 const MAX_FAILS = 5;
 const LOCK_MS = 15 * 60_000;
+/** Per-IP guard: this many failed logins from one address inside the window blocks that address until the window ends. */
+const IP_MAX_FAILS = 10; // above 5 so a shop wifi shared by several staff is not shut out by a few typos
+const IP_WINDOW_MS = 5 * 60_000;
+const TOO_MANY = "Too many attempts, please try again in a few minutes.";
 
 const iso = (ms: number) => new Date(ms).toISOString();
 
@@ -61,8 +65,61 @@ async function createSession(userId: string, role: Role, userAgent: string | nul
   return token;
 }
 
-/** Verify credentials, enforce lockout, open a session. Returns the raw cookie token. */
+/** Caller address behind the platform proxy (Vercel sets these). Undefined for direct/non-browser callers, which are not throttled by IP. */
+export function clientIp(req: Request): string | undefined {
+  const v = req.headers.get("x-real-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0];
+  return v?.trim().slice(0, 64) || undefined;
+}
+
+// The IP guard is best effort: if its table is missing or the query fails, logging in must still work (the per-account lockout remains).
+async function assertIpAllowed(ip: string | undefined): Promise<void> {
+  if (!ip) return;
+  let blocked = false;
+  try {
+    const r = await db().execute({ sql: "SELECT fails, window_start FROM login_attempts WHERE ip = ?", args: [ip] });
+    const row = r.rows[0];
+    blocked = !!row && Number(row.fails) >= IP_MAX_FAILS && Date.parse(String(row.window_start)) + IP_WINDOW_MS > Date.now();
+  } catch (e) {
+    console.error("[auth] ip throttle read failed", e);
+  }
+  if (blocked) fail("LOCKED", TOO_MANY);
+}
+
+async function recordIpFail(ip: string | undefined): Promise<void> {
+  if (!ip) return;
+  try {
+    const now = iso(Date.now());
+    const expired = iso(Date.now() - IP_WINDOW_MS);
+    await db().execute({
+      sql: `INSERT INTO login_attempts(ip,fails,window_start) VALUES (?,1,?)
+            ON CONFLICT(ip) DO UPDATE SET
+              fails = CASE WHEN window_start <= ? THEN 1 ELSE fails + 1 END,
+              window_start = CASE WHEN window_start <= ? THEN excluded.window_start ELSE window_start END`,
+      args: [ip, now, expired, expired],
+    });
+    await db().execute({ sql: "DELETE FROM login_attempts WHERE window_start <= ?", args: [expired] });
+  } catch (e) {
+    console.error("[auth] ip throttle write failed", e);
+  }
+}
+
+/** Verify credentials, enforce IP and account lockout, open a session. Returns the raw cookie token. */
 export async function login(
+  username: string,
+  password: string,
+  userAgent: string | null,
+  ip?: string,
+): Promise<{ user: SessionUser; token: string }> {
+  await assertIpAllowed(ip);
+  try {
+    return await verifyLogin(username, password, userAgent);
+  } catch (e) {
+    if (e instanceof ApiError && e.code === "UNAUTHENTICATED") await recordIpFail(ip);
+    throw e;
+  }
+}
+
+async function verifyLogin(
   username: string,
   password: string,
   userAgent: string | null,
