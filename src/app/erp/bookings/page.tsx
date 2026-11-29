@@ -27,6 +27,7 @@ import {
 import { bookingsApi } from "@/lib/api";
 import { formatINR, formatDate, plural } from "@/lib/utils";
 import { localISO } from "@/lib/dates";
+import { formatWhatsAppReceipt, buildWhatsAppLink } from "@/lib/whatsappReceipt";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { EmptyState } from "@/components/ui/EmptyState";
 import type { BookingDto, BookingStatus, PayMode, Settlement, NextAction } from "@/types/api";
@@ -1044,12 +1045,26 @@ function BookingsContent() {
                 </button>
               )}
 
-              <Link
-                href={`/erp/billing/invoices?bookingId=${selectedOrder.id}`}
-                className="px-4 min-h-11 inline-flex items-center bg-stone-900 hover:bg-stone-800 text-white font-semibold rounded-xl text-xs ml-auto"
-              >
-                Print Invoice
-              </Link>
+              <div className="ml-auto flex items-center gap-2">
+                <a
+                  href={buildWhatsAppLink(
+                    selectedOrder.customer.whatsapp || selectedOrder.customer.phone || "",
+                    formatWhatsAppReceipt(selectedOrder)
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-3 min-h-11 inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-xs transition-colors"
+                >
+                  <MessageCircle className="w-4 h-4" />
+                  <span>WhatsApp Slip</span>
+                </a>
+                <Link
+                  href={`/erp/billing/invoices?bookingId=${selectedOrder.id}`}
+                  className="px-4 min-h-11 inline-flex items-center bg-stone-900 hover:bg-stone-800 text-white font-semibold rounded-xl text-xs"
+                >
+                  Print Invoice
+                </Link>
+              </div>
             </div>
           </div>
         </div>

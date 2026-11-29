@@ -15,9 +15,11 @@ import {
   Clock,
   Loader2,
   AlertTriangle,
+  MessageCircle,
 } from "lucide-react";
 import { bookingsApi } from "@/lib/api";
 import { formatINR, formatDate } from "@/lib/utils";
+import { formatWhatsAppReceipt, buildWhatsAppLink } from "@/lib/whatsappReceipt";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import type { BookingDto, PayMode } from "@/types/api";
 import { useAuth } from "@/context/AuthContext";
@@ -41,7 +43,7 @@ function PickupOperationsContent() {
   const [photoIds, setPhotoIds] = useState<string[]>([]);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
-  const [doneMsg, setDoneMsg] = useState<{ text: string; bookingId: string } | null>(null);
+  const [doneMsg, setDoneMsg] = useState<{ text: string; bookingId: string; waLink?: string } | null>(null);
 
   // every booking starts from a clean form so one order's remarks/photos/mode never leak into the next
   const resetForm = () => {
@@ -101,9 +103,22 @@ function PickupOperationsContent() {
         payments: payments.length > 0 ? payments : undefined,
       });
 
+      const updatedBooking: BookingDto = {
+        ...selectedBooking,
+        status: "OUT_ON_RENT",
+        balanceDue: 0,
+        amountPaid: selectedBooking.grandTotal,
+      };
+      const waSlip = formatWhatsAppReceipt(updatedBooking);
+      const waLink = buildWhatsAppLink(
+        selectedBooking.customer?.whatsapp || selectedBooking.customer?.phone || "",
+        waSlip
+      );
+
       setDoneMsg({
         text: `Handover complete. ${selectedBooking.customer?.name}'s garments are now OUT ON RENT.`,
         bookingId: selectedBooking.id,
+        waLink,
       });
       resetForm();
       await loadPickups();
@@ -134,9 +149,22 @@ function PickupOperationsContent() {
             <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
             {doneMsg.text}
           </span>
-          <Link href={`/erp/billing/invoices?bookingId=${doneMsg.bookingId}`} className="font-bold underline">
-            Print / share receipt
-          </Link>
+          <div className="flex items-center gap-3">
+            {doneMsg.waLink && (
+              <a
+                href={doneMsg.waLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-bold inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg transition-colors"
+              >
+                <MessageCircle className="w-3.5 h-3.5" />
+                <span>WhatsApp Handover Slip</span>
+              </a>
+            )}
+            <Link href={`/erp/billing/invoices?bookingId=${doneMsg.bookingId}`} className="font-bold underline text-emerald-900 hover:text-black">
+              Print invoice
+            </Link>
+          </div>
         </div>
       )}
 

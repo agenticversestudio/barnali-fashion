@@ -16,9 +16,11 @@ import {
   ShieldAlert,
   ArrowRight,
   Loader2,
+  MessageCircle,
 } from "lucide-react";
 import { bookingsApi } from "@/lib/api";
 import { formatINR, formatDate } from "@/lib/utils";
+import { formatWhatsAppReceipt, buildWhatsAppLink } from "@/lib/whatsappReceipt";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import type { BookingDto, NextAction, Settlement } from "@/types/api";
 import { useAuth } from "@/context/AuthContext";
@@ -659,6 +661,23 @@ function ReturnsCounterContent() {
                     </div>
                   )}
                   <div className="flex flex-wrap gap-2 pt-1">
+                    <a
+                      href={buildWhatsAppLink(
+                        selectedBooking.customer?.whatsapp || selectedBooking.customer?.phone || "",
+                        formatWhatsAppReceipt({
+                          ...selectedBooking,
+                          status: "COMPLETED",
+                          refundAmount: settlementResult?.refund || selectedBooking.refundAmount || 0,
+                          additionalDue: settlementResult?.additionalDue || selectedBooking.additionalDue || 0,
+                        })
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-4 min-h-10 inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition-colors"
+                    >
+                      <MessageCircle className="w-4 h-4" />
+                      <span>WhatsApp Settlement Slip</span>
+                    </a>
                     <Link
                       href={`/erp/billing/invoices?bookingId=${selectedBooking.id}`}
                       className="px-4 min-h-10 inline-flex items-center gap-1.5 rounded-xl border border-line bg-white text-[#5B5566] font-bold hover:bg-ivory"
