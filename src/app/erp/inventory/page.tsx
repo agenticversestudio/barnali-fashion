@@ -364,22 +364,24 @@ function InventoryContent() {
         </div>
       ) : viewMode === "grid" ? (
         /* =========================================================================
-           1. FLIPKART-STYLE GRID VIEW
-           - Mobile (<768px): grid-cols-2
+           1. FLIPKART/MYNTRA-STYLE COMPACT CATALOGUE GRID VIEW
+           - Mobile (<768px): grid-cols-2 (gap-2.5 sm:gap-3.5)
            - Tablet (768px-1024px): md:grid-cols-3
-           - Desktop (>=1024px): lg:grid-cols-4
+           - Desktop (>=1024px): lg:grid-cols-4 (gap-4)
+           - Compact aspect-[4/3] media container to prevent 600px tall stretched cards
            ========================================================================= */
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3.5 md:gap-4">
           {garments.map((g) => (
             <article
               key={g.id}
-              className="surface surface-interactive overflow-hidden flex flex-col group rounded-2xl border border-line"
+              className="surface surface-interactive overflow-hidden flex flex-col group rounded-2xl border border-line shadow-2xs hover:shadow-sm transition-all"
             >
-              {/* Media Frame (aspect-[3/4] portrait e-commerce ratio) */}
-              <div className="aspect-[3/4] relative overflow-hidden bg-ivory-deep">
+              {/* Media Frame (aspect-[4/3] compact catalogue ratio) */}
+              <div className="aspect-[4/3] relative overflow-hidden bg-ivory-deep">
                 <CostumeThumb
                   src={g.mainPhotoUrl}
                   alt={g.name}
+                  code={g.id}
                   className="absolute inset-0"
                   imgClassName="group-hover:scale-105 transition-transform duration-500"
                 />
@@ -407,7 +409,7 @@ function InventoryContent() {
               {/* Card Body */}
               <div className="p-2.5 sm:p-3.5 flex-1 flex flex-col gap-2 sm:gap-2.5">
                 <div>
-                  <span className="eyebrow-mute text-[9px] sm:text-[9.5px] truncate block">
+                  <span className="eyebrow-mute text-[9px] sm:text-[9.5px] truncate block uppercase tracking-wider">
                     {g.category}
                   </span>
                   {/* Clamped to 2 lines so all card titles maintain aligned height */}
@@ -418,7 +420,7 @@ function InventoryContent() {
                     {g.name}
                   </h3>
                   {g.colour && (
-                    <span className="text-[10px] sm:text-[11px] text-mute truncate block -mt-0.5">
+                    <span className="text-[10px] sm:text-[11px] text-mute truncate block mt-0.5">
                       {g.colour}
                       {g.fabric ? ` · ${g.fabric}` : ""}
                     </span>
@@ -452,25 +454,25 @@ function InventoryContent() {
                   {/* Godown Rack Info with Quick Edit */}
                   {rackTag(g, true)}
 
-                  {/* Actions Grid */}
+                  {/* Actions Grid (40-44px touch-friendly targets) */}
                   <div className="grid grid-cols-2 gap-1.5 sm:gap-2 pt-0.5">
                     <Link
                       href={`/erp/inventory/${g.id}`}
-                      className="min-h-8 sm:min-h-9 flex items-center justify-center bg-white hover:bg-ivory border border-line text-ink-soft font-semibold rounded-lg text-[10px] sm:text-[11px] transition-colors"
+                      className="min-h-10 sm:min-h-11 flex items-center justify-center bg-white hover:bg-ivory border border-line text-ink-soft hover:text-ink font-semibold rounded-xl text-[11px] sm:text-xs transition-colors"
                     >
                       Details
                     </Link>
                     {g.status === "UNAVAILABLE" ? (
                       <span
                         aria-disabled="true"
-                        className="min-h-8 sm:min-h-9 flex items-center justify-center bg-stone-100 text-stone-400 font-semibold rounded-lg text-[10px] sm:text-[11px] cursor-not-allowed"
+                        className="min-h-10 sm:min-h-11 flex items-center justify-center bg-stone-100 text-stone-400 font-semibold rounded-xl text-[11px] sm:text-xs cursor-not-allowed"
                       >
                         Retired
                       </span>
                     ) : (
                       <Link
                         href={`/erp/bookings/new?sku=${g.id}`}
-                        className="min-h-8 sm:min-h-9 flex items-center justify-center bg-plum hover:bg-plum-dark text-white font-semibold rounded-lg text-[10px] sm:text-[11px] shadow-xs transition-colors"
+                        className="min-h-10 sm:min-h-11 flex items-center justify-center bg-plum hover:bg-plum-dark text-white font-semibold rounded-xl text-[11px] sm:text-xs shadow-xs transition-colors"
                       >
                         Book Now
                       </Link>
