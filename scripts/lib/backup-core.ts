@@ -1,12 +1,12 @@
 import { createHash } from "node:crypto";
 import type { Conn, SqlValue, Stmt } from "./target.ts";
 
-/** Parent tables first (FK-safe insert order). `sessions` is deliberately excluded: logins are not worth preserving. */
+/** Parent tables first (FK-safe insert order). `sessions` and `login_attempts` are deliberately excluded: logins and throttle counters are not worth preserving. */
 export const TABLE_ORDER = [
   "users", "settings", "counters", "customers", "garments", "bookings", "booking_items", "payments",
   "care_jobs", "photos", "expenses", "cash_closings", "audit_log", "sync_log",
 ] as const;
-export const SKIPPED_TABLES = ["sessions", "_migrations"];
+export const SKIPPED_TABLES = ["sessions", "login_attempts", "_migrations"];
 const CHUNK = 200;
 
 export interface Backup {
