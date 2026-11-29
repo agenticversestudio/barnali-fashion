@@ -442,8 +442,8 @@ function NewBookingWizardContent() {
         </div>
       )}
 
-      {/* Conflicts Alert Banner (if schedule overlap is detected) */}
-      {conflicts.length > 0 && (
+      {/* Conflicts Alert Banner (shown on Dates & Quote steps if schedule overlap is detected) */}
+      {conflicts.length > 0 && step >= 3 && (
         <div className="p-4 bg-rose-50 border border-rose-200 rounded-2xl text-xs text-rose-900 space-y-2 animate-in fade-in">
           <div className="flex items-center gap-2 font-bold text-sm text-rose-800">
             <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
@@ -1254,7 +1254,7 @@ function NewBookingWizardContent() {
             return (
               <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
                 <a
-                  href={buildWhatsAppLink(customerPhone, slipText)}
+                  href={buildWhatsAppLink(customerWhatsapp || customerPhone, slipText)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 px-5 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs shadow-md transition-colors"
