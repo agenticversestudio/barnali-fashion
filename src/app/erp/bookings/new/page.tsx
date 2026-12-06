@@ -443,7 +443,7 @@ function NewBookingWizardContent() {
       )}
 
       {/* Conflicts Alert Banner (shown on Dates & Quote steps if schedule overlap is detected) */}
-      {conflicts.length > 0 && step >= 3 && (
+      {conflicts.length > 0 && (step === 3 || step === 4) && (
         <div className="p-4 bg-rose-50 border border-rose-200 rounded-2xl text-xs text-rose-900 space-y-2 animate-in fade-in">
           <div className="flex items-center gap-2 font-bold text-sm text-rose-800">
             <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />

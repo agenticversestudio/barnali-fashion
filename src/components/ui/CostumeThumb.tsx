@@ -14,9 +14,10 @@ interface CostumeThumbProps {
 
 /** Costume photo with curated high-res boutique image fallback, or gold medallion placeholder. */
 export function CostumeThumb({ src, alt, code, className, imgClassName }: CostumeThumbProps) {
-  const [loadFailed, setLoadFailed] = useState(false);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const curatedFallback = getCuratedCostumeImage(code, alt);
-  const effectiveSrc = !loadFailed ? src || curatedFallback : undefined;
+  const candidateSrc = src || curatedFallback;
+  const effectiveSrc = candidateSrc && failedSrc !== candidateSrc ? candidateSrc : undefined;
 
   if (effectiveSrc) {
     return (
@@ -26,7 +27,7 @@ export function CostumeThumb({ src, alt, code, className, imgClassName }: Costum
           src={effectiveSrc}
           alt={alt}
           loading="lazy"
-          onError={() => setLoadFailed(true)}
+          onError={() => setFailedSrc(candidateSrc)}
           className={cn("w-full h-full object-cover", imgClassName)}
         />
       </div>
