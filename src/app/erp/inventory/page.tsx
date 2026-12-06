@@ -51,7 +51,7 @@ function InventoryContent() {
 
   const [costumeId, setCostumeId] = useState("");
   const [name, setName] = useState("");
-  const [category, setCategory] = useState<string>("Bridal Lehenga");
+  const [category, setCategory] = useState<string>("Bridal Wedding Lehenga");
   const [size, setSize] = useState("M / Adjustable");
   const [colour, setColour] = useState("Crimson Red");
   const [fabric, setFabric] = useState("Raw Silk");
@@ -97,13 +97,13 @@ function InventoryContent() {
 
   const categories = [
     "ALL",
-    "Bridal Lehenga",
-    "Groom Sherwani",
-    "Party Gown",
-    "Silk Saree",
-    "Indo-Western",
-    "Kids Festive Wear",
-    "Royal Jewellery & Accessories",
+    "Bridal Wedding Lehenga",
+    "Groom Wedding Sherwani",
+    "Pre-Wedding Shoot Sets",
+    "Wedding Mandap Saree Joda",
+    "Sangeet & Reception Couple Joda",
+    "Haldi & Mehendi Couple Joda",
+    "Bridal Kundan Jewellery Set",
   ];
 
   const handleUpdateLocation = async (e: React.FormEvent) => {
@@ -209,8 +209,8 @@ function InventoryContent() {
   return (
     <div className="space-y-4 sm:space-y-5 md:space-y-6 pb-28 md:pb-12 animate-in fade-in">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 sm:gap-4">
-        <div>
+      <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-3 md:gap-4">
+        <div className="min-w-0 flex-1">
           <span className="eyebrow text-[#059669]">WEDDING &amp; PRE-WEDDING COUTURE</span>
           <div className="flex items-center gap-2.5 sm:gap-3 mt-1 flex-wrap">
             <h1 className="text-2xl sm:text-[28px] md:text-[30px] font-semibold tracking-[-0.02em] text-[#18141E]">
@@ -225,7 +225,7 @@ function InventoryContent() {
           </p>
         </div>
 
-        <div className="flex items-center justify-between sm:justify-end gap-2.5 pt-1 sm:pt-0">
+        <div className="flex items-center justify-between md:justify-end gap-2.5 pt-1 md:pt-0 shrink-0">
           {isAdmin && (
             <button
               onClick={() => {
@@ -242,7 +242,7 @@ function InventoryContent() {
 
           {/* View Mode Toggle: Grid vs List */}
           <div
-            className="flex items-center bg-[#F5F2F8] p-1 rounded-full border border-[#E8E2F0] shrink-0 ml-auto sm:ml-0"
+            className="flex items-center bg-[#F5F2F8] p-1 rounded-full border border-[#E8E2F0] shrink-0 ml-auto md:ml-0"
             role="group"
             aria-label="View mode"
           >
