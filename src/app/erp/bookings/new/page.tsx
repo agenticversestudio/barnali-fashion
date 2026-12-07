@@ -32,6 +32,7 @@ import { buildWhatsAppLink, getGarmentEmoji } from "@/lib/whatsappReceipt";
 import { CostumeThumb } from "@/components/ui/CostumeThumb";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import type { CustomerDto, GarmentDto, QuoteResponse, PayMode, ConflictInfo } from "@/types/api";
+import { PRODUCT_CATEGORIES } from "@/types";
 
 function NewBookingWizardContent() {
   const router = useRouter();
@@ -350,10 +351,14 @@ function NewBookingWizardContent() {
   const totalBaseRent = selectedCostumes.reduce((s, g) => s + (g.rentalPrice || 0), 0);
   const totalBaseDeposit = selectedCostumes.reduce((s, g) => s + (g.securityDeposit || 0), 0);
 
-  // Dynamic categories list from loaded wardrobe
+  // Dynamic categories list from loaded wardrobe — exact DB values, boutique order (unknown ones last)
   const uniqueCategories = [
     "ALL",
-    ...Array.from(new Set(garments.map((g) => g.category.toUpperCase()))).sort(),
+    ...Array.from(new Set(garments.map((g) => g.category))).sort((a, b) => {
+      const ia = (PRODUCT_CATEGORIES as readonly string[]).indexOf(a);
+      const ib = (PRODUCT_CATEGORIES as readonly string[]).indexOf(b);
+      return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b);
+    }),
   ];
 
   const filteredGarments = garments.filter((g) => {
@@ -367,7 +372,7 @@ function NewBookingWizardContent() {
       (g.fabric && g.fabric.toLowerCase().includes(q)) ||
       g.rack.toLowerCase().includes(q);
     const matchesCategory =
-      selectedCategory === "ALL" || g.category.toUpperCase() === selectedCategory;
+      selectedCategory === "ALL" || g.category === selectedCategory;
     return matchesSearch && matchesCategory;
   });
 
@@ -384,10 +389,10 @@ function NewBookingWizardContent() {
           </Link>
           <div>
             <div className="flex items-center gap-2">
-              <span className="eyebrow text-plum">WEDDING JODA BOOKING WIZARD</span>
+              <span className="eyebrow text-plum">BOOKING WIZARD</span>
             </div>
             <h1 className="font-display font-bold text-lg sm:text-xl text-ink">
-              Wedding &amp; Pre-Wedding Joda Booking
+              Outfit Rental Booking
             </h1>
           </div>
         </div>
@@ -482,10 +487,10 @@ function NewBookingWizardContent() {
             <div>
               <span className="eyebrow text-plum">STEP 1 OF 4</span>
               <h2 className="font-display font-bold text-ink text-base sm:text-lg">
-                Choose Wedding Joda &amp; Bridal Sets
+                Choose Outfits
               </h2>
               <p className="text-xs text-mute mt-0.5">
-                Browse Indian wedding couple sets, bridal lehengas, groom sherwanis, and pre-wedding photography shoot attires (शादी के जोड़े).
+                Browse bridal &amp; sider lehengas, gowns, gents blazers/tuxedos/jodhpuri, couple pairs, haldi-mehendi outfits and jewellery.
               </p>
             </div>
             <div className="flex items-center gap-2 self-start sm:self-auto">
@@ -655,10 +660,10 @@ function NewBookingWizardContent() {
             <div>
               <div className="font-semibold text-xs sm:text-sm text-ink">
                 {selectedGarmentIds.length === 0
-                  ? "No wedding outfit selected yet"
+                  ? "No outfit selected yet"
                   : selectedGarmentIds.length === 1
-                  ? "1 Wedding Joda / Outfit Selected"
-                  : `${selectedGarmentIds.length} Wedding Jode Selected`}
+                  ? "1 Outfit Selected"
+                  : `${selectedGarmentIds.length} Outfits Selected`}
               </div>
               <div className="text-[11px] text-mute mt-0.5">
                 Base Rent: <strong className="font-mono text-plum">{formatINR(totalBaseRent)}</strong> · Deposit:{" "}
@@ -976,7 +981,7 @@ function NewBookingWizardContent() {
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold text-ink-soft uppercase tracking-wider">
-                Selected Wedding Jode &amp; Outfits ({selectedCostumes.length})
+                Selected Outfits ({selectedCostumes.length})
               </span>
               <button
                 type="button"
@@ -1220,7 +1225,7 @@ function NewBookingWizardContent() {
           {(() => {
             const slipText =
               `👑 *BARNALI FASHION*\n` +
-              `_Indian Wedding & Pre-Wedding Couple Joda Rentals_ 🌺\n` +
+              `_Bridal, Pre-Wedding, Gents & Maternity Rentals_ 🌺\n` +
               `━━━━━━━━━━━━━━━━━━━━\n\n` +
               `🧾 *BOOKING CONFIRMATION SLIP*\n` +
               `🏷️ *Receipt No:* \`#${createdBookingId}\`\n` +

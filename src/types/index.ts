@@ -37,14 +37,27 @@ export type GarmentStatus =
   | "DAMAGED"
   | "RETIRED";
 
-export type ProductCategory =
-  | "Bridal Wedding Lehenga"
-  | "Groom Wedding Sherwani"
-  | "Pre-Wedding Shoot Sets"
-  | "Wedding Mandap Saree Joda"
-  | "Sangeet & Reception Couple Joda"
-  | "Haldi & Mehendi Couple Joda"
-  | "Bridal Kundan Jewellery Set";
+/** Exact 13 boutique categories — must match `garments.category` in the DB character-for-character. */
+export const PRODUCT_CATEGORIES = [
+  // Ladies
+  "Engagement Gown",
+  "Pre-Wedding Gown",
+  "Bridal Lehenga",
+  "Sider Lehenga",
+  "Maternity Gown",
+  // Gents
+  "Normal Blazer",
+  "Double Breasted Blazer",
+  "Bandhgala / Jodhpuri",
+  "Tuxedo",
+  "Indo-Western",
+  // Couple / Rituals / Accessories
+  "Couple Pair (Pre-Wedding)",
+  "Haldi & Mehendi Outfit",
+  "Jewellery",
+] as const;
+
+export type ProductCategory = (typeof PRODUCT_CATEGORIES)[number];
 
 export interface Product {
   id: string;

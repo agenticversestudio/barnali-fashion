@@ -103,13 +103,19 @@ export default function AvailabilityCalendarPage() {
 
   const categories = [
     "ALL",
-    "Bridal Wedding Lehenga",
-    "Groom Wedding Sherwani",
-    "Pre-Wedding Shoot Sets",
-    "Wedding Mandap Saree Joda",
-    "Sangeet & Reception Couple Joda",
-    "Haldi & Mehendi Couple Joda",
-    "Bridal Kundan Jewellery Set",
+    "Engagement Gown",
+    "Pre-Wedding Gown",
+    "Bridal Lehenga",
+    "Sider Lehenga",
+    "Maternity Gown",
+    "Normal Blazer",
+    "Double Breasted Blazer",
+    "Bandhgala / Jodhpuri",
+    "Tuxedo",
+    "Indo-Western",
+    "Couple Pair (Pre-Wedding)",
+    "Haldi & Mehendi Outfit",
+    "Jewellery",
   ];
 
   return (

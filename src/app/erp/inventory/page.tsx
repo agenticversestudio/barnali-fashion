@@ -51,7 +51,7 @@ function InventoryContent() {
 
   const [costumeId, setCostumeId] = useState("");
   const [name, setName] = useState("");
-  const [category, setCategory] = useState<string>("Bridal Wedding Lehenga");
+  const [category, setCategory] = useState<string>("Bridal Lehenga");
   const [size, setSize] = useState("M / Adjustable");
   const [colour, setColour] = useState("Crimson Red");
   const [fabric, setFabric] = useState("Raw Silk");
@@ -97,13 +97,19 @@ function InventoryContent() {
 
   const categories = [
     "ALL",
-    "Bridal Wedding Lehenga",
-    "Groom Wedding Sherwani",
-    "Pre-Wedding Shoot Sets",
-    "Wedding Mandap Saree Joda",
-    "Sangeet & Reception Couple Joda",
-    "Haldi & Mehendi Couple Joda",
-    "Bridal Kundan Jewellery Set",
+    "Engagement Gown",
+    "Pre-Wedding Gown",
+    "Bridal Lehenga",
+    "Sider Lehenga",
+    "Maternity Gown",
+    "Normal Blazer",
+    "Double Breasted Blazer",
+    "Bandhgala / Jodhpuri",
+    "Tuxedo",
+    "Indo-Western",
+    "Couple Pair (Pre-Wedding)",
+    "Haldi & Mehendi Outfit",
+    "Jewellery",
   ];
 
   const handleUpdateLocation = async (e: React.FormEvent) => {
@@ -211,17 +217,17 @@ function InventoryContent() {
       {/* Page Header */}
       <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-3 md:gap-4">
         <div className="min-w-0 flex-1">
-          <span className="eyebrow text-[#059669]">WEDDING &amp; PRE-WEDDING COUTURE</span>
+          <span className="eyebrow text-[#059669]">BRIDAL, GENTS &amp; MATERNITY COUTURE</span>
           <div className="flex items-center gap-2.5 sm:gap-3 mt-1 flex-wrap">
             <h1 className="text-2xl sm:text-[28px] md:text-[30px] font-semibold tracking-[-0.02em] text-[#18141E]">
-              Wedding &amp; Pre-Wedding Jode
+              Studio Couture &amp; Rentals
             </h1>
             <span className="num text-[11px] font-semibold bg-[#D1FAE5] text-[#059669] border border-[#A7F3D0] px-3 py-0.5 rounded-full">
-              {plural(garments.length, "joda/piece")}
+              {plural(garments.length, "outfit")}
             </span>
           </div>
           <p className="text-xs text-[#5B5566] mt-1">
-            Indian wedding couple sets, bridal lehengas, groom sherwanis, and pre-wedding photography shoot attires (शादी के जोड़े).
+            Bridal &amp; Sider Lehengas, Engagement, Pre-Wedding &amp; Maternity Gowns, Gents Blazers/Tuxedos/Jodhpuri, Couple Pairs, Haldi-Mehendi &amp; Jewellery.
           </p>
         </div>
 
@@ -236,7 +242,7 @@ function InventoryContent() {
               className="flex items-center gap-1.5 sm:gap-2 px-4 sm:px-5 py-2 sm:py-2.5 min-h-10 sm:min-h-11 bg-gradient-to-r from-[#BE123C] to-[#7C3AED] hover:from-[#9F1239] hover:to-[#6D28D9] text-white rounded-full text-xs sm:text-sm font-medium shadow-[0_4px_14px_-2px_rgba(190,18,60,0.35)] transition-all shrink-0 cursor-pointer"
             >
               <Plus className="w-4 h-4 text-white" />
-              <span>Add Wedding Outfit</span>
+              <span>Add Outfit</span>
             </button>
           )}
 

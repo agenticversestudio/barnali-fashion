@@ -29,9 +29,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Barnali Fashion — Wedding & Pre-Wedding Joda Rentals ERP",
+  title: "Barnali Fashion — Bridal, Pre-Wedding, Gents & Maternity Rentals ERP",
   description:
-    "Indian Wedding & Pre-Wedding Photography Couple Outfits (शादी के जोड़े) Rental Studio ERP for Barnali Fashion, Bargarh, Odisha.",
+    "Bridal & Sider Lehengas, Engagement, Pre-Wedding & Maternity Gowns, Gents Blazers, Tuxedos & Jodhpuri, Couple Pairs, Haldi-Mehendi Outfits and Jewellery — rental studio ERP for Barnali Fashion, Bargarh, Odisha.",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,

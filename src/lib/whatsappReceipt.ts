@@ -17,10 +17,15 @@ const DEFAULT_SHOP_ADDRESS = "LIC Office Road, Bargarh, Odisha";
  */
 export function getGarmentEmoji(name: string, category: string = ""): string {
   const text = `${name} ${category}`.toLowerCase();
-  if (text.includes("sherwani") || text.includes("achkan") || text.includes("kurta") || text.includes("groom")) return "🤵";
-  if (text.includes("saree") || text.includes("kanjeevaram") || text.includes("silk")) return "🥻";
   if (text.includes("jewellery") || text.includes("choker") || text.includes("kundan") || text.includes("necklace") || text.includes("bangle")) return "💎";
+  if (text.includes("maternity")) return "🤰";
+  if (text.includes("couple")) return "💑";
+  if (text.includes("haldi") || text.includes("mehendi") || text.includes("mehndi")) return "🌼";
+  if (text.includes("tuxedo") || text.includes("blazer")) return "🕴️";
+  if (text.includes("bandhgala") || text.includes("jodhpuri") || text.includes("sherwani") || text.includes("achkan") || text.includes("kurta") || text.includes("groom")) return "🤵";
+  if (text.includes("sider") || text.includes("lehenga")) return "👗";
   if (text.includes("gown") || text.includes("cocktail")) return "💃";
+  if (text.includes("saree") || text.includes("kanjeevaram")) return "🥻";
   if (text.includes("kid") || text.includes("child")) return "👶";
   if (text.includes("indo-western") || text.includes("sharara")) return "✨";
   return "👗"; // Bridal / Festive Lehenga default
@@ -46,7 +51,7 @@ export function formatWhatsAppReceipt(booking: BookingDto, options: ReceiptOptio
 
   // 1. BRAND HEADER
   lines.push(`👑 *${shopName}*`);
-  lines.push(`_Indian Wedding & Pre-Wedding Couple Joda Rentals_ 🌺`);
+  lines.push(`_Bridal, Pre-Wedding, Gents & Maternity Rentals_ 🌺`);
   lines.push(divider);
   lines.push("");
 
