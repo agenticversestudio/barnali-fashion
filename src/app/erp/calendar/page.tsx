@@ -103,12 +103,13 @@ export default function AvailabilityCalendarPage() {
 
   const categories = [
     "ALL",
-    "Bridal Lehenga",
-    "Groom Sherwani",
-    "Party Gown",
-    "Silk Saree",
-    "Indo-Western",
-    "Kids Festive Wear",
+    "Bridal Wedding Lehenga",
+    "Groom Wedding Sherwani",
+    "Pre-Wedding Shoot Sets",
+    "Wedding Mandap Saree Joda",
+    "Sangeet & Reception Couple Joda",
+    "Haldi & Mehendi Couple Joda",
+    "Bridal Kundan Jewellery Set",
   ];
 
   return (
