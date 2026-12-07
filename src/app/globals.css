@@ -34,9 +34,9 @@
 
 @layer base {
   :root {
-    --bg-canvas: #f8f6fa;
-    --bg-surface: rgba(255, 255, 255, 0.95);
-    --bg-subtle: #f5f2f8;
+    --bg-canvas: #f5f3f5;
+    --bg-surface: #ffffff;
+    --bg-subtle: #f6f3f5;
     --sidebar-bg: rgba(255, 255, 255, 0.85);
     /* desktop sidebar width; the aside and the content offset both read this, so they can never disagree */
     --sidebar-w: 16rem;
@@ -68,11 +68,11 @@
 }
 
 body {
-  background-color: #f8f6fa;
+  background-color: #f5f3f5;
   background-image:
-    radial-gradient(at 0% 0%, rgba(254, 205, 211, 0.28) 0px, transparent 50%),
-    radial-gradient(at 100% 0%, rgba(253, 230, 138, 0.22) 0px, transparent 45%),
-    radial-gradient(at 80% 100%, rgba(221, 214, 254, 0.22) 0px, transparent 50%);
+    radial-gradient(at 0% 0%, rgba(254, 205, 211, 0.22) 0px, transparent 50%),
+    radial-gradient(at 100% 0%, rgba(253, 230, 138, 0.16) 0px, transparent 45%),
+    radial-gradient(at 80% 100%, rgba(221, 214, 254, 0.16) 0px, transparent 50%);
   background-attachment: fixed;
   color: #18141e;
   font-family: var(--font-sans);
@@ -153,7 +153,14 @@ body {
     transform: translateY(-1px);
   }
   .hairline {
-    border-color: #e8e2f0;
+    border-color: #e4dde2;
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
   }
 }
 

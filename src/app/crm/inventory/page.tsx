@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback, Suspense } from "react";
+import React, { useState, useEffect, useCallback, useRef, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
@@ -18,6 +18,7 @@ import {
   Check,
   CheckCircle2,
   Tag,
+  ChevronRight,
 } from "lucide-react";
 import { garmentsApi } from "@/lib/api";
 import { formatINR, formatDate, plural, cn } from "@/lib/utils";
@@ -37,6 +38,7 @@ function InventoryContent() {
   const [selectedCategory, setSelectedCategory] = useState<string>("ALL");
   const [selectedStatus, setSelectedStatus] = useState<string>("ALL");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+  const categoryScrollRef = useRef<HTMLDivElement | null>(null);
 
   // Quick Inline Rack Edit Modal
   const [editingRackGarment, setEditingRackGarment] = useState<GarmentDto | null>(null);
@@ -180,7 +182,7 @@ function InventoryContent() {
   const rackTag = (g: GarmentDto, compact = false) => (
     <div
       className={cn(
-        "flex items-center justify-between gap-1.5 bg-[#F8F6FA] border border-[#E8E2F0] rounded-lg transition-colors",
+        "flex items-center justify-between gap-1.5 bg-[#F9F7F8] border border-[#E4DDE2] hover:border-[#C8B8C3] rounded-lg transition-colors",
         compact ? "px-2 py-1 min-h-[32px]" : "px-2.5 py-1.5 min-h-[36px]"
       )}
     >
@@ -248,7 +250,7 @@ function InventoryContent() {
 
           {/* View Mode Toggle: Grid vs List */}
           <div
-            className="flex items-center bg-[#F5F2F8] p-1 rounded-full border border-[#E8E2F0] shrink-0 ml-auto md:ml-0"
+            className="flex items-center bg-[#EFEAEE] p-1 rounded-full border border-[#DED5DC] shrink-0 ml-auto md:ml-0"
             role="group"
             aria-label="View mode"
           >
@@ -258,7 +260,7 @@ function InventoryContent() {
               className={cn(
                 "w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-full transition-all cursor-pointer",
                 viewMode === "grid"
-                  ? "bg-white text-[#BE123C] shadow-xs border border-[#E8E2F0]"
+                  ? "bg-white text-[#9E1B4B] shadow-sm border border-[#E4DDE2]"
                   : "text-[#5B5566] hover:text-[#18141E]"
               )}
               title="Grid view"
@@ -271,7 +273,7 @@ function InventoryContent() {
               className={cn(
                 "w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-full transition-all cursor-pointer",
                 viewMode === "list"
-                  ? "bg-white text-[#BE123C] shadow-xs border border-[#E8E2F0]"
+                  ? "bg-white text-[#9E1B4B] shadow-sm border border-[#E4DDE2]"
                   : "text-[#5B5566] hover:text-[#18141E]"
               )}
               title="List view"
@@ -283,7 +285,7 @@ function InventoryContent() {
       </div>
 
       {/* Search & Category Filter Bar */}
-      <div className="surface p-3 sm:p-4 space-y-2.5 sm:space-y-3">
+      <div className="bg-white rounded-2xl border border-[#E2D9DF] shadow-[0_4px_12px_rgba(0,0,0,0.03)] p-3.5 sm:p-4 space-y-3">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
           <div className="relative sm:col-span-2">
             <input
@@ -291,14 +293,14 @@ function InventoryContent() {
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search by SKU (e.g. LF-001), name, fabric or rack..."
-              className="w-full pl-9 pr-9 min-h-10 sm:min-h-11 bg-ivory border border-line rounded-xl text-xs font-medium text-ink placeholder-stone-400 focus:outline-none focus:border-plum transition-colors"
+              className="w-full pl-9 pr-9 min-h-10 sm:min-h-11 bg-[#F9F7F8] border border-[#D8CED5] hover:border-[#B8A8B3] focus:bg-white focus:border-[#9E1B4B] focus:ring-2 focus:ring-[#9E1B4B]/20 focus:outline-none rounded-xl text-xs font-medium text-[#18141E] placeholder-[#786D75] transition-all"
             />
-            <Search className="w-4 h-4 text-mute absolute left-3 top-3 sm:top-3.5" />
+            <Search className="w-4 h-4 text-[#786D75] absolute left-3 top-3 sm:top-3.5 pointer-events-none" />
             {searchTerm && (
               <button
                 onClick={() => setSearchTerm("")}
                 aria-label="Clear search"
-                className="absolute right-0 top-0 w-10 h-10 flex items-center justify-center text-mute hover:text-ink cursor-pointer"
+                className="absolute right-0 top-0 w-10 h-10 flex items-center justify-center text-[#786D75] hover:text-[#18141E] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -309,7 +311,7 @@ function InventoryContent() {
             <select
               value={selectedStatus}
               onChange={(e) => setSelectedStatus(e.target.value)}
-              className="w-full min-h-10 sm:min-h-11 px-3 bg-ivory border border-line rounded-xl text-xs font-medium text-ink focus:outline-none focus:border-plum transition-colors cursor-pointer"
+              className="w-full min-h-10 sm:min-h-11 px-3 bg-[#F9F7F8] border border-[#D8CED5] hover:border-[#B8A8B3] focus:bg-white focus:border-[#9E1B4B] focus:ring-2 focus:ring-[#9E1B4B]/20 focus:outline-none rounded-xl text-xs font-medium text-[#18141E] transition-all cursor-pointer"
             >
               <option value="ALL">All Statuses</option>
               <option value="AVAILABLE">Available Now</option>
@@ -322,23 +324,40 @@ function InventoryContent() {
           </div>
         </div>
 
-        {/* Scrollable Category Chips */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar pt-2.5 sm:pt-3 border-t border-line-soft -mx-3 px-3 sm:mx-0 sm:px-0">
-          {categories.map((cat) => (
+        {/* Scrollable Category Chips with Fade Mask & Scroll Affordance */}
+        <div className="relative pt-3 border-t border-[#EFEAEE]">
+          <div
+            ref={categoryScrollRef}
+            className="flex items-center gap-2 overflow-x-auto no-scrollbar pr-12 py-0.5"
+          >
+            {categories.map((cat) => (
+              <button
+                key={cat}
+                onClick={() => setSelectedCategory(cat)}
+                aria-pressed={selectedCategory === cat}
+                className={cn(
+                  "px-3.5 sm:px-4 min-h-9 sm:min-h-10 rounded-full text-[11px] whitespace-nowrap transition-all shrink-0 border cursor-pointer",
+                  selectedCategory === cat
+                    ? "bg-[#9E1B4B] text-white font-semibold border-[#9E1B4B] shadow-[0_3px_10px_-2px_rgba(158,27,75,0.4)]"
+                    : "bg-[#F6F3F5] border-[#DED5DC] text-[#3D333A] font-medium hover:bg-[#EFEAEE] hover:border-[#B8A8B3] hover:-translate-y-0.5"
+                )}
+              >
+                {cat === "ALL" ? "All Categories" : cat}
+              </button>
+            ))}
+          </div>
+
+          {/* Right-edge fade mask + subtle scroll button */}
+          <div className="pointer-events-none absolute right-0 top-3 bottom-0 w-14 bg-gradient-to-l from-white via-white/90 to-transparent flex items-center justify-end">
             <button
-              key={cat}
-              onClick={() => setSelectedCategory(cat)}
-              aria-pressed={selectedCategory === cat}
-              className={cn(
-                "px-3.5 sm:px-4 min-h-9 sm:min-h-10 rounded-full text-[11px] whitespace-nowrap transition-colors shrink-0 border cursor-pointer",
-                selectedCategory === cat
-                  ? "bg-plum text-white font-semibold border-plum shadow-xs"
-                  : "bg-white hover:bg-ivory text-ink-soft font-medium border-line hover:border-plum/40"
-              )}
+              type="button"
+              onClick={() => categoryScrollRef.current?.scrollBy({ left: 220, behavior: "smooth" })}
+              aria-label="Scroll categories right"
+              className="pointer-events-auto w-7 h-7 rounded-full bg-white border border-[#DED5DC] hover:border-[#9E1B4B] text-[#3D333A] hover:text-[#9E1B4B] shadow-xs flex items-center justify-center transition-colors cursor-pointer"
             >
-              {cat === "ALL" ? "All Categories" : cat}
+              <ChevronRight className="w-3.5 h-3.5" />
             </button>
-          ))}
+          </div>
         </div>
       </div>
 
@@ -376,14 +395,14 @@ function InventoryContent() {
            - Desktop (>=1024px): lg:grid-cols-4 (gap-4)
            - Compact aspect-[4/3] media container to prevent 600px tall stretched cards
            ========================================================================= */
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3.5 md:gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
           {garments.map((g) => (
             <article
               key={g.id}
-              className="surface surface-interactive overflow-hidden flex flex-col group rounded-2xl border border-line shadow-2xs hover:shadow-sm transition-all"
+              className="bg-white overflow-hidden flex flex-col group rounded-2xl border border-[#E5DEE3] shadow-[0_2px_8px_rgba(24,16,28,0.04)] transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:border-[#C8B8C3]"
             >
               {/* Media Frame (aspect-[4/3] compact catalogue ratio) */}
-              <div className="aspect-[4/3] relative overflow-hidden bg-ivory-deep">
+              <div className="aspect-[4/3] relative overflow-hidden bg-[#F5F3F5] border-b border-[#EFEAEE]">
                 <CostumeThumb
                   src={g.mainPhotoUrl}
                   alt={g.name}
@@ -393,40 +412,40 @@ function InventoryContent() {
                 />
 
                 {/* Top-Left: SKU Badge */}
-                <div className="absolute top-2 left-2 z-10">
-                  <span className="num font-bold text-[10px] sm:text-[11px] bg-black/75 text-white px-2 py-0.5 rounded-md backdrop-blur-xs shadow-xs tracking-tight">
+                <div className="absolute top-2.5 left-2.5 z-10">
+                  <span className="num font-bold text-[10px] sm:text-[11px] bg-zinc-900/85 text-white border border-white/15 px-2 py-0.5 rounded-md backdrop-blur-md shadow-xs tracking-tight">
                     {g.id}
                   </span>
                 </div>
 
                 {/* Top-Right: Status Badge */}
-                <div className="absolute top-2 right-2 z-10">
-                  <StatusBadge status={g.status} className="text-[10px] sm:text-[11px] py-0.5 px-2 shadow-xs backdrop-blur-xs" />
+                <div className="absolute top-2.5 right-2.5 z-10">
+                  <StatusBadge status={g.status} className="text-[10px] sm:text-[11px] py-0.5 px-2 shadow-xs backdrop-blur-md" />
                 </div>
 
                 {/* Bottom-Left: Size Tag */}
-                <div className="absolute bottom-2 left-2 z-10">
-                  <span className="num text-[10px] sm:text-[11px] font-bold bg-white/95 text-plum border border-plum/30 px-2 py-0.5 rounded-full shadow-2xs backdrop-blur-xs">
+                <div className="absolute bottom-2.5 left-2.5 z-10">
+                  <span className="num text-[10px] sm:text-[11px] font-bold bg-white/95 text-[#881337] border border-[#DED5DC] px-2 py-0.5 rounded-full shadow-xs backdrop-blur-sm">
                     Size {g.size}
                   </span>
                 </div>
               </div>
 
               {/* Card Body */}
-              <div className="p-2.5 sm:p-3.5 flex-1 flex flex-col gap-2 sm:gap-2.5">
+              <div className="p-3 sm:p-4 flex-1 flex flex-col gap-2.5">
                 <div>
-                  <span className="eyebrow-mute text-[9px] sm:text-[9.5px] truncate block uppercase tracking-wider">
+                  <span className="text-[9.5px] sm:text-[10px] font-bold uppercase tracking-wider text-[#6E636B] truncate block">
                     {g.category}
                   </span>
                   {/* Clamped to 2 lines so all card titles maintain aligned height */}
                   <h3
-                    className="font-display font-semibold text-xs sm:text-[13px] md:text-sm text-ink line-clamp-2 min-h-[2rem] sm:min-h-[2.4rem] leading-snug mt-0.5"
+                    className="font-display font-semibold text-xs sm:text-[13px] md:text-sm text-[#18141E] line-clamp-2 min-h-[2rem] sm:min-h-[2.4rem] leading-snug mt-0.5"
                     title={g.name}
                   >
                     {g.name}
                   </h3>
                   {g.colour && (
-                    <span className="text-[10px] sm:text-[11px] text-mute truncate block mt-0.5">
+                    <span className="text-[10px] sm:text-[11px] text-[#5E545C] truncate block mt-0.5">
                       {g.colour}
                       {g.fabric ? ` · ${g.fabric}` : ""}
                     </span>
@@ -435,23 +454,23 @@ function InventoryContent() {
 
                 {/* Next Booking Banner (Only when booked) */}
                 {g.nextBooking && (
-                  <div className="num text-[9.5px] sm:text-[10.5px] text-amber-900 bg-amber-50/90 border border-amber-200/80 rounded-md px-1.5 sm:px-2 py-1 font-medium leading-tight truncate">
+                  <div className="num text-[9.5px] sm:text-[10.5px] text-amber-900 bg-amber-50 border border-amber-200 rounded-md px-2 py-1 font-medium leading-tight truncate">
                     <span className="font-semibold">Reserved:</span> {formatDate(g.nextBooking.from)}
                   </div>
                 )}
 
-                <div className="mt-auto space-y-2 pt-1 border-t border-line-soft">
+                <div className="mt-auto space-y-2.5 pt-2 border-t border-[#EFEAEE]">
                   {/* Pricing Breakdown */}
                   <div className="flex items-end justify-between">
                     <div>
-                      <span className="eyebrow-mute text-[8.5px] sm:text-[9px] block">Rent</span>
-                      <span className="num font-display font-bold text-sm sm:text-base md:text-lg text-plum leading-none">
+                      <span className="text-[9px] font-bold uppercase tracking-wider text-[#6E636B] block">Rent</span>
+                      <span className="num font-display font-bold text-sm sm:text-base md:text-lg text-[#9E1B4B] leading-none">
                         {formatINR(g.rentalPrice)}
                       </span>
                     </div>
                     <div className="text-right">
-                      <span className="eyebrow-mute text-[8.5px] sm:text-[9px] block">Deposit</span>
-                      <span className="num text-[10px] sm:text-xs font-semibold text-ink-soft leading-none">
+                      <span className="text-[9px] font-bold uppercase tracking-wider text-[#6E636B] block">Deposit</span>
+                      <span className="num text-[10px] sm:text-xs font-semibold text-[#3D333A] leading-none">
                         {formatINR(g.securityDeposit)}
                       </span>
                     </div>
@@ -461,24 +480,24 @@ function InventoryContent() {
                   {rackTag(g, true)}
 
                   {/* Actions Grid (40-44px touch-friendly targets) */}
-                  <div className="grid grid-cols-2 gap-1.5 sm:gap-2 pt-0.5">
+                  <div className="grid grid-cols-2 gap-2 pt-0.5">
                     <Link
                       href={`/crm/inventory/${g.id}`}
-                      className="min-h-10 sm:min-h-11 flex items-center justify-center bg-white hover:bg-ivory border border-line text-ink-soft hover:text-ink font-semibold rounded-xl text-[11px] sm:text-xs transition-colors"
+                      className="min-h-10 sm:min-h-11 flex items-center justify-center bg-white hover:bg-[#F6F3F5] border border-[#D8CED5] hover:border-[#B8A8B3] text-[#2D242B] font-semibold rounded-xl text-[11px] sm:text-xs transition-colors"
                     >
                       Details
                     </Link>
                     {g.status === "UNAVAILABLE" ? (
                       <span
                         aria-disabled="true"
-                        className="min-h-10 sm:min-h-11 flex items-center justify-center bg-stone-100 text-stone-400 font-semibold rounded-xl text-[11px] sm:text-xs cursor-not-allowed"
+                        className="min-h-10 sm:min-h-11 flex items-center justify-center bg-zinc-100 text-zinc-400 border border-zinc-200 font-semibold rounded-xl text-[11px] sm:text-xs cursor-not-allowed"
                       >
                         Retired
                       </span>
                     ) : (
                       <Link
                         href={`/crm/bookings/new?sku=${g.id}`}
-                        className="min-h-10 sm:min-h-11 flex items-center justify-center bg-plum hover:bg-plum-dark text-white font-semibold rounded-xl text-[11px] sm:text-xs shadow-xs transition-colors"
+                        className="min-h-10 sm:min-h-11 flex items-center justify-center bg-[#9E1B4B] hover:bg-[#82143C] text-white font-semibold rounded-xl text-[11px] sm:text-xs shadow-[0_2px_6px_-1px_rgba(158,27,75,0.35)] transition-colors"
                       >
                         Book Now
                       </Link>
@@ -501,21 +520,21 @@ function InventoryContent() {
             {garments.map((g) => (
               <article
                 key={g.id}
-                className="surface surface-interactive p-3.5 sm:p-4 rounded-2xl border border-line flex flex-col gap-3"
+                className="bg-white p-3.5 sm:p-4 rounded-2xl border border-[#E5DEE3] shadow-[0_2px_8px_rgba(24,16,28,0.04)] transition-all duration-200 hover:shadow-md hover:border-[#C8B8C3] flex flex-col gap-3"
               >
                 {/* 1. Header Row: SKU + Godown Location on Left, Status on Right */}
-                <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-line-soft">
+                <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#EFEAEE]">
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className="num font-bold text-xs bg-plum/10 text-plum border border-plum/20 px-2.5 py-0.5 rounded-md shrink-0">
+                    <span className="num font-bold text-xs bg-[#F9F2F5] text-[#9E1B4B] border border-[#E8CFD8] px-2.5 py-0.5 rounded-md shrink-0">
                       {g.id}
                     </span>
-                    <div className="flex items-center gap-1 text-[11px] font-semibold text-ink-soft bg-ivory border border-line rounded-md px-2 py-0.5 truncate">
-                      <MapPin className="w-3 h-3 text-plum shrink-0" />
+                    <div className="flex items-center gap-1 text-[11px] font-semibold text-[#3D333A] bg-[#F9F7F8] border border-[#E4DDE2] rounded-md px-2 py-0.5 truncate">
+                      <MapPin className="w-3 h-3 text-[#9E1B4B] shrink-0" />
                       <span className="num truncate">{g.rack}{g.shelf ? ` · ${g.shelf}` : ""}</span>
                       <button
                         type="button"
                         onClick={() => openRackEditor(g)}
-                        className="text-mute hover:text-plum ml-1 shrink-0 cursor-pointer"
+                        className="text-[#786D75] hover:text-[#9E1B4B] ml-1 shrink-0 cursor-pointer"
                         title="Edit rack"
                       >
                         <Edit2 className="w-2.5 h-2.5" />
@@ -529,7 +548,7 @@ function InventoryContent() {
 
                 {/* 2. Body Section: Thumbnail + Specs + Title */}
                 <div className="flex items-start gap-3">
-                  <div className="w-16 h-20 sm:w-20 sm:h-24 rounded-xl border border-line shrink-0 overflow-hidden relative bg-ivory-deep">
+                  <div className="w-16 h-20 sm:w-20 sm:h-24 rounded-xl border border-[#E5DEE3] shrink-0 overflow-hidden relative bg-[#F5F3F5]">
                     <CostumeThumb
                       src={g.mainPhotoUrl}
                       alt={g.name}
@@ -539,19 +558,19 @@ function InventoryContent() {
                   </div>
 
                   <div className="min-w-0 flex-1">
-                    <span className="eyebrow-mute text-[9.5px] block">{g.category}</span>
-                    <h3 className="font-display font-semibold text-sm sm:text-base text-ink line-clamp-2 leading-snug mt-0.5">
+                    <span className="text-[9.5px] font-bold uppercase tracking-wider text-[#6E636B] block">{g.category}</span>
+                    <h3 className="font-display font-semibold text-sm sm:text-base text-[#18141E] line-clamp-2 leading-snug mt-0.5">
                       {g.name}
                     </h3>
                     <div className="flex items-center flex-wrap gap-1.5 mt-1.5">
                       {sizePill(g)}
                       {g.colour && (
-                        <span className="text-[11px] text-mute font-medium">
+                        <span className="text-[11px] text-[#5E545C] font-medium">
                           {g.colour}
                         </span>
                       )}
                       {g.fabric && (
-                        <span className="text-[11px] text-mute/80">
+                        <span className="text-[11px] text-[#786D75]">
                           · {g.fabric}
                         </span>
                       )}
@@ -559,7 +578,7 @@ function InventoryContent() {
 
                     {/* Next Booking Pill (if present) */}
                     {g.nextBooking && (
-                      <div className="num text-[10.5px] text-amber-900 bg-amber-50 border border-amber-200/90 rounded-lg px-2 py-1 font-medium mt-2 flex items-center gap-1.5 leading-tight">
+                      <div className="num text-[10.5px] text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1 font-medium mt-2 flex items-center gap-1.5 leading-tight">
                         <Calendar className="w-3 h-3 text-amber-700 shrink-0" />
                         <span className="truncate">
                           Reserved from <strong>{formatDate(g.nextBooking.from)}</strong> · {g.nextBooking.customerName}
@@ -570,17 +589,17 @@ function InventoryContent() {
                 </div>
 
                 {/* 3. Footer Row: Rental / Deposit on Left, Actions on Right */}
-                <div className="pt-2.5 border-t border-line-soft flex items-center justify-between gap-2">
+                <div className="pt-2.5 border-t border-[#EFEAEE] flex items-center justify-between gap-2">
                   <div className="flex items-baseline gap-2.5">
                     <div>
-                      <span className="eyebrow-mute text-[8.5px] block">Rental</span>
-                      <span className="num font-display font-bold text-base sm:text-lg text-plum leading-none">
+                      <span className="text-[9px] font-bold uppercase tracking-wider text-[#6E636B] block">Rental</span>
+                      <span className="num font-display font-bold text-base sm:text-lg text-[#9E1B4B] leading-none">
                         {formatINR(g.rentalPrice)}
                       </span>
                     </div>
-                    <div className="text-left pl-2 border-l border-line-soft">
-                      <span className="eyebrow-mute text-[8.5px] block">Deposit</span>
-                      <span className="num text-xs font-semibold text-ink-soft leading-none">
+                    <div className="text-left pl-2 border-l border-[#EFEAEE]">
+                      <span className="text-[9px] font-bold uppercase tracking-wider text-[#6E636B] block">Deposit</span>
+                      <span className="num text-xs font-semibold text-[#3D333A] leading-none">
                         {formatINR(g.securityDeposit)}
                       </span>
                     </div>
@@ -589,21 +608,21 @@ function InventoryContent() {
                   <div className="flex items-center gap-1.5 shrink-0">
                     <Link
                       href={`/crm/inventory/${g.id}`}
-                      className="px-3 min-h-9 inline-flex items-center justify-center rounded-lg border border-line bg-white hover:bg-ivory text-ink-soft font-semibold text-xs transition-colors"
+                      className="px-3 min-h-9 inline-flex items-center justify-center rounded-lg border border-[#D8CED5] hover:border-[#B8A8B3] bg-white hover:bg-[#F6F3F5] text-[#2D242B] font-semibold text-xs transition-colors"
                     >
                       Details
                     </Link>
                     {g.status === "UNAVAILABLE" ? (
                       <span
                         aria-disabled="true"
-                        className="px-3 min-h-9 inline-flex items-center justify-center bg-stone-100 text-stone-400 font-semibold rounded-lg text-xs cursor-not-allowed"
+                        className="px-3 min-h-9 inline-flex items-center justify-center bg-zinc-100 text-zinc-400 border border-zinc-200 font-semibold rounded-lg text-xs cursor-not-allowed"
                       >
                         Retired
                       </span>
                     ) : (
                       <Link
                         href={`/crm/bookings/new?sku=${g.id}`}
-                        className="px-3.5 min-h-9 inline-flex items-center justify-center rounded-lg bg-plum hover:bg-plum-dark text-white font-semibold text-xs shadow-xs transition-colors"
+                        className="px-3.5 min-h-9 inline-flex items-center justify-center rounded-lg bg-[#9E1B4B] hover:bg-[#82143C] text-white font-semibold text-xs shadow-xs transition-colors"
                       >
                         Book Now
                       </Link>
@@ -615,10 +634,10 @@ function InventoryContent() {
           </div>
 
           {/* Desktop Table (>=1024px) */}
-          <div className="hidden lg:block bg-white rounded-2xl border border-line shadow-2xs overflow-hidden">
+          <div className="hidden lg:block bg-white rounded-2xl border border-[#E5DEE3] shadow-[0_2px_8px_rgba(24,16,28,0.04)] overflow-hidden">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="bg-ivory-deep border-b border-line">
+                <tr className="bg-[#F6F3F5] border-b border-[#E4DDE2]">
                   {["Garment SKU", "Category & Specs", "Current Status", "Godown Location", "Rental / Deposit", "Actions"].map((h, i) => (
                     <th
                       key={h}
@@ -682,21 +701,21 @@ function InventoryContent() {
                       <div className="flex items-center justify-end gap-1.5">
                         <Link
                           href={`/crm/inventory/${g.id}`}
-                          className="px-3 min-h-10 inline-flex items-center bg-white hover:bg-ivory-deep border border-line text-ink-soft font-semibold rounded-lg text-[11px] transition-colors"
+                          className="px-3 min-h-10 inline-flex items-center bg-white hover:bg-[#F6F3F5] border border-[#D8CED5] hover:border-[#B8A8B3] text-[#2D242B] font-semibold rounded-lg text-[11px] transition-colors"
                         >
                           Details
                         </Link>
                         {g.status === "UNAVAILABLE" ? (
                           <span
                             aria-disabled="true"
-                            className="px-3 min-h-10 inline-flex items-center bg-stone-100 text-stone-400 font-semibold rounded-lg text-[11px] cursor-not-allowed"
+                            className="px-3 min-h-10 inline-flex items-center bg-zinc-100 text-zinc-400 border border-zinc-200 font-semibold rounded-lg text-[11px] cursor-not-allowed"
                           >
                             Retired
                           </span>
                         ) : (
                           <Link
                             href={`/crm/bookings/new?sku=${g.id}`}
-                            className="px-3 min-h-10 inline-flex items-center bg-plum hover:bg-plum-dark text-white font-semibold rounded-lg text-[11px] transition-colors"
+                            className="px-3 min-h-10 inline-flex items-center bg-[#9E1B4B] hover:bg-[#82143C] text-white font-semibold rounded-lg text-[11px] shadow-xs transition-colors"
                           >
                             Book
                           </Link>

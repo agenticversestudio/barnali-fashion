@@ -18,8 +18,8 @@ export function StatusBadge({ status, className, showDot = true }: StatusBadgePr
     case "COMPLETED":
     case "FULLY_REFUNDED":
     case "PAID":
-      colorStyle = "bg-[#D1FAE5]/80 text-[#065F46] border-[#A7F3D0] font-semibold";
-      dotColor = "bg-[#059669]";
+      colorStyle = "bg-emerald-50/95 text-emerald-700 border-emerald-200 font-semibold";
+      dotColor = "bg-emerald-600";
       displayLabel = status === "AVAILABLE" ? "Available" : status === "COMPLETED" ? "Completed" : status.replace(/_/g, " ");
       break;
 
@@ -30,15 +30,15 @@ export function StatusBadge({ status, className, showDot = true }: StatusBadgePr
     case "TRIAL":
     case "PENDING":
     case "HELD":
-      colorStyle = "bg-[#FEF3C7]/80 text-[#92400E] border-[#FDE68A] font-semibold";
-      dotColor = "bg-[#D97706]";
+      colorStyle = "bg-amber-50/95 text-amber-800 border-amber-200 font-semibold";
+      dotColor = "bg-amber-600";
       displayLabel = status === "BOOKED" ? "Booked" : status === "HELD" ? "Deposit held" : status.replace(/_/g, " ");
       break;
 
     case "OUT_ON_RENT":
     case "RENTED":
-      colorStyle = "bg-[#E0E7FF]/80 text-[#3730A3] border-[#C7D2FE] font-semibold";
-      dotColor = "bg-[#4F46E5]";
+      colorStyle = "bg-indigo-50/95 text-indigo-700 border-indigo-200 font-semibold";
+      dotColor = "bg-indigo-600";
       displayLabel = "Out on rent";
       break;
 
@@ -49,8 +49,8 @@ export function StatusBadge({ status, className, showDot = true }: StatusBadgePr
     case "UNDER_REPAIR":
     case "REPAIR_PENDING":
     case "CANCELLED":
-      colorStyle = "bg-[#FFE4E6]/80 text-[#9F1239] border-[#FECDD3] font-semibold";
-      dotColor = "bg-[#E11D48]";
+      colorStyle = "bg-rose-50/95 text-rose-800 border-rose-200 font-semibold";
+      dotColor = "bg-rose-600";
       displayLabel = status === "DAMAGED_REPAIR" || status === "UNDER_REPAIR" ? "In repair" : status.replace(/_/g, " ");
       break;
 
@@ -60,21 +60,21 @@ export function StatusBadge({ status, className, showDot = true }: StatusBadgePr
     case "INSPECTION_PENDING":
     case "IN_CARE":
     case "ALTERATION":
-      colorStyle = "bg-[#E0F2FE]/80 text-[#075985] border-[#BAE6FD] font-semibold";
-      dotColor = "bg-[#0284C7]";
+      colorStyle = "bg-sky-50/95 text-sky-800 border-sky-200 font-semibold";
+      dotColor = "bg-sky-600";
       displayLabel = status === "RETURNED_CLEANING" ? "Cleaning pending" : status === "IN_CARE" ? "In Care" : status.replace(/_/g, " ");
       break;
 
     case "UNAVAILABLE":
     case "RETIRED":
-      colorStyle = "bg-[#F3F0F7] text-[#5B5566] border-[#E8E2F0] font-medium";
-      dotColor = "bg-[#8C8499]";
+      colorStyle = "bg-zinc-100/95 text-zinc-600 border-zinc-200 font-medium";
+      dotColor = "bg-zinc-400";
       displayLabel = "Unavailable";
       break;
 
     default:
-      colorStyle = "bg-[#F3F0F7] text-[#5B5566] border-[#E8E2F0] font-medium";
-      dotColor = "bg-[#8C8499]";
+      colorStyle = "bg-zinc-100/95 text-zinc-600 border-zinc-200 font-medium";
+      dotColor = "bg-zinc-400";
   }
 
   return (
