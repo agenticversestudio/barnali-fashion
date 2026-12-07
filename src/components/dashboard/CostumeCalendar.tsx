@@ -39,7 +39,7 @@ function Row({ chip }: { chip: CalendarChip }) {
   const k = KIND[chip.kind];
   return (
     <Link
-      href={`/erp/bookings?orderId=${chip.bookingId}`}
+      href={`/crm/bookings?orderId=${chip.bookingId}`}
       title={`${k.label}: ${chip.name} (${chip.code})`}
       className="group flex items-stretch gap-2 min-h-10 rounded-lg px-1.5 py-1 -mx-1.5 hover:bg-[#F5F2F8] active:bg-[#EFEAF6] focus-visible:outline-2 focus-visible:outline-[#7C3AED]"
     >

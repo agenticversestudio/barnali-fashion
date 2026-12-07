@@ -29,14 +29,14 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Barnali Fashion — Bridal, Pre-Wedding, Gents & Maternity Rentals ERP",
+  title: "Barnali Fashion — Bridal, Pre-Wedding, Gents & Maternity Rentals CRM",
   description:
-    "Bridal & Sider Lehengas, Engagement, Pre-Wedding & Maternity Gowns, Gents Blazers, Tuxedos & Jodhpuri, Couple Pairs, Haldi-Mehendi Outfits and Jewellery — rental studio ERP for Barnali Fashion, Bargarh, Odisha.",
+    "Bridal & Sider Lehengas, Engagement, Pre-Wedding & Maternity Gowns, Gents Blazers, Tuxedos & Jodhpuri, Couple Pairs, Haldi-Mehendi Outfits and Jewellery — rental studio CRM for Barnali Fashion, Bargarh, Odisha.",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "Barnali ERP",
+    title: "Barnali CRM",
   },
 };
 

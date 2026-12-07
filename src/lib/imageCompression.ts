@@ -1,5 +1,5 @@
 /**
- * Client-side image compression for Barnali Fashion ERP.
+ * Client-side image compression for Barnali Fashion CRM.
  * Downscales camera photos and compresses to JPEG under the server limit (400 KB).
  */
 

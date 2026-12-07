@@ -24,12 +24,12 @@ This guide details the step-by-step presentation flow for demonstrating the plat
    - Open any product (e.g. `/garment/PROD-01`).
    - Submit a test enquiry with name and phone.
    - Mention to the owner: *"Notice how enquiries from customers directly sync to your store counter staff."*
-4. **Click "ERP Portal" in the top header** to transition into the internal business operations platform.
+4. **Click "CRM Portal" in the top header** to transition into the internal business operations platform.
 
 ---
 
-### Step 3: Staff Role Simulation & ERP Dashboard
-**URL**: `http://localhost:3000/erp/dashboard`
+### Step 3: Staff Role Simulation & CRM Dashboard
+**URL**: `http://localhost:3000/crm/dashboard`
 1. **Role Switcher**:
    - Demonstrate the role selector in the top-right header: Switch between **Owner**, **Store Manager**, **Counter Staff**, and **Accountant**.
 2. **Operations Command Center**:
@@ -40,7 +40,7 @@ This guide details the step-by-step presentation flow for demonstrating the plat
 ---
 
 ### Step 4: Individual Garment Inventory & Barcode Tracking
-**URL**: `http://localhost:3000/erp/inventory`
+**URL**: `http://localhost:3000/crm/inventory`
 1. **Physical Unit vs Product Model**:
    - Show how a single model like *"Royal Zardozi Crimson Velvet Lehenga"* has multiple distinct physical units: `BF-LH-001`, `BF-LH-002`, `BF-LH-003`.
    - Each unit displays its size (S/M/L), specific storage rack location (`Hanger Rack A-01`), and rental count.
@@ -52,7 +52,7 @@ This guide details the step-by-step presentation flow for demonstrating the plat
 ---
 
 ### Step 5: End-to-End Booking Creation with Date Conflict Protection
-**URL**: `http://localhost:3000/erp/bookings/new`
+**URL**: `http://localhost:3000/crm/bookings/new`
 1. **Step 1: Customer Selection**: Pick an existing customer like Sunita Panda or create a new client from Bargarh/Sambalpur.
 2. **Step 2: Dates**: Select Pickup Date (e.g. 19 Nov) and Return Due Date (22 Nov).
 3. **Step 3: Conflict Engine Demonstration**:
@@ -67,10 +67,10 @@ This guide details the step-by-step presentation flow for demonstrating the plat
 ---
 
 ### Step 6: Handover (Pickup) & Return Counter Settlement
-1. **Pickup Desk (`/erp/operations/pickup`)**:
+1. **Pickup Desk (`/crm/operations/pickup`)**:
    - Review accessories checklist (matching dupatta, safa brooch, wooden hanger, dust bag).
    - Click **"Confirm Handover & Issue"** -> Garment status immediately transitions to `RENTED`.
-2. **Return Desk (`/erp/operations/returns`)**:
+2. **Return Desk (`/crm/operations/returns`)**:
    - Select an active rental.
    - Walk through the physical inspection checklist: Stains, tears, buttons/hooks, odour.
    - Enter a damage deduction or late fee (e.g. ₹300).
@@ -81,19 +81,19 @@ This guide details the step-by-step presentation flow for demonstrating the plat
 ---
 
 ### Step 7: Care Operations: Laundry & Tailoring
-1. **Laundry Module (`/erp/operations/laundry`)**:
+1. **Laundry Module (`/crm/operations/laundry`)**:
    - Show garments sent to local Bargarh partners: *Maa Samleswari Dry Cleaners* and *Shree Ganesh Steam Cleaners*.
    - Click **"Approve & Restock"** to show how a cleaned garment automatically becomes `AVAILABLE` on the showroom rack.
-2. **Maintenance Module (`/erp/operations/maintenance`)**:
+2. **Maintenance Module (`/crm/operations/maintenance`)**:
    - View jobs assigned to in-house master tailor Salim for alterations and zari fixes.
 
 ---
 
 ### Step 8: Billing, Invoices & Daily Cash Closing
-1. **Invoices (`/erp/billing/invoices`)**:
+1. **Invoices (`/crm/billing/invoices`)**:
    - Toggle between **A4 Rental Agreement** and **80mm Thermal Receipt**.
    - Click Print to show clean layout with store details and signature lines.
-2. **Daily Cash Closing (`/erp/billing/cash-closing`)**:
+2. **Daily Cash Closing (`/crm/billing/cash-closing`)**:
    - Show how the counter cash drawer balances opening cash + cash rentals + cash deposits in - cash deposit refunds out - cash expenses = Expected Cash vs Actual Counted.
    - Lock the closing with zero variance.
 

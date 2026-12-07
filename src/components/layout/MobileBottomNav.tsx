@@ -8,10 +8,10 @@ import { cn } from "@/lib/utils";
 import { alertsApi } from "@/lib/api";
 
 const NAV_ITEMS = [
-  { label: "Alerts", href: "/erp/dashboard", icon: Bell },
-  { label: "Orders", href: "/erp/bookings", icon: ClipboardList },
-  { label: "Costumes", href: "/erp/inventory", icon: Shirt },
-  { label: "Return / Care", href: "/erp/operations/laundry", icon: Sparkles },
+  { label: "Alerts", href: "/crm/dashboard", icon: Bell },
+  { label: "Orders", href: "/crm/bookings", icon: ClipboardList },
+  { label: "Costumes", href: "/crm/inventory", icon: Shirt },
+  { label: "Return / Care", href: "/crm/operations/laundry", icon: Sparkles },
 ];
 
 export function MobileBottomNav() {
@@ -25,7 +25,7 @@ export function MobileBottomNav() {
       .catch(() => setAlertCount(0));
   }, [pathname]);
 
-  if (pathname === "/erp/login") return null;
+  if (pathname === "/crm/login") return null;
 
   return (
     <nav
@@ -35,9 +35,9 @@ export function MobileBottomNav() {
     >
       <div className="h-16 flex items-stretch justify-around">
         {NAV_ITEMS.map((item) => {
-          const active = pathname === item.href || (item.href !== "/erp/dashboard" && pathname.startsWith(item.href));
+          const active = pathname === item.href || (item.href !== "/crm/dashboard" && pathname.startsWith(item.href));
           const Icon = item.icon;
-          const badge = item.href === "/erp/dashboard" && alertCount > 0 ? alertCount : undefined;
+          const badge = item.href === "/crm/dashboard" && alertCount > 0 ? alertCount : undefined;
 
           return (
             <Link

@@ -1,6 +1,6 @@
-// Minimal offline service worker shell for Barnali ERP (PWA)
-const CACHE_NAME = "barnali-erp-v1";
-const OFFLINE_URL = "/erp/login";
+// Minimal offline service worker shell for Barnali CRM (PWA)
+const CACHE_NAME = "barnali-crm-v2";
+const OFFLINE_URL = "/crm/login";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

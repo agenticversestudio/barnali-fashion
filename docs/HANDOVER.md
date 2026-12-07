@@ -1,4 +1,4 @@
-# Barnali Fashion ERP — Handover Guide
+# Barnali Fashion CRM — Handover Guide
 
 For the owner and whoever looks after the system later. Plain language first, commands second.
 Last updated: 2026-11-26.
@@ -44,7 +44,7 @@ Where things are in the code (for a developer):
 |---|---|
 | `src/app/api/v1/**` | API routes. Every one checks the user's role first |
 | `src/server/**` | all rules: `pricing.ts` (the money formulas, one place), `services/*` (business logic), `auth.ts`, `storage.ts`, `sheets.ts` |
-| `src/app/erp/**`, `src/components/**` | the screens |
+| `src/app/crm/**`, `src/components/**` | the screens |
 | `db/migrations/*.sql` | database structure, applied in order (`npm run db:migrate`) |
 | `scripts/` | backup, restore, import, wipe, performance audit |
 | `tests/` | automated tests (`npm test`) |
@@ -62,7 +62,7 @@ Where things are in the code (for a developer):
 | Cloudflare (R2) | photos + off-site backups | ______ | ______ |
 | Google Cloud + the Google Sheet | nightly copy | ______ | ______ |
 | Domain name (if any) | web address | ______ | ______ |
-| App admin login | the owner's login to the ERP | ______ | ______ |
+| App admin login | the owner's login to the CRM | ______ | ______ |
 
 > Losing access to one of these accounts is the single biggest risk to the system. Use the owner's own email, turn on two-step verification, and store recovery codes on paper.
 
@@ -76,9 +76,9 @@ Set in the Vercel dashboard → Project → Settings → Environment Variables. 
 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` | photo storage (setup: `docs/R2_SETUP.md`) | photo upload returns "storage not configured"; everything else works |
 | `GOOGLE_SA_EMAIL`, `GOOGLE_SA_PRIVATE_KEY`, `GOOGLE_SHEET_ID` | Google Sheet copy (setup: `docs/SHEETS_SETUP.md`) | "Sync now" says not configured; everything else works |
 | `CRON_SECRET` | password the nightly job uses (16+ random characters) | the nightly sync is refused |
-| `ERP_AUTH_GUARD` | set to `1` in production: makes every `/erp/*` page redirect to login when not signed in (the API is always protected; this protects the screens) | pages open without login (empty, because data calls still fail) |
+| `CRM_AUTH_GUARD` | set to `1` in production (the old name `ERP_AUTH_GUARD` still works as a fallback): makes every `/crm/*` page redirect to login when not signed in (the API is always protected; this protects the screens) | pages open without login (empty, because data calls still fail) |
 | `SEED_ADMIN_USERNAME`, `SEED_ADMIN_PASSWORD` | only for the first `db:seed` run: the real admin's login. If omitted a random password is printed once | username `admin` with a random password |
-| `APP_ORIGIN` | the app's own address, e.g. `https://erp.example.com` (used to block requests from other websites) | falls back to the request host |
+| `APP_ORIGIN` | the app's own address, e.g. `https://crm.example.com` (used to block requests from other websites) | falls back to the request host |
 
 Rotating a secret (do this if a laptop is lost or someone leaves): create a new token/key in that service's dashboard → paste it into Vercel → redeploy → delete the old token. Rotating the Turso token or R2 key never loses data.
 
@@ -99,7 +99,7 @@ Do this once, signed in with the **owner's own email** at every service (see §3
 
 **Step 5 — Vercel (hosting).**
 1. Sign up at vercel.com with the GitHub account → *Add New → Project* → import `barnali-fashion`.
-2. Before the first deploy open *Settings → Environment Variables* and add every variable from §4, including `ERP_AUTH_GUARD=1`, a long random `CRON_SECRET`, and `APP_ORIGIN` (the project's address, shown after the first deploy; set it, then redeploy).
+2. Before the first deploy open *Settings → Environment Variables* and add every variable from §4, including `CRM_AUTH_GUARD=1`, a long random `CRON_SECRET`, and `APP_ORIGIN` (the project's address, shown after the first deploy; set it, then redeploy).
 3. `vercel.json` already sets the Mumbai region (`bom1`) and the nightly sync (18:00 UTC = 23:30 IST). Deploy.
 
 **Step 6 — Prepare the database** (the developer does this from a computer that has the code and a `.env.local` holding the Turso values — never commit that file):
@@ -194,7 +194,7 @@ Expected loss if the worst happens: at most the time since the last backup (week
 
 - [ ] All accounts in §3 created in the owner's name; developer added as temporary member.
 - [ ] Environment variables set in Vercel (§4); region `bom1`.
-- [ ] `ERP_AUTH_GUARD=1` set in Vercel (§4); open `/erp/dashboard` in a private window and confirm it redirects to login.
+- [ ] `CRM_AUTH_GUARD=1` set in Vercel (§4); open `/crm/dashboard` in a private window and confirm it redirects to login.
 - [ ] `npm run db:migrate` on the production database.
 - [ ] **Create the real admin:** `SEED_ADMIN_USERNAME=... SEED_ADMIN_PASSWORD=... npm run db:seed` (without `--demo`). Then **delete/rotate the development admin** if the database was used for development. **Never run `scripts/set-dev-passwords.ts` on production** (it sets admin123/staff123; it now refuses unless given `--i-am-on-a-dev-database`).
 - [ ] **Booking numbers:** `db:seed` starts numbering at BF-BK-2026-081 (prototype numbering). For a clean start at 001 run `npm run db:wipe -- --yes-wipe` once on the empty database (or `--booking-start N` to continue from N).

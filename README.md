@@ -1,4 +1,4 @@
-# Barnali Fashion — Rental Business Management ERP + Customer Website
+# Barnali Fashion — Rental Business Management CRM + Customer Website
 
 **Location**: In front of LIC Office, near Keshariya Restaurant, Bargarh Road, Bargarh, Odisha — 768028  
 **Phone**: +91 7978256488  
@@ -12,7 +12,7 @@
 This platform provides a complete, interactive, full-stack-oriented operational prototype for **Barnali Fashion**, a leading clothing and occasion-wear rental boutique in Bargarh, Odisha.
 
 Built to replace their previously liked but defunct platform (associated with Lexicon Solutions), this system bridges two interconnected experiences:
-1. **Internal Business ERP (`/erp/*`)**: Mission-critical operations for bookings, physical garment assets, conflict-free availability calendar, handover dispatch, return inspection, partner dry cleaning, master tailor alterations, and cash drawer till closing.
+1. **Internal Business CRM (`/crm/*`)**: Mission-critical operations for bookings, physical garment assets, conflict-free availability calendar, handover dispatch, return inspection, partner dry cleaning, master tailor alterations, and cash drawer till closing.
 2. **Customer-Facing Boutique Website (`/*`)**: High-conversion storefront enabling customers across Western Odisha to browse bridal lehengas, sherwanis, and gowns, check rental rates and deposit terms, and submit date availability enquiries.
 
 ---
@@ -37,8 +37,8 @@ npm run dev
 
 Open your browser at:
 - **Customer Website**: `http://localhost:3000`
-- **Internal ERP Command Center**: `http://localhost:3000/erp/dashboard`
-- **Quick Demo Login**: `http://localhost:3000/erp/login`
+- **Internal CRM Command Center**: `http://localhost:3000/crm/dashboard`
+- **Quick Demo Login**: `http://localhost:3000/crm/login`
 
 ---
 
@@ -86,8 +86,8 @@ src/
 │   ├── how-it-works/page.tsx       # 4-Step Rental Process & FAQs
 │   ├── about/page.tsx              # Boutique Story & Heritage
 │   ├── contact/page.tsx            # Bargarh Location, Map & Timings
-│   └── erp/
-│       ├── layout.tsx              # Persistent ERP Shell (Sidebar + Header)
+│   └── crm/
+│       ├── layout.tsx              # Persistent CRM Shell (Sidebar + Header)
 │       ├── login/page.tsx          # Staff Auth & 1-Click Role Simulation
 │       ├── dashboard/page.tsx      # Operational Command Center & KPIs
 │       ├── inventory/page.tsx      # Stock Grid & Table Views, Barcode Tag

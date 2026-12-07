@@ -89,8 +89,8 @@ export async function fetchApi<T>(
     // Auto-redirect to login on 401 in browser if not already on login page
     if (res.status === 401 && typeof window !== "undefined") {
       const currentPath = window.location.pathname;
-      if (!currentPath.includes("/erp/login") && !path.includes("/auth/me") && !path.includes("/auth/login")) {
-        window.location.href = `/erp/login?next=${encodeURIComponent(currentPath)}`;
+      if (!currentPath.includes("/crm/login") && !path.includes("/auth/me") && !path.includes("/auth/login")) {
+        window.location.href = `/crm/login?next=${encodeURIComponent(currentPath)}`;
       }
     }
 

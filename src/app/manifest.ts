@@ -2,10 +2,10 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Barnali Fashion ERP — Bridal & Occasion Studio",
-    short_name: "Barnali ERP",
+    name: "Barnali Fashion CRM — Bridal & Occasion Studio",
+    short_name: "Barnali CRM",
     description: "Rental operations, counter bookings, and godown rack management for Barnali Fashion, Bargarh.",
-    start_url: "/erp/login",
+    start_url: "/crm/login",
     display: "standalone",
     orientation: "portrait-primary",
     background_color: "#FAF5EB",

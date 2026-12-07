@@ -38,8 +38,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setUser(null);
       if (typeof window !== "undefined") {
         const path = window.location.pathname;
-        if (path.startsWith("/erp") && path !== "/erp/login") {
-          router.push(`/erp/login?next=${encodeURIComponent(path)}`);
+        if (path.startsWith("/crm") && path !== "/crm/login") {
+          router.push(`/crm/login?next=${encodeURIComponent(path)}`);
         }
       }
     } finally {
@@ -56,7 +56,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       await authApi.logout();
     } finally {
       setUser(null);
-      router.push("/erp/login");
+      router.push("/crm/login");
     }
   };
 
