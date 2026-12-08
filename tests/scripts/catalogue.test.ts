@@ -26,24 +26,24 @@ describe("parseCsv", () => {
 
 describe("validateCatalogue", () => {
   it("accepts a good row and fills defaults", () => {
-    const r = ok("lf-001,Lehenga,Red Lehenga,3500,2000,Rack A-03,Shelf 2");
+    const r = ok("lf-001,Bridal Lehenga,Red Lehenga,3500,2000,Rack A-03,Shelf 2");
     expect(r.errors).toEqual([]);
     expect(r.rows[0]).toMatchObject({ id: "LF-001", name: "Red Lehenga", rentalPrice: 3500, securityDeposit: 2000, rack: "Rack A-03", shelf: "Shelf 2", size: "Free Size", condition: "Excellent", purchaseCost: 0 });
   });
   it("accepts rupee formatting and header aliases", () => {
-    const r = validateCatalogue("Code,Type,Item,Rent,Security Deposit,Rack\nA1,Saree,Silk,\"₹1,500\",Rs. 1000,R1");
+    const r = validateCatalogue("Code,Type,Item,Rent,Security Deposit,Rack\nA1,Jewellery,Silk,\"₹1,500\",Rs. 1000,R1");
     expect(r.errors).toEqual([]);
     expect(r.rows[0]).toMatchObject({ rentalPrice: 1500, securityDeposit: 1000 });
   });
   it("reports every problem with line and column, imports nothing", () => {
     const r = ok([
-      "A1,Lehenga,Ok,3500,2000,R1,", // fine
-      "A1,Lehenga,Dup,3500,2000,R1,", // duplicate sku (line 3)
-      "B 2,Saree,Bad sku,3500,2000,R1,", // space in sku (line 4)
+      "A1,Bridal Lehenga,Ok,3500,2000,R1,", // fine
+      "A1,Bridal Lehenga,Dup,3500,2000,R1,", // duplicate sku (line 3)
+      "B 2,Jewellery,Bad sku,3500,2000,R1,", // space in sku (line 4)
       "C3,,No category,abc,2000,R1,", // category missing, price not a number (line 5)
-      "D4,Saree,Decimals,2500.50,2000,R1,", // fractional rupees (line 6)
-      "E5,Saree,Neg,0,2000,,", // rent 0, rack missing (line 7)
-      "F6,Saree,=HYPERLINK(1),100,0,R1,", // formula injection is NOT in name start... name starts with = (line 8)
+      "D4,Jewellery,Decimals,2500.50,2000,R1,", // fractional rupees (line 6)
+      "E5,Jewellery,Neg,0,2000,,", // rent 0, rack missing (line 7)
+      "F6,Jewellery,=HYPERLINK(1),100,0,R1,", // formula injection is NOT in name start... name starts with = (line 8)
     ].join("\n"));
     expect(r.rows).toEqual([]);
     const has = (line: number, col: string, re: RegExp) => r.errors.some((e) => e.line === line && e.column === col && re.test(e.message));
@@ -60,17 +60,29 @@ describe("validateCatalogue", () => {
     expect(validateCatalogue("SKU,Name\nA,B").errors[0].message).toMatch(/Missing required column/);
     expect(validateCatalogue("").errors[0].message).toMatch(/empty/);
     expect(validateCatalogue(H).errors[0].message).toMatch(/no garments/);
-    expect(ok("EXAMPLE-001,Lehenga,X,1000,500,R1,").errors[0].message).toMatch(/example/);
+    expect(ok("EXAMPLE-001,Bridal Lehenga,X,1000,500,R1,").errors[0].message).toMatch(/example/);
+  });
+  it("category must be one of the 13 exact boutique categories", () => {
+    const bad = ok(["A1,Saree,X,1000,500,R1,", "A2,bridal lehenga,Y,1000,500,R1,", "A3,Couple Pair (Pre-Wedding),Z,1000,500,R1,"].join("\n"));
+    expect(bad.errors.some((e) => e.line === 2 && e.column === "Category" && /not one of the 13 categories/.test(e.message))).toBe(true);
+    expect(bad.errors.some((e) => e.line === 3 && e.column === "Category" && /exactly as "Bridal Lehenga"/.test(e.message))).toBe(true);
+    expect(bad.errors.some((e) => e.line === 4)).toBe(false);
+  });
+  it("the shipped template passes once EXAMPLE rows are renamed", () => {
+    const t = readFileSync(join(process.cwd(), "docs", "CATALOGUE_TEMPLATE.csv"), "utf8").replace(/EXAMPLE-/g, "TPL-");
+    const r = validateCatalogue(t);
+    expect(r.errors).toEqual([]);
+    expect(new Set(r.rows.map((x) => x.category)).size).toBe(13);
   });
   it("existing SKUs are an error unless skipExisting", () => {
-    const csv = `${H}\nA1,Lehenga,X,1000,500,R1,\nA2,Lehenga,Y,1000,500,R1,`;
+    const csv = `${H}\nA1,Bridal Lehenga,X,1000,500,R1,\nA2,Bridal Lehenga,Y,1000,500,R1,`;
     expect(validateCatalogue(csv, new Set(["A1"])).errors[0].message).toMatch(/already exists/);
     const r = validateCatalogue(csv, new Set(["A1"]), { skipExisting: true });
     expect(r.errors).toEqual([]);
     expect(r.rows.map((x) => x.id)).toEqual(["A2"]);
   });
   it("warns (does not fail) on suspicious values and unknown columns", () => {
-    const r = ok("A1,Lehenga,X,1000,9000,R1,", ",Mystery");
+    const r = ok("A1,Bridal Lehenga,X,1000,9000,R1,", ",Mystery");
     expect(r.errors).toEqual([]);
     expect(r.warnings.map((w) => w.message).join("|")).toMatch(/5x the rent/);
     expect(r.warnings.map((w) => w.message).join("|")).toMatch(/Unknown column/);
@@ -102,7 +114,7 @@ describe("import-csv CLI (scratch SQLite)", () => {
 
   it("dry run writes nothing; real run imports a 500-garment catalogue; re-run is rejected; --skip-existing is idempotent", async () => {
     const lines = [H + ",Size,Colour"];
-    for (let i = 1; i <= 500; i++) lines.push(`BF-${String(i).padStart(4, "0")},${["Lehenga", "Saree", "Sherwani"][i % 3]},Garment ${i},${1000 + (i % 10) * 250},${1000 + (i % 4) * 500},Rack ${"ABCD"[i % 4]}-${(i % 20) + 1},Shelf ${(i % 4) + 1},${["S", "M", "L"][i % 3]},Red`);
+    for (let i = 1; i <= 500; i++) lines.push(`BF-${String(i).padStart(4, "0")},${["Bridal Lehenga", "Tuxedo", "Jewellery"][i % 3]},Garment ${i},${1000 + (i % 10) * 250},${1000 + (i % 4) * 500},Rack ${"ABCD"[i % 4]}-${(i % 20) + 1},Shelf ${(i % 4) + 1},${["S", "M", "L"][i % 3]},Red`);
     const f = join(dir, "cat.csv");
     writeFileSync(f, lines.join("\r\n"));
 
@@ -132,7 +144,7 @@ describe("import-csv CLI (scratch SQLite)", () => {
 
   it("a file with one bad row imports nothing and exits 1", async () => {
     const f = join(dir, "bad.csv");
-    writeFileSync(f, `${H}\nZZ-1,Saree,Fine,1000,500,R1,\nZZ-2,Saree,Bad price,xx,500,R1,\n`);
+    writeFileSync(f, `${H}\nZZ-1,Jewellery,Fine,1000,500,R1,\nZZ-2,Jewellery,Bad price,xx,500,R1,\n`);
     const r = run(f, "--sqlite", db);
     expect(r.status).toBe(1);
     expect(r.stdout).toMatch(/line 3 \[Rental Price\]/);

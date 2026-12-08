@@ -1,11 +1,14 @@
 SKU,Category,Name,Rental Price,Deposit,Rack,Shelf,Size,Colour,Fabric,Purchase Cost,Notes
-EXAMPLE-001,Lehenga,Red Bridal Lehenga with Zari Work,6500,4000,Rack A-01,Shelf 1,M,Red,Velvet,28000,DELETE ALL EXAMPLE ROWS before importing
-EXAMPLE-002,Lehenga,Pink Embroidered Lehenga Choli,4500,3000,Rack A-02,Shelf 2,S,Pink,Georgette,19000,
-EXAMPLE-003,Lehenga,Maroon Reception Lehenga,5500,3500,Rack A-03,Shelf 1,L,Maroon,Silk,24000,Dupatta included
-EXAMPLE-004,Sherwani,Cream Wedding Sherwani with Stole,3500,2500,Rack C-01,Shelf 1,L,Cream,Brocade,15000,
-EXAMPLE-005,Sherwani,Royal Blue Indo-Western Sherwani,3000,2000,Rack C-02,Shelf 2,M,Blue,Raw Silk,13000,
-EXAMPLE-006,Sherwani,Black Bandhgala Suit,2500,2000,Rack C-03,Shelf 1,XL,Black,Velvet,11000,
-EXAMPLE-007,Saree,Sambalpuri Silk Saree Red-Black Ikat,1800,1500,Rack B-01,Shelf 1,Free Size,Red,Sambalpuri Silk,8500,Blouse piece included
-EXAMPLE-008,Saree,Sambalpuri Bomkai Saree Green,2200,1500,Rack B-02,Shelf 1,Free Size,Green,Bomkai Silk,10500,
-EXAMPLE-009,Saree,Banarasi Silk Saree Maroon,2000,1500,Rack B-03,Shelf 2,Free Size,Maroon,Banarasi Silk,9500,
-EXAMPLE-010,Saree,Kanjeevaram Bridal Saree Gold,3500,2500,Rack B-04,Shelf 2,Free Size,Gold,Kanjeevaram Silk,18000,
+EXAMPLE-001,Bridal Lehenga,Red Bridal Lehenga with Zari Work,6500,4000,Rack A-01,Shelf 1,M,Red,Velvet,28000,DELETE ALL EXAMPLE ROWS before importing. Category must be one of the 13 exact names below
+EXAMPLE-002,Sider Lehenga,Pastel Pink Sider Lehenga,3500,2500,Rack A-02,Shelf 2,S,Pink,Georgette,15000,
+EXAMPLE-003,Engagement Gown,Blush Pink Sequin Engagement Gown,3500,5000,Rack C-01,Shelf 1,M,Pink,Sequinned Net,18000,
+EXAMPLE-004,Pre-Wedding Gown,Emerald Pre-Wedding Shoot Ball Gown,2800,3500,Rack C-02,Shelf 1,L,Emerald,Satin,14000,
+EXAMPLE-005,Maternity Gown,Ivory Tulle Maternity Photoshoot Gown,2500,3500,Rack C-03,Shelf 2,M,Ivory,Stretch Satin,12000,
+EXAMPLE-006,Normal Blazer,Black Satin Lapel Party Blazer,1800,3000,Rack B-01,Shelf 1,L,Black,Suiting Blend,9000,
+EXAMPLE-007,Double Breasted Blazer,Midnight Navy Double Breasted Blazer,2200,3500,Rack B-02,Shelf 1,L,Navy,Wool Blend,11000,
+EXAMPLE-008,Bandhgala / Jodhpuri,Ivory Raw Silk Bandhgala Jodhpuri,3800,5000,Rack B-03,Shelf 2,XL,Ivory,Raw Silk,16000,
+EXAMPLE-009,Tuxedo,Classic Black Peak Lapel Tuxedo,2800,4000,Rack B-04,Shelf 2,L,Black,Barathea Wool,13000,
+EXAMPLE-010,Indo-Western,Midnight Navy Indo-Western Sangeet Suit,2400,3000,Rack D-01,Shelf 1,L,Navy,Raw Silk Blend,12000,
+EXAMPLE-011,Couple Pair (Pre-Wedding),Heritage Pre-Wedding Couple Kurta and Silk Set,2800,3500,Rack D-02,Shelf 1,M,Maroon,Jacquard Brocade,14000,
+EXAMPLE-012,Haldi & Mehendi Outfit,Sunshine Yellow Gota Patti Haldi Outfit,1800,2500,Rack D-03,Shelf 2,M,Yellow,Georgette,8000,
+EXAMPLE-013,Jewellery,Kundan and Pearl Bridal Choker Set,1500,2500,Rack E-01,Shelf 1,Free Size,Gold,Kundan on Brass,6000,

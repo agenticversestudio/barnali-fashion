@@ -1,5 +1,6 @@
 // Catalogue CSV parsing + validation (pure functions: no database, easy to test).
 // The boutique owner fills docs/CATALOGUE_TEMPLATE.csv in Excel / Google Sheets; scripts/import-csv.ts loads it.
+import { PRODUCT_CATEGORIES } from "../../src/types/index.ts";
 
 export interface GarmentRow {
   line: number;
@@ -152,6 +153,10 @@ export function validateCatalogue(csv: string, existingSkus: Set<string> = new S
     }
     const name = text("name", 120, true);
     const category = text("category", 40, true);
+    if (category && !(PRODUCT_CATEGORIES as readonly string[]).includes(category)) {
+      const near = PRODUCT_CATEGORIES.find((c) => c.toLowerCase() === category.toLowerCase());
+      err("category", near ? `"${category}" must be written exactly as "${near}"` : `"${category}" is not one of the ${PRODUCT_CATEGORIES.length} categories: ${PRODUCT_CATEGORIES.join(" | ")}`);
+    }
     const rack = text("rack", 40, true);
     const shelf = text("shelf", 40);
     const size = text("size", 20) || "Free Size";
