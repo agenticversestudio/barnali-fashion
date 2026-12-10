@@ -247,6 +247,12 @@ function BookingsContent() {
   };
 
   // Reschedule (admin only)
+  const [cancelOrder, setCancelOrder] = useState<BookingDto | null>(null);
+  const [cnReason, setCnReason] = useState("");
+  const [cnRefund, setCnRefund] = useState("");
+  const [cnMode, setCnMode] = useState<PayMode>("CASH");
+  const [cnBusy, setCnBusy] = useState(false);
+  const [cnError, setCnError] = useState<string | null>(null);
   const [rescheduleOrder, setRescheduleOrder] = useState<BookingDto | null>(null);
   const [rsPickup, setRsPickup] = useState("");
   const [rsReturn, setRsReturn] = useState("");
@@ -302,15 +308,34 @@ function BookingsContent() {
     }
   };
 
-  // Cancel Booking (Admin Only)
-  const handleCancelBooking = async (id: string) => {
-    if (!(await askConfirm("Are you sure you want to cancel this booking? This will immediately free garment dates."))) return;
+  // Cancel Booking (Admin Only): the owner decides how much of the advance goes back to the customer.
+  const openCancel = (b: BookingDto) => {
+    setCancelOrder(b);
+    setCnReason("");
+    setCnRefund("");
+    setCnMode("CASH");
+    setCnError(null);
+  };
+  const submitCancel = async () => {
+    if (!cancelOrder) return;
+    const refund = cnRefund.trim() === "" ? 0 : Number(cnRefund);
+    if (!Number.isInteger(refund) || refund < 0) return setCnError("Refund must be a whole rupee amount (0 if nothing is returned).");
+    if (refund > cancelOrder.amountPaid) return setCnError(`Only ₹${cancelOrder.amountPaid} was received, so the refund cannot be more than that.`);
+    setCnBusy(true);
+    setCnError(null);
     try {
-      await bookingsApi.cancel(id, { reason: "Cancelled by store admin" });
+      await bookingsApi.cancel(cancelOrder.id, {
+        reason: cnReason.trim() || undefined,
+        refundAdvance: refund > 0 ? { amount: refund, mode: cnMode } : undefined,
+      });
+      setCancelOrder(null);
       closeDetails();
       await loadBookings();
+      notify(refund > 0 ? `Booking cancelled. ₹${refund} refunded.` : "Booking cancelled. The advance was kept.", "ok");
     } catch (err: any) {
-      notify(err?.message || "Failed to cancel booking");
+      setCnError(err?.message || "Failed to cancel booking");
+    } finally {
+      setCnBusy(false);
     }
   };
 
@@ -1114,7 +1139,7 @@ function BookingsContent() {
                   </button>
                   {selectedOrder.status === "CONFIRMED" && (
                     <button
-                      onClick={() => handleCancelBooking(selectedOrder.id)}
+                      onClick={() => openCancel(selectedOrder)}
                       className="px-3 min-h-11 bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold rounded-xl text-xs flex items-center gap-1.5"
                     >
                       <Ban className="w-3.5 h-3.5" />
@@ -1148,6 +1173,78 @@ function BookingsContent() {
           </div>
         </div>
       )}
+      {/* CANCEL MODAL (admin) */}
+      {cancelOrder && (
+        <div className="fixed inset-0 bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-4 z-[60] animate-in fade-in">
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 border border-line shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+            <div>
+              <span className="num text-xs text-plum font-bold">{cancelOrder.id}</span>
+              <h3 className="font-serif font-bold text-lg text-stone-900">Cancel booking</h3>
+              <p className="text-[11px] text-stone-500 mt-1">
+                This frees the outfit dates immediately. Received so far: <strong>{formatINR(cancelOrder.amountPaid)}</strong>. Anything not refunded below is kept by the shop.
+              </p>
+            </div>
+            <input
+              type="text"
+              value={cnReason}
+              onChange={(e) => setCnReason(e.target.value)}
+              maxLength={300}
+              placeholder="Reason (optional), e.g. customer changed the date"
+              className="w-full p-2.5 min-h-11 bg-ivory border border-line rounded-xl text-xs"
+            />
+            {cancelOrder.amountPaid > 0 && (
+              <div className="grid grid-cols-2 gap-3 text-xs">
+                <label className="block">
+                  <span className="block text-[11px] font-bold text-stone-700 uppercase mb-1">Refund to customer (₹)</span>
+                  <input
+                    type="number"
+                    min={0}
+                    max={cancelOrder.amountPaid}
+                    value={cnRefund}
+                    onChange={(e) => setCnRefund(e.target.value)}
+                    placeholder="0 = keep advance"
+                    className="w-full p-2.5 min-h-11 bg-ivory border border-line rounded-xl num"
+                  />
+                </label>
+                <label className="block">
+                  <span className="block text-[11px] font-bold text-stone-700 uppercase mb-1">Refund mode</span>
+                  <select
+                    value={cnMode}
+                    onChange={(e) => setCnMode(e.target.value as PayMode)}
+                    className="w-full p-2.5 min-h-11 bg-ivory border border-line rounded-xl"
+                  >
+                    <option value="CASH">Cash</option>
+                    <option value="UPI">UPI</option>
+                    <option value="BANK_TRANSFER">Bank transfer</option>
+                    <option value="CARD">Card</option>
+                  </select>
+                </label>
+              </div>
+            )}
+            {cnError && (
+              <div role="alert" className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-800 text-xs">
+                {cnError}
+              </div>
+            )}
+            <div className="flex justify-end gap-2">
+              <button
+                onClick={() => setCancelOrder(null)}
+                className="px-4 min-h-11 rounded-xl border border-stone-200 text-stone-700 font-semibold text-xs"
+              >
+                Keep booking
+              </button>
+              <button
+                onClick={submitCancel}
+                disabled={cnBusy}
+                className="px-4 min-h-11 rounded-xl bg-rose-700 hover:bg-rose-800 disabled:opacity-60 text-white font-semibold text-xs"
+              >
+                {cnBusy ? "Cancelling…" : "Cancel booking"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* RESCHEDULE MODAL (admin) */}
       {rescheduleOrder && (
         <div className="fixed inset-0 bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-4 z-[60] animate-in fade-in">
