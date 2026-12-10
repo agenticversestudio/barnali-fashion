@@ -17,6 +17,7 @@ import { formatINR, formatDate } from "@/lib/utils";
 import type { CashTodayDto, CashClosingDto } from "@/types/api";
 import { useAuth } from "@/context/AuthContext";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { askConfirm } from "@/lib/notify";
 
 export default function CashClosingPage() {
   const { isAdmin, loading: authLoading } = useAuth();
@@ -87,7 +88,7 @@ export default function CashClosingPage() {
       diff === 0
         ? "Freeze today's cash closing? It cannot be edited afterwards."
         : `Drawer is ${diff > 0 ? "over" : "short"} by ${formatINR(Math.abs(diff))}. Freeze the closing anyway? It cannot be edited afterwards.`;
-    if (!window.confirm(msg)) return;
+    if (!(await askConfirm(msg))) return;
 
     setSubmitting(true);
     try {

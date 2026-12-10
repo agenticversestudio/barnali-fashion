@@ -32,3 +32,47 @@ export function notify(message: string, kind?: NotifyKind): void {
   host.appendChild(el);
   setTimeout(close, k === "error" ? 8000 : 4000);
 }
+
+/**
+ * In-app yes/no question (replaces the browser's confirm() box). Resolves true on "Yes", false on "No", Escape or a click outside.
+ * Usage inside an async handler: if (!(await askConfirm("Delete this expense?"))) return;
+ */
+export function askConfirm(message: string, yesLabel = "Yes, continue"): Promise<boolean> {
+  if (typeof document === "undefined") return Promise.resolve(false);
+  return new Promise((resolve) => {
+    const overlay = document.createElement("div");
+    overlay.setAttribute("role", "alertdialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.style.cssText = "position:fixed;inset:0;z-index:10000;background:rgba(24,20,30,.55);display:flex;align-items:center;justify-content:center;padding:16px";
+    const box = document.createElement("div");
+    box.style.cssText = "background:#fff;border-radius:16px;max-width:380px;width:100%;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.3);font-family:system-ui,sans-serif";
+    const text = document.createElement("p");
+    text.textContent = message;
+    text.style.cssText = "margin:0 0 16px;color:#18141E;font-size:14px;line-height:1.45;font-weight:600";
+    const row = document.createElement("div");
+    row.style.cssText = "display:flex;gap:8px;justify-content:flex-end";
+    const done = (v: boolean) => {
+      document.removeEventListener("keydown", onKey);
+      overlay.remove();
+      resolve(v);
+    };
+    const mkBtn = (label: string, primary: boolean, v: boolean) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = label;
+      b.style.cssText =
+        "min-height:44px;padding:0 16px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;" +
+        (primary ? "background:#BE123C;color:#fff;border:0" : "background:#fff;color:#18141E;border:1px solid #E8E2F0");
+      b.addEventListener("click", () => done(v));
+      return b;
+    };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") done(false); };
+    document.addEventListener("keydown", onKey);
+    overlay.addEventListener("click", (e) => { if (e.target === overlay) done(false); });
+    row.append(mkBtn("No", false, false), mkBtn(yesLabel, true, true));
+    box.append(text, row);
+    overlay.appendChild(box);
+    document.body.appendChild(overlay);
+    (row.lastChild as HTMLButtonElement).focus();
+  });
+}

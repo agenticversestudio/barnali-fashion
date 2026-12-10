@@ -86,7 +86,7 @@ export default function DepositsLedgerPage() {
             {formatINR(totalDepositsHeld)}
           </div>
           <div className="text-[#5B5566] text-[11px] mt-0.5">
-            Held against {bookings.filter((b) => b.depositStatus === "HELD").length} active bookings
+            Held against {bookings.filter((b) => b.depositStatus === "HELD" && b.status === "OUT_ON_RENT").length} bookings out on rent
           </div>
         </div>
 
@@ -194,7 +194,7 @@ export default function DepositsLedgerPage() {
                             : "bg-[#F5F2F8] text-[#5B5566] border-[#E8E2F0]"
                         }`}
                       >
-                        {b.depositStatus}
+                        {b.depositStatus === "HELD" && b.status === "CONFIRMED" ? "DUE AT PICKUP" : b.depositStatus}
                       </span>
                     </td>
                     <td className="py-3 px-3 font-mono text-rose-600 font-semibold">

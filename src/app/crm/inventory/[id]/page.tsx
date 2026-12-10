@@ -29,7 +29,7 @@ import { CostumeThumb } from "@/components/ui/CostumeThumb";
 import type { GarmentDetailDto, GarmentStatus } from "@/types/api";
 import { useAuth } from "@/context/AuthContext";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { notify } from "@/lib/notify";
+import { notify, askConfirm } from "@/lib/notify";
 
 function GarmentDetailContent() {
   const params = useParams();
@@ -153,7 +153,7 @@ function GarmentDetailContent() {
   };
 
   const handleDeletePhoto = async (photoId: string) => {
-    if (!confirm("Are you sure you want to delete this photo?")) return;
+    if (!(await askConfirm("Are you sure you want to delete this photo?"))) return;
     try {
       await photosApi.delete(photoId);
       await loadGarment();

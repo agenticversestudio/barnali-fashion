@@ -20,7 +20,7 @@ import { todayIST } from "@/lib/dates";
 import type { ExpenseDto } from "@/types/api";
 import { useAuth } from "@/context/AuthContext";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { notify } from "@/lib/notify";
+import { notify, askConfirm } from "@/lib/notify";
 
 const CATEGORIES = [
   "Dry Cleaning & Laundry",
@@ -102,7 +102,7 @@ export default function ExpensesPage() {
   };
 
   const handleDeleteExpense = async (id: string) => {
-    if (!confirm("Are you sure you want to delete this expense record?")) return;
+    if (!(await askConfirm("Are you sure you want to delete this expense record?"))) return;
     try {
       await expensesApi.delete(id);
       await loadExpenses();

@@ -34,7 +34,7 @@ import type { BookingDto, BookingStatus, PayMode, Settlement, NextAction } from 
 import { useAuth } from "@/context/AuthContext";
 import { PhotoCapture } from "@/components/operations/PhotoCapture";
 import { AddPaymentModal } from "@/components/operations/AddPaymentModal";
-import { notify } from "@/lib/notify";
+import { notify, askConfirm } from "@/lib/notify";
 
 function BookingsContent() {
   const router = useRouter();
@@ -304,7 +304,7 @@ function BookingsContent() {
 
   // Cancel Booking (Admin Only)
   const handleCancelBooking = async (id: string) => {
-    if (!confirm("Are you sure you want to cancel this booking? This will immediately free garment dates.")) return;
+    if (!(await askConfirm("Are you sure you want to cancel this booking? This will immediately free garment dates."))) return;
     try {
       await bookingsApi.cancel(id, { reason: "Cancelled by store admin" });
       closeDetails();
@@ -551,7 +551,7 @@ function BookingsContent() {
                         <div className="flex justify-between gap-2"><dt className="text-mute">Total</dt><dd className="num font-semibold text-ink">{formatINR(b.grandTotal)}</dd></div>
                         <div className="flex justify-between gap-2"><dt className="text-mute">Paid</dt><dd className="num font-semibold text-emerald-800">{formatINR(b.amountPaid)}</dd></div>
                         <div className="flex justify-between gap-2"><dt className="text-mute">Balance due</dt><dd className={`num font-semibold ${b.balanceDue > 0 ? "text-amber-900" : "text-ink"}`}>{formatINR(b.balanceDue)}</dd></div>
-                        <div className="flex justify-between gap-2"><dt className="text-mute">Deposit held</dt><dd className="num font-semibold text-ink">{formatINR(b.depositStatus === "HELD" ? b.depositTotal : 0)}</dd></div>
+                        <div className="flex justify-between gap-2"><dt className="text-mute">{b.status === "CONFIRMED" ? "Deposit due" : "Deposit held"}</dt><dd className="num font-semibold text-ink">{formatINR(b.status === "CONFIRMED" ? b.depositTotal : b.depositStatus === "HELD" ? b.depositTotal : 0)}</dd></div>
                       </dl>
                     )}
                   </div>
@@ -1004,7 +1004,7 @@ function BookingsContent() {
                   <span className="num font-bold text-emerald-800 text-sm">{formatINR(selectedOrder.amountPaid)}</span>
                 </div>
                 <div>
-                  <span className="text-stone-400 text-[10px] block">Deposit Held</span>
+                  <span className="text-stone-400 text-[10px] block">{selectedOrder.status === "CONFIRMED" ? "Deposit due at pickup" : "Deposit Held"}</span>
                   <span className="num font-semibold text-amber-900">{formatINR(selectedOrder.depositTotal)}</span>
                 </div>
                 <div>

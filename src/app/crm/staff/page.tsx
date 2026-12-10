@@ -18,7 +18,7 @@ import { usersApi } from "@/lib/api";
 import { formatDate } from "@/lib/utils";
 import type { UserDto, Role } from "@/types/api";
 import { useAuth } from "@/context/AuthContext";
-import { notify } from "@/lib/notify";
+import { notify, askConfirm } from "@/lib/notify";
 
 export default function StaffPage() {
   const router = useRouter();
@@ -96,7 +96,7 @@ export default function StaffPage() {
 
   const handleToggleActive = async (user: UserDto) => {
     const action = user.active ? "disable" : "enable";
-    if (!confirm(`Are you sure you want to ${action} user "${user.username}"?`)) return;
+    if (!(await askConfirm(`Are you sure you want to ${action} user "${user.username}"?`))) return;
 
     try {
       await usersApi.update(user.id, { active: !user.active });
@@ -125,7 +125,7 @@ export default function StaffPage() {
   };
 
   const handleLogoutSessions = async (user: UserDto) => {
-    if (!confirm(`Log out all active sessions for ${user.username}?`)) return;
+    if (!(await askConfirm(`Log out all active sessions for ${user.username}?`))) return;
     try {
       await usersApi.deleteSessions(user.id);
       notify(`All active sessions terminated for ${user.username}.`);
