@@ -51,8 +51,8 @@ export default function DepositsLedgerPage() {
   });
 
   const totalDepositsHeld = bookings
-    .filter((b) => b.depositStatus === "HELD")
-    .reduce((acc, b) => acc + b.depositTotal, 0);
+    .filter((b) => b.depositStatus === "HELD" && (b.status === "OUT_ON_RENT" || (b.status === "COMPLETED" && (b.refundAmount || 0) > 0)))
+    .reduce((acc, b) => acc + (b.status === "OUT_ON_RENT" ? b.depositTotal : b.refundAmount || 0), 0);
 
   const totalRefunded = bookings
     .filter((b) => b.depositStatus === "REFUNDED" || b.depositStatus === "PARTIALLY_REFUNDED")

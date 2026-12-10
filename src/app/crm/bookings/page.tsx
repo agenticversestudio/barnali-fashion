@@ -34,6 +34,7 @@ import type { BookingDto, BookingStatus, PayMode, Settlement, NextAction } from 
 import { useAuth } from "@/context/AuthContext";
 import { PhotoCapture } from "@/components/operations/PhotoCapture";
 import { AddPaymentModal } from "@/components/operations/AddPaymentModal";
+import { notify } from "@/lib/notify";
 
 function BookingsContent() {
   const router = useRouter();
@@ -50,7 +51,7 @@ function BookingsContent() {
 
   // --- HANDOVER / PICKUP MODAL STATE ---
   const [handoverBooking, setHandoverBooking] = useState<BookingDto | null>(null);
-  const [handoverCondition, setHandoverCondition] = useState("Excellent condition, fitting verified");
+  const [handoverCondition, setHandoverCondition] = useState("");
   const [handoverPayMode, setHandoverPayMode] = useState<PayMode>("CASH");
   const [submittingHandover, setSubmittingHandover] = useState(false);
   const [handoverPhotoIds, setHandoverPhotoIds] = useState<string[]>([]);
@@ -136,7 +137,7 @@ function BookingsContent() {
           : undefined;
 
       const updated = await bookingsApi.pickup(handoverBooking.id, {
-        handoverCondition,
+        handoverCondition: handoverCondition.trim() || undefined,
         photoIds: handoverPhotoIds.length > 0 ? handoverPhotoIds : undefined,
         payments,
       });
@@ -152,7 +153,7 @@ function BookingsContent() {
         `Order ID: ${updated.id}\n` +
         `Customer: ${updated.customer.name}\n` +
         `Costumes: ${updated.items.map((i) => `${i.name} (${i.garmentId})`).join(", ")}\n` +
-        `Condition: ${handoverCondition}\n` +
+        (handoverCondition.trim() ? `Condition: ${handoverCondition.trim()}\n` : "") +
         `Return Due Date: ${updated.returnDueDate}\n` +
         `-------------------------\n` +
         `Deposit Held: ₹${updated.depositTotal}\n` +
@@ -162,7 +163,7 @@ function BookingsContent() {
 
       setWhatsappReceipt(msg);
     } catch (err: any) {
-      alert(err?.message || "Failed to complete pickup handover");
+      notify(err?.message || "Failed to complete pickup handover");
     } finally {
       setSubmittingHandover(false);
     }
@@ -217,7 +218,7 @@ function BookingsContent() {
 
       setWhatsappReceipt(msg);
     } catch (err: any) {
-      alert(err?.message || "Failed to settle return");
+      notify(err?.message || "Failed to settle return");
     } finally {
       setSubmittingReturn(false);
     }
@@ -293,7 +294,7 @@ function BookingsContent() {
       closeDetails();
       await loadBookings();
     } catch (err: any) {
-      alert(err?.message || "Failed to cancel booking");
+      notify(err?.message || "Failed to cancel booking");
     }
   };
 
@@ -309,7 +310,7 @@ function BookingsContent() {
             onClick={() => {
               setHandoverBooking(b);
               setHandoverPhotoIds([]);
-              setHandoverCondition("Excellent condition, fitting verified");
+              setHandoverCondition("");
               setHandoverPayMode("CASH");
             }}
             className={`${base} bg-emerald-600 hover:bg-emerald-700`}
@@ -597,8 +598,14 @@ function BookingsContent() {
                         <td className="py-4 px-4">
                           <div className="flex flex-col items-start gap-1.5">
                             <StatusBadge status={b.status} />
-                            {b.depositStatus === "HELD" && (
+                            {b.depositStatus === "HELD" && b.status === "OUT_ON_RENT" && (
                               <div className="num text-[10px] text-amber-800 font-medium">Dep held: {formatINR(b.depositTotal)}</div>
+                            )}
+                            {b.depositStatus === "HELD" && b.status === "CONFIRMED" && (
+                              <div className="num text-[10px] text-stone-500 font-medium">Deposit due at pickup: {formatINR(b.depositTotal)}</div>
+                            )}
+                            {b.depositStatus === "HELD" && b.status === "COMPLETED" && (b.refundAmount || 0) > 0 && (
+                              <div className="num text-[10px] text-amber-800 font-medium">Refund pending: {formatINR(b.refundAmount)}</div>
                             )}
                           </div>
                         </td>
@@ -679,6 +686,7 @@ function BookingsContent() {
                   type="text"
                   value={handoverCondition}
                   onChange={(e) => setHandoverCondition(e.target.value)}
+                  placeholder="e.g. Small stain on left sleeve, zari intact, hanger & bag given"
                   className="w-full p-2.5 bg-ivory border border-line rounded-xl font-medium"
                 />
               </div>

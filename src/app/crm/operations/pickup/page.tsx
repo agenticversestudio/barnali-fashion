@@ -35,7 +35,7 @@ function PickupOperationsContent() {
 
   // Verification checks
   // The checklist starts unticked on purpose: staff must actually confirm each item for every handover.
-  const DEFAULT_CONDITION = "Fitting checked with client, zari intact, wooden hanger & dust cover bag verified";
+  const DEFAULT_CONDITION = "";
   const [accessoriesChecked, setAccessoriesChecked] = useState(false);
   const [conditionChecked, setConditionChecked] = useState(false);
   const [balancePayMode, setBalancePayMode] = useState<PayMode>("CASH");

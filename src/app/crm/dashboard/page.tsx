@@ -34,6 +34,7 @@ import { StatCard } from "@/components/ui/StatCard";
 import { CostumeCalendar } from "@/components/dashboard/CostumeCalendar";
 import type { AlertDto, BookingDto, GarmentDto, SyncStatus } from "@/types/api";
 import { useAuth } from "@/context/AuthContext";
+import { notify } from "@/lib/notify";
 
 /** The 6 costume states: multi-color icon badge + bar segment + dot (Revive AI 6-color system). */
 const STATE_META = [
@@ -62,7 +63,7 @@ export default function DashboardPage() {
     setLoading(true);
     try {
       const [gRes, bRes, aRes] = await Promise.all([
-        garmentsApi.list({ limit: 100 }),
+        garmentsApi.listAll(),
         bookingsApi.list({ limit: 50 }),
         alertsApi.list(),
       ]);
@@ -92,11 +93,11 @@ export default function DashboardPage() {
     setSyncing(true);
     try {
       const res = await syncApi.syncNow();
-      alert(`Google Sheet synced successfully! (${res.rows} rows exported across ${res.tabs} tabs).`);
+      notify(`Google Sheet synced successfully! (${res.rows} rows exported across ${res.tabs} tabs).`);
       const status = await syncApi.getStatus();
       setSyncStatus(status);
     } catch (err: any) {
-      alert(err?.message || "Google Sheets sync failed. Please check service account configuration.");
+      notify(err?.message || "Google Sheets sync failed. Please check service account configuration.");
     } finally {
       setSyncing(false);
     }

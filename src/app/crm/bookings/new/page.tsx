@@ -167,7 +167,7 @@ function NewBookingWizardContent() {
     let alive = true;
     setLoadingGarments(true);
     garmentsApi
-      .list({ limit: 100, availableFrom: pickupDate, availableTo: returnDueDate })
+      .listAll({ availableFrom: pickupDate, availableTo: returnDueDate })
       .then((res) => {
         if (!alive) return;
         const items = res.items || [];
@@ -440,6 +440,7 @@ function NewBookingWizardContent() {
       {stepError && step < 5 && (
         <div
           role="alert"
+          ref={(el) => el?.scrollIntoView({ block: "center", behavior: "smooth" })}
           className="p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-rose-800 text-xs flex items-center gap-2.5 animate-in fade-in"
         >
           <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />

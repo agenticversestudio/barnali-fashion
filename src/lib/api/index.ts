@@ -97,6 +97,19 @@ export const garmentsApi = {
     };
   },
 
+  /** Every matching garment: follows the server's cursor so a stock larger than one page is never silently cut off. */
+  listAll: async (query: Omit<GarmentListQuery, "cursor" | "limit"> = {}) => {
+    const items: GarmentDto[] = [];
+    let cursor: string | undefined;
+    for (let page = 0; page < 20; page++) {
+      const res = await garmentsApi.list({ ...query, limit: 200, cursor });
+      items.push(...res.items);
+      cursor = res.nextCursor;
+      if (!cursor) break;
+    }
+    return { items };
+  },
+
   getById: (id: string) => unwrap<GarmentDetailDto>(api.get(`/garments/${id}`), "garment"),
 
   create: (data: CreateGarmentRequest) => unwrap<GarmentDto>(api.post("/garments", data), "garment"),

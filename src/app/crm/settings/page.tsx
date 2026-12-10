@@ -18,6 +18,7 @@ import { settingsApi, syncApi } from "@/lib/api";
 import type { SettingsDto, SyncStatus } from "@/types/api";
 import { useAuth } from "@/context/AuthContext";
 import { formatDate } from "@/lib/utils";
+import { notify } from "@/lib/notify";
 
 export default function SettingsPage() {
   const { user, isAdmin } = useAuth();
@@ -78,9 +79,9 @@ export default function SettingsPage() {
         defaultCareVendor: defaultCareVendor.trim(),
       });
       setSettings(updated);
-      alert("Business parameters and store configuration saved successfully!");
+      notify("Business parameters and store configuration saved successfully!");
     } catch (err: any) {
-      alert(err?.message || "Failed to save settings");
+      notify(err?.message || "Failed to save settings");
     } finally {
       setSaving(false);
     }
@@ -90,11 +91,11 @@ export default function SettingsPage() {
     setSyncing(true);
     try {
       const res = await syncApi.syncNow();
-      alert(`Google Sheets sync finished! ${res.tabs} tabs updated (${res.rows} rows).`);
+      notify(`Google Sheets sync finished! ${res.tabs} tabs updated (${res.rows} rows).`);
       const sync = await syncApi.getStatus();
       setSyncStatus(sync);
     } catch (err: any) {
-      alert(err?.message || "Google Sheets sync failed. Check server logs or Google credentials.");
+      notify(err?.message || "Google Sheets sync failed. Check server logs or Google credentials.");
     } finally {
       setSyncing(false);
     }

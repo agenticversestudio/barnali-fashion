@@ -29,6 +29,7 @@ import { CostumeThumb } from "@/components/ui/CostumeThumb";
 import type { GarmentDetailDto, GarmentStatus } from "@/types/api";
 import { useAuth } from "@/context/AuthContext";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { notify } from "@/lib/notify";
 
 function GarmentDetailContent() {
   const params = useParams();
@@ -86,9 +87,9 @@ function GarmentDetailContent() {
         note: statusNote.trim() || undefined,
       });
       await loadGarment();
-      alert(`Status updated to ${newStatus}`);
+      notify(`Status updated to ${newStatus}`);
     } catch (err: any) {
-      alert(err?.message || "Failed to update status");
+      notify(err?.message || "Failed to update status");
     } finally {
       setUpdatingStatus(false);
     }
@@ -105,7 +106,7 @@ function GarmentDetailContent() {
       setIsEditingRack(false);
       await loadGarment();
     } catch (err: any) {
-      alert(err?.message || "Failed to update rack");
+      notify(err?.message || "Failed to update rack");
     } finally {
       setSavingRack(false);
     }
@@ -157,7 +158,7 @@ function GarmentDetailContent() {
       await photosApi.delete(photoId);
       await loadGarment();
     } catch (err: any) {
-      alert(err?.message || "Failed to delete photo");
+      notify(err?.message || "Failed to delete photo");
     }
   };
 

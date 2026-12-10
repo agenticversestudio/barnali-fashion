@@ -51,7 +51,7 @@ export async function createCare(user: SessionUser, b: Record<string, unknown>):
   const subType = str(b, "subType", { optional: true, max: 120 }) ?? null;
   const outDate = reqDate(b, "outDate");
   const expected = b.expectedDate === undefined ? null : reqDate(b, "expectedDate");
-  if (expected && expected < outDate) fail("VALIDATION", "expectedDate is before outDate", { field: "expectedDate" });
+  if (expected && expected < outDate) fail("VALIDATION", "The expected date cannot be before the send-out date.", { field: "expectedDate" });
   const cost = int(b, "cost", { optional: true, max: 10_000_000 }) ?? 0;
   const notes = str(b, "notes", { optional: true, max: 1000 }) ?? null;
   const bookingId = str(b, "bookingId", { optional: true, max: 40 }) ?? null;
@@ -83,8 +83,8 @@ export async function receiveCare(id: string, b: Record<string, unknown>): Promi
     const r = (await x.execute({ sql: "SELECT garment_id,status,out_date FROM care_jobs WHERE id=?", args: [id] })).rows[0];
     if (!r) fail("NOT_FOUND", "Care job not found");
     if (r.status !== "OUT") fail("RULE", "This job was already received");
-    if (rcv < String(r.out_date)) fail("VALIDATION", "rcvDate is before the send-out date", { field: "rcvDate" });
-    if (rcv > todayIST()) fail("VALIDATION", "rcvDate cannot be in the future", { field: "rcvDate" });
+    if (rcv < String(r.out_date)) fail("VALIDATION", "The received date cannot be before the send-out date.", { field: "rcvDate" });
+    if (rcv > todayIST()) fail("VALIDATION", "The received date cannot be in the future.", { field: "rcvDate" });
     await x.execute({
       sql: "UPDATE care_jobs SET status='RECEIVED', rcv_date=?, cost=COALESCE(?,cost), notes=COALESCE(?,notes) WHERE id=?",
       args: [rcv, cost, notes, id],

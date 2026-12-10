@@ -18,6 +18,7 @@ import { usersApi } from "@/lib/api";
 import { formatDate } from "@/lib/utils";
 import type { UserDto, Role } from "@/types/api";
 import { useAuth } from "@/context/AuthContext";
+import { notify } from "@/lib/notify";
 
 export default function StaffPage() {
   const router = useRouter();
@@ -65,7 +66,7 @@ export default function StaffPage() {
   const handleCreateUser = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newName || !newUsername || !newPassword) {
-      alert("Name, username, and password are required.");
+      notify("Name, username, and password are required.");
       return;
     }
 
@@ -85,9 +86,9 @@ export default function StaffPage() {
       setNewPassword("");
       setNewPhone("");
       await loadUsers();
-      alert("User account created successfully!");
+      notify("User account created successfully!");
     } catch (err: any) {
-      alert(err?.message || "Failed to create user");
+      notify(err?.message || "Failed to create user");
     } finally {
       setSubmitting(false);
     }
@@ -101,7 +102,7 @@ export default function StaffPage() {
       await usersApi.update(user.id, { active: !user.active });
       await loadUsers();
     } catch (err: any) {
-      alert(err?.message || `Failed to ${action} user`);
+      notify(err?.message || `Failed to ${action} user`);
     }
   };
 
@@ -115,9 +116,9 @@ export default function StaffPage() {
       setShowResetModal(false);
       setResetPasswordVal("");
       setSelectedUser(null);
-      alert(`Password for ${selectedUser.username} updated successfully!`);
+      notify(`Password for ${selectedUser.username} updated successfully!`);
     } catch (err: any) {
-      alert(err?.message || "Failed to reset password");
+      notify(err?.message || "Failed to reset password");
     } finally {
       setSubmitting(false);
     }
@@ -127,9 +128,9 @@ export default function StaffPage() {
     if (!confirm(`Log out all active sessions for ${user.username}?`)) return;
     try {
       await usersApi.deleteSessions(user.id);
-      alert(`All active sessions terminated for ${user.username}.`);
+      notify(`All active sessions terminated for ${user.username}.`);
     } catch (err: any) {
-      alert(err?.message || "Failed to terminate sessions");
+      notify(err?.message || "Failed to terminate sessions");
     }
   };
 

@@ -20,6 +20,7 @@ import { todayIST } from "@/lib/dates";
 import type { ExpenseDto } from "@/types/api";
 import { useAuth } from "@/context/AuthContext";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { notify } from "@/lib/notify";
 
 const CATEGORIES = [
   "Dry Cleaning & Laundry",
@@ -73,7 +74,7 @@ export default function ExpensesPage() {
   const handleAddExpense = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!description.trim() || !amount) {
-      alert("Please provide a description and amount.");
+      notify("Please provide a description and amount.");
       return;
     }
 
@@ -94,7 +95,7 @@ export default function ExpensesPage() {
       setReceiptNo("");
       await loadExpenses();
     } catch (err: any) {
-      alert(err?.message || "Failed to record expense");
+      notify(err?.message || "Failed to record expense");
     } finally {
       setSubmitting(false);
     }
@@ -106,7 +107,7 @@ export default function ExpensesPage() {
       await expensesApi.delete(id);
       await loadExpenses();
     } catch (err: any) {
-      alert(err?.message || "Failed to delete expense");
+      notify(err?.message || "Failed to delete expense");
     }
   };
 

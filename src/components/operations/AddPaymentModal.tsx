@@ -5,6 +5,7 @@ import { X, CheckCircle2, Loader2, IndianRupee, AlertCircle } from "lucide-react
 import { bookingsApi } from "@/lib/api";
 import { formatINR } from "@/lib/utils";
 import type { BookingDto, PayMode } from "@/types/api";
+import { notify } from "@/lib/notify";
 
 interface AddPaymentModalProps {
   isOpen: boolean;
@@ -98,9 +99,9 @@ export function AddPaymentModal({
       });
 
       if (isRefund) {
-        alert(`Deposit refund of ${formatINR(amount)} paid successfully via ${mode}!`);
+        notify(`Deposit refund of ${formatINR(amount)} paid successfully via ${mode}!`);
       } else {
-        alert(`Payment of ${formatINR(amount)} recorded successfully via ${mode}!`);
+        notify(`Payment of ${formatINR(amount)} recorded successfully via ${mode}!`);
       }
       onSuccess(updated);
       onClose();

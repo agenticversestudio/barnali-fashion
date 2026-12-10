@@ -51,10 +51,27 @@ export async function pickupBooking(user: SessionUser, id: string, b: Record<str
       note: str(o, "note", { optional: true, max: 200 }) ?? null,
     };
   });
+  let heldIds: string[] = [];
+  let earlyFrom = "";
+  let earlyDue = "";
+  try {
   await tx(async (x) => {
     const row = await getBookingRow(id, x);
     if (row.status !== "CONFIRMED") fail("RULE", `Booking is ${row.status}; only a CONFIRMED booking can be handed over`);
     const garments = await bookingGarments(x, id);
+    heldIds = garments.map((g) => g.id);
+    // Early pickup: the customer collects before the booked pickup date. The booking's start moves to today so the return date
+    // can never fall "before the pickup", and the database overlap trigger re-checks every garment for the longer window.
+    const today = todayIST();
+    if (today < String(row.pickup_date)) {
+      earlyFrom = today;
+      earlyDue = String(row.return_due_date);
+      if (daysBetween(today, String(row.return_due_date)) + 1 > MAX_DAYS)
+        fail("RULE", `Handing over this early would make the rental longer than ${MAX_DAYS} days. Reschedule the booking first.`);
+      await x.execute({ sql: "UPDATE booking_items SET pickup_date=? WHERE booking_id=? AND active=1", args: [today, id] });
+      await x.execute({ sql: "UPDATE bookings SET pickup_date=? WHERE id=?", args: [today, id] });
+      await audit(x, user.id, "booking.early_pickup", "booking", id, { pickup: row.pickup_date }, { pickup: today });
+    }
     const notReady = garments.filter((g) => g.status !== "AVAILABLE");
     if (notReady.length)
       fail("RULE", `Not ready to hand over: ${notReady.map((g) => `${g.name} (${g.id}) is ${g.status}`).join(", ")}`, { garmentIds: notReady.map((g) => g.id) });
@@ -73,6 +90,16 @@ export async function pickupBooking(user: SessionUser, id: string, b: Record<str
     });
     await linkPhotos(x, photoIds, id);
   });
+  } catch (e) {
+    if (isConflictError(e)) {
+      const c = await findConflicts(db(), heldIds, earlyFrom, earlyDue, id).catch(() => []);
+      const first = c[0];
+      fail("RULE", first
+        ? `Cannot hand over early: ${first.garmentId} is reserved by another booking (${first.heldBy}) from ${first.from}. Hand over on the booked pickup date instead.`
+        : "Cannot hand over early: one of these outfits is reserved by another booking. Hand over on the booked pickup date instead.");
+    }
+    throw e;
+  }
   return getBookingDto(id);
 }
 
@@ -135,8 +162,8 @@ export async function returnBooking(user: SessionUser, id: string, b: Record<str
   const settlement = await tx(async (x) => {
     const row = await getBookingRow(id, x);
     if (row.status !== "OUT_ON_RENT") fail("RULE", `Booking is ${row.status}; only a booking that is out on rent can be returned`);
-    if (actual < String(row.pickup_date)) fail("VALIDATION", "actualReturnDate is before the pickup date", { field: "actualReturnDate" });
-    if (actual > todayIST()) fail("VALIDATION", "actualReturnDate cannot be in the future", { field: "actualReturnDate" });
+    if (actual < String(row.pickup_date)) fail("VALIDATION", "The return date cannot be before the pickup date.", { field: "actualReturnDate" });
+    if (actual > todayIST()) fail("VALIDATION", "The return date cannot be in the future. Use today or an earlier date.", { field: "actualReturnDate" });
 
     const garments = await bookingGarments(x, id);
     const ids = new Set(garments.map((g) => g.id));
@@ -164,7 +191,7 @@ export async function returnBooking(user: SessionUser, id: string, b: Record<str
       await x.execute({ sql: "UPDATE garments SET status=?, updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?", args: [status, it.garmentId] });
       if (it.next === "DRY_CLEAN" || it.next === "REPAIR") {
         const vendor = it.vendor || defaultVendor;
-        if (!vendor) fail("VALIDATION", `vendorName is required to send ${it.garmentId} for ${it.next}`, { field: "items" });
+        if (!vendor) fail("VALIDATION", `Enter the vendor (dry cleaner or tailor) to send ${it.garmentId} for ${it.next === "DRY_CLEAN" ? "dry cleaning" : "repair"}.`, { field: "items" });
         const careId = `CARE-${pad(await nextCounter(x, "care"), 4)}`;
         await x.execute({
           sql: "INSERT INTO care_jobs(id,garment_id,booking_id,kind,vendor_name,out_date,expected_date,cost,created_by) VALUES (?,?,?,?,?,?,?,?,?)",
@@ -208,7 +235,7 @@ export async function rescheduleBooking(admin: SessionUser, id: string, b: Recor
   const pickup = reqDate(b, "pickupDate");
   const due = reqDate(b, "returnDueDate");
   const reason = str(b, "reason", { max: 300 })!;
-  if (due < pickup) fail("VALIDATION", "returnDueDate must not be before pickupDate", { field: "returnDueDate" });
+  if (due < pickup) fail("VALIDATION", "The return date cannot be before the pickup date.", { field: "returnDueDate" });
   if (daysBetween(pickup, due) + 1 > MAX_DAYS) fail("VALIDATION", `Rental cannot be longer than ${MAX_DAYS} days`, { field: "returnDueDate" });
 
   let garmentIds: string[] = [];
@@ -219,7 +246,7 @@ export async function rescheduleBooking(admin: SessionUser, id: string, b: Recor
       if (status !== "CONFIRMED" && status !== "OUT_ON_RENT") fail("RULE", `A ${status} booking cannot be rescheduled`);
       if (status === "OUT_ON_RENT" && pickup !== String(row.pickup_date))
         fail("RULE", "This booking is already out on rent: only the return date can change", { field: "pickupDate" });
-      if (status === "CONFIRMED" && pickup < todayIST()) fail("VALIDATION", "pickupDate is in the past", { field: "pickupDate" });
+      if (status === "CONFIRMED" && pickup < todayIST()) fail("VALIDATION", "The pickup date cannot be in the past.", { field: "pickupDate" });
       if (pickup === String(row.pickup_date) && due === String(row.return_due_date)) fail("RULE", "The dates are unchanged");
 
       garmentIds = (await bookingGarments(x, id)).map((g) => g.id);

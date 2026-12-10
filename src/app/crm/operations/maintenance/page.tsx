@@ -68,7 +68,7 @@ function MaintenanceContent() {
     try {
       const [careRes, gRes] = await Promise.all([
         careApi.list(),
-        garmentsApi.list({ limit: 100 }),
+        garmentsApi.listAll(),
       ]);
       // Filter for tailoring & repair jobs
       const tailoringJobs = (careRes.items || []).filter(

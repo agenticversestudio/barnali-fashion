@@ -43,7 +43,7 @@ beforeAll(async () => {
   await cleanup();
   await mkUser("ZT-A1", "zt_admin", "admin");
   await mkUser("ZT-S1", "zt_staff", "staff");
-  for (const g of ["ZT-G1", "ZT-G2", "ZT-G3", "ZT-G4", "ZT-G5", "ZT-G6", "ZT-G7", "ZT-G8"])
+  for (const g of ["ZT-G1", "ZT-G2", "ZT-G3", "ZT-G4", "ZT-G5", "ZT-G6", "ZT-G7", "ZT-G8", "ZT-G9"])
     await db().execute({ sql: "INSERT INTO garments(id,name,category,size,rack,rental_price,security_deposit) VALUES (?,?,?,?,?,?,?)", args: [g, `Zt ${g}`, "Lehenga", "M", "R-1", 5000, 3000] });
   S = cookieOf(await H("POST", login, "/api/v1/auth/login", { body: { username: "zt_staff", password: "TestPass#1" } }));
   A = cookieOf(await H("POST", login, "/api/v1/auth/login", { body: { username: "zt_admin", password: "TestPass#1" } }));
@@ -156,6 +156,16 @@ describe("return + settlement (AC2, AC3)", () => {
     expect(r.data.settlement).toMatchObject({ refund: 3000, depositStatus: "HELD" });
     expect(r.data.booking.payments.some((p: any) => p.kind === "REFUND")).toBe(false);
     expect((await get(b.id)).refundAmount).toBe(3000);
+  });
+  it("early pickup: handing over before the booked pickup date moves the start to today, so the return works", async () => {
+    const start = addDays(today, 3);
+    const b = await mk("ZT-G9", { pickupDate: start, returnDueDate: addDays(today, 5), eventDate: addDays(today, 5) }, "7999200009");
+    const p = await act(pickup, b.id, { payments: [{ kind: "BALANCE", amount: 3000, mode: "CASH" }, { kind: "DEPOSIT", amount: 3000, mode: "CASH" }] });
+    expect(p.status).toBe(200);
+    expect(p.data.booking.pickupDate).toBe(today);
+    const r = await act(ret, b.id, { actualReturnDate: today, damageCharge: 0, cleaningCharge: 0, items: [{ garmentId: "ZT-G9", nextAction: "AVAILABLE" }] });
+    expect(r.status).toBe(200);
+    expect(r.data.booking.status).toBe("COMPLETED");
   });
   it("validation: wrong state, items mismatch, future date, before pickup, care without vendor", async () => {
     const b = await mk("ZT-G8", {}, "7999200008");

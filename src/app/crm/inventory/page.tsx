@@ -27,6 +27,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { CostumeThumb } from "@/components/ui/CostumeThumb";
 import type { GarmentDto, GarmentStatus } from "@/types/api";
 import { useAuth } from "@/context/AuthContext";
+import { notify } from "@/lib/notify";
 
 function InventoryContent() {
   const searchParams = useSearchParams();
@@ -54,14 +55,14 @@ function InventoryContent() {
   const [costumeId, setCostumeId] = useState("");
   const [name, setName] = useState("");
   const [category, setCategory] = useState<string>("Bridal Lehenga");
-  const [size, setSize] = useState("M / Adjustable");
-  const [colour, setColour] = useState("Crimson Red");
-  const [fabric, setFabric] = useState("Raw Silk");
-  const [rentalPrice, setRentalPrice] = useState("4500");
-  const [securityDeposit, setSecurityDeposit] = useState("3000");
-  const [purchaseCost, setPurchaseCost] = useState("22000");
-  const [rack, setRack] = useState("Rack A-01");
-  const [shelf, setShelf] = useState("Shelf 1");
+  const [size, setSize] = useState("");
+  const [colour, setColour] = useState("");
+  const [fabric, setFabric] = useState("");
+  const [rentalPrice, setRentalPrice] = useState("");
+  const [securityDeposit, setSecurityDeposit] = useState("");
+  const [purchaseCost, setPurchaseCost] = useState("");
+  const [rack, setRack] = useState("");
+  const [shelf, setShelf] = useState("");
   const [description, setDescription] = useState("");
 
   // Deep link from the header search / other pages: /crm/inventory?sku=LF-001
@@ -77,7 +78,7 @@ function InventoryContent() {
   const loadGarments = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await garmentsApi.list({
+      const res = await garmentsApi.listAll({
         q: searchTerm.trim() || undefined,
         category: selectedCategory !== "ALL" ? selectedCategory : undefined,
         status: selectedStatus !== "ALL" ? (selectedStatus as GarmentStatus) : undefined,
@@ -127,7 +128,7 @@ function InventoryContent() {
       setEditingRackGarment(null);
       await loadGarments();
     } catch (err: any) {
-      alert(err?.message || "Failed to update location");
+      notify(err?.message || "Failed to update location");
     } finally {
       setSavingLocation(false);
     }
@@ -135,8 +136,8 @@ function InventoryContent() {
 
   const handleCreateGarment = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!costumeId.trim() || !name.trim() || !rentalPrice || !securityDeposit || !rack.trim()) {
-      setAddError("Please fill in SKU ID, Name, Rental Price, Deposit and Rack location.");
+    if (!costumeId.trim() || !name.trim() || !size.trim() || !rentalPrice || !securityDeposit || !rack.trim()) {
+      setAddError("Please fill in SKU ID, Name, Size, Rental Price, Deposit and Rack location.");
       return;
     }
 
@@ -164,6 +165,14 @@ function InventoryContent() {
       setCostumeId("");
       setName("");
       setDescription("");
+      setSize("");
+      setColour("");
+      setFabric("");
+      setRentalPrice("");
+      setSecurityDeposit("");
+      setPurchaseCost("");
+      setRack("");
+      setShelf("");
       await loadGarments();
     } catch (err: any) {
       setAddError(err?.message || "Failed to create garment. SKU might already exist.");
@@ -807,7 +816,7 @@ function InventoryContent() {
             <div className="flex items-center justify-between pb-3 border-b border-stone-100">
               <div>
                 <h3 className="font-display font-semibold text-ink text-base">Add New Rental Costume</h3>
-                <p className="text-[11px] text-stone-500">Persists directly to live Turso database</p>
+                <p className="text-[11px] text-stone-500">Fill in the details below. Photos can be added from the outfit page after saving.</p>
               </div>
               <button
                 onClick={() => {
@@ -925,6 +934,7 @@ function InventoryContent() {
                     type="number"
                     value={rentalPrice}
                     onChange={(e) => setRentalPrice(e.target.value)}
+                    placeholder="e.g. 4500"
                     className="w-full p-2 bg-ivory border border-line rounded-xl num font-bold text-plum"
                     required
                   />
@@ -937,6 +947,7 @@ function InventoryContent() {
                     type="number"
                     value={securityDeposit}
                     onChange={(e) => setSecurityDeposit(e.target.value)}
+                    placeholder="e.g. 3000"
                     className="w-full p-2 bg-ivory border border-line rounded-xl num font-bold"
                     required
                   />
@@ -949,6 +960,7 @@ function InventoryContent() {
                     type="number"
                     value={purchaseCost}
                     onChange={(e) => setPurchaseCost(e.target.value)}
+                    placeholder="e.g. 22000"
                     className="w-full p-2 bg-ivory border border-line rounded-xl num text-stone-500"
                   />
                 </div>

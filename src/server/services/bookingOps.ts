@@ -25,7 +25,7 @@ export function parseCart(b: Record<string, unknown>): DatesAndCart {
   const garmentIds = strArray(b, "garmentIds", { min: 1, max: MAX_GARMENTS }).map((s) => s.toUpperCase());
   const pickupDate = reqDate(b, "pickupDate");
   const returnDueDate = reqDate(b, "returnDueDate");
-  if (returnDueDate < pickupDate) fail("VALIDATION", "returnDueDate must not be before pickupDate", { field: "returnDueDate" });
+  if (returnDueDate < pickupDate) fail("VALIDATION", "The return date cannot be before the pickup date.", { field: "returnDueDate" });
   if (daysBetween(pickupDate, returnDueDate) + 1 > MAX_DAYS) fail("VALIDATION", `Rental cannot be longer than ${MAX_DAYS} days`, { field: "returnDueDate" });
   return {
     garmentIds,
@@ -75,7 +75,7 @@ export async function createBooking(user: SessionUser, b: Record<string, unknown
   const advMode = reqOneOf(adv, "mode", PAY_MODES);
   const notes = str(b, "notes", { optional: true, max: 1000 }) ?? null;
   const today = todayIST();
-  if (cart.pickupDate < today) fail("VALIDATION", "pickupDate is in the past", { field: "pickupDate" });
+  if (cart.pickupDate < today) fail("VALIDATION", "The pickup date cannot be in the past.", { field: "pickupDate" });
 
   let id: string;
   try {

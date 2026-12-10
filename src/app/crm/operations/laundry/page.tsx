@@ -23,6 +23,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { StatCard } from "@/components/ui/StatCard";
 import { addDaysISO, daysBetween, todayIST } from "@/lib/dates";
 import type { CareJobDto, CareKind, GarmentDto } from "@/types/api";
+import { notify } from "@/lib/notify";
 
 export default function StitchingAndDryCleanPage() {
   const [activeTab, setActiveTab] = useState<"ALL" | "STITCHING" | "DRY_CLEAN" | "REPAIR">("ALL");
@@ -71,7 +72,7 @@ export default function StitchingAndDryCleanPage() {
       const [careRes, outRes, gRes] = await Promise.all([
         careApi.list(statusFilter),
         careApi.list("OUT"),
-        garmentsApi.list({ limit: 100 }),
+        garmentsApi.listAll(),
       ]);
       setCareJobs(careRes.items || []);
       setOutJobsAll(outRes.items || []);
@@ -106,7 +107,7 @@ export default function StitchingAndDryCleanPage() {
   const handleCreateJob = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!createGarmentId || !vendorName.trim()) {
-      alert("Please select garment and provide vendor name");
+      notify("Please select garment and provide vendor name");
       return;
     }
 
@@ -126,7 +127,7 @@ export default function StitchingAndDryCleanPage() {
       closeCreateModal();
       await loadData();
     } catch (err: any) {
-      alert(err?.message || "Failed to dispatch care job");
+      notify(err?.message || "Failed to dispatch care job");
     } finally {
       setCreating(false);
     }
@@ -146,7 +147,7 @@ export default function StitchingAndDryCleanPage() {
       closeReceiveModal();
       await loadData();
     } catch (err: any) {
-      alert(err?.message || "Failed to mark care job as received");
+      notify(err?.message || "Failed to mark care job as received");
     } finally {
       setReceiving(false);
     }
