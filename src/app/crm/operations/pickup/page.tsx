@@ -59,7 +59,7 @@ function PickupOperationsContent() {
     setLoading(true);
     setLoadError(null);
     try {
-      const res = await bookingsApi.list({ status: "CONFIRMED" });
+      const res = await bookingsApi.listAll({ status: "CONFIRMED" });
       const items = res.items || [];
       setBookings(items);
       if (items.length > 0) {

@@ -26,7 +26,7 @@ export default function DepositsLedgerPage() {
   const loadBookings = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await bookingsApi.list({ limit: 100 });
+      const res = await bookingsApi.listAll();
       setBookings(res.items || []);
     } catch (err) {
       console.error("Failed to load bookings for deposits ledger:", err);

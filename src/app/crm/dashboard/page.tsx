@@ -62,13 +62,18 @@ export default function DashboardPage() {
   const loadDashboardData = useCallback(async () => {
     setLoading(true);
     try {
-      const [gRes, bRes, aRes] = await Promise.all([
+      // Every open booking (confirmed + out on rent) plus the latest few of any status, so an old overdue booking is never missed.
+      const [gRes, confirmed, out, recent, aRes] = await Promise.all([
         garmentsApi.listAll(),
+        bookingsApi.listAll({ status: "CONFIRMED" }),
+        bookingsApi.listAll({ status: "OUT_ON_RENT" }),
         bookingsApi.list({ limit: 50 }),
         alertsApi.list(),
       ]);
+      const byId = new Map<string, BookingDto>();
+      for (const b of [...(recent.items || []), ...confirmed.items, ...out.items]) byId.set(b.id, b);
       setGarments(gRes.items || []);
-      setBookings(bRes.items || []);
+      setBookings([...byId.values()].sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || "")));
       setAlerts(aRes.alerts || []);
 
       if (isAdmin) {
@@ -230,7 +235,11 @@ export default function DashboardPage() {
         />
         <StatCard
           label="Deposits held"
-          value={formatINR(bookings.filter((b) => b.depositStatus === "HELD").reduce((s, b) => s + b.depositTotal, 0))}
+          value={formatINR(
+            bookings
+              .filter((b) => b.depositStatus === "HELD" && (b.status === "OUT_ON_RENT" || (b.status === "COMPLETED" && (b.refundAmount || 0) > 0)))
+              .reduce((s, b) => s + (b.status === "OUT_ON_RENT" ? b.depositTotal : b.refundAmount || 0), 0)
+          )}
           hint="Refundable security"
           icon={Wallet}
           tone="sky"

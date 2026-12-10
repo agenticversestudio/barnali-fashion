@@ -90,10 +90,15 @@ function BookingsContent() {
   const loadBookings = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await bookingsApi.list({
+      const filter = {
         status: statusFilter !== "ALL" ? (statusFilter as BookingStatus) : undefined,
         q: searchTerm.trim() || undefined,
-      });
+      };
+      // Open bookings are always loaded in full; history views show the latest 100 (search finds older ones).
+      const res =
+        statusFilter === "CONFIRMED" || statusFilter === "OUT_ON_RENT"
+          ? await bookingsApi.listAll(filter)
+          : await bookingsApi.list({ ...filter, limit: 100 });
       setBookings(res.items || []);
     } catch (err) {
       console.error("Failed to load bookings:", err);
@@ -415,7 +420,7 @@ function BookingsContent() {
           <div className="flex items-center gap-3 mt-1 flex-wrap">
             <h1 className="text-[26px] md:text-[30px] font-semibold tracking-[-0.02em] text-[#18141E]">Rental Orders</h1>
             <span className="num text-[11px] font-semibold bg-[#E0E7FF] text-[#4F46E5] border border-[#C7D2FE] px-3 py-0.5 rounded-full">
-              {plural(bookings.length, "booking")}
+              {bookings.length >= 100 && statusFilter !== "CONFIRMED" && statusFilter !== "OUT_ON_RENT" ? "Latest 100 (search for older)" : plural(bookings.length, "booking")}
             </span>
           </div>
           <p className="text-xs text-[#5B5566] mt-1.5">Selection, client, quote, handover and return settlement in one place.</p>

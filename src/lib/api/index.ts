@@ -132,9 +132,9 @@ export const garmentsApi = {
 
 // ======================== CUSTOMERS ========================
 export const customersApi = {
-  list: async (q?: string) => {
+  list: async (q?: string, limit?: number) => {
     const res = await api.get<{ customers?: CustomerDto[]; items?: CustomerDto[] }>(
-      `/customers${toQueryString({ q })}`
+      `/customers${toQueryString({ q, limit })}`
     );
     return {
       items: res.items ?? res.customers ?? [],
@@ -162,6 +162,19 @@ export const bookingsApi = {
       items: res.items ?? res.bookings ?? [],
       nextCursor: res.nextCursor,
     };
+  },
+
+  /** Every booking matching the filter (follows the cursor), so old open bookings are never cut off by a page limit. */
+  listAll: async (query: Omit<BookingListQuery, "cursor" | "limit"> = {}) => {
+    const items: BookingDto[] = [];
+    let cursor: string | undefined;
+    for (let page = 0; page < 20; page++) {
+      const res = await bookingsApi.list({ ...query, limit: 200, cursor });
+      items.push(...res.items);
+      cursor = res.nextCursor;
+      if (!cursor) break;
+    }
+    return { items };
   },
 
   getById: (id: string) => unwrap<BookingDto>(api.get(`/bookings/${id}`), "booking"),

@@ -41,7 +41,7 @@ function InvoiceContent() {
       setLoadError(null);
       try {
         const [bookingsRes, stg] = await Promise.all([
-          bookingsApi.list({ limit: 50 }),
+          bookingsApi.list({ limit: 100 }),
           settingsApi.get().catch(() => null),
         ]);
         const list = bookingsRes.items || [];

@@ -71,7 +71,7 @@ function CustomersContent() {
   const loadCustomers = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await customersApi.list(searchTerm.trim() || undefined);
+      const res = await customersApi.list(searchTerm.trim() || undefined, 100);
       setCustomers(res.items || []);
     } catch (err) {
       console.error("Failed to load customers:", err);
@@ -176,7 +176,7 @@ function CustomersContent() {
           <div className="flex items-center gap-3 mt-1 flex-wrap">
             <h1 className="text-[26px] md:text-[30px] font-semibold tracking-[-0.02em] text-[#18141E]">Customer Directory</h1>
             <span className="num text-[11px] font-semibold bg-[#E0E7FF] text-[#4F46E5] border border-[#C7D2FE] px-3 py-0.5 rounded-full">
-              {plural(customers.length, "client")}
+              {customers.length >= 100 ? "100+ clients (search to find others)" : plural(customers.length, "client")}
             </span>
           </div>
           <p className="text-xs text-[#5B5566] mt-1.5 max-w-xl">

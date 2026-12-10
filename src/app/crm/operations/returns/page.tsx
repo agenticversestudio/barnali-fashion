@@ -103,7 +103,7 @@ function ReturnsCounterContent() {
     setLoading(true);
     setLoadError(null);
     try {
-      const res = await bookingsApi.list({ status: "OUT_ON_RENT" });
+      const res = await bookingsApi.listAll({ status: "OUT_ON_RENT" });
       const items = res.items || [];
       setBookings(items);
       // after a settlement we keep the finished booking on screen (its result + pending payments)
