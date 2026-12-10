@@ -1187,7 +1187,7 @@ function BookingsContent() {
             <input
               type="text"
               value={cnReason}
-              onChange={(e) => setCnReason(e.target.value)}
+              onChange={(e) => { setCnReason(e.target.value); setCnError(null); }}
               maxLength={300}
               placeholder="Reason (optional), e.g. customer changed the date"
               className="w-full p-2.5 min-h-11 bg-ivory border border-line rounded-xl text-xs"
@@ -1201,7 +1201,7 @@ function BookingsContent() {
                     min={0}
                     max={cancelOrder.amountPaid}
                     value={cnRefund}
-                    onChange={(e) => setCnRefund(e.target.value)}
+                    onChange={(e) => { setCnRefund(e.target.value); setCnError(null); }}
                     placeholder="0 = keep advance"
                     className="w-full p-2.5 min-h-11 bg-ivory border border-line rounded-xl num"
                   />
@@ -1210,7 +1210,7 @@ function BookingsContent() {
                   <span className="block text-[11px] font-bold text-stone-700 uppercase mb-1">Refund mode</span>
                   <select
                     value={cnMode}
-                    onChange={(e) => setCnMode(e.target.value as PayMode)}
+                    onChange={(e) => { setCnMode(e.target.value as PayMode); setCnError(null); }}
                     className="w-full p-2.5 min-h-11 bg-ivory border border-line rounded-xl"
                   >
                     <option value="CASH">Cash</option>
