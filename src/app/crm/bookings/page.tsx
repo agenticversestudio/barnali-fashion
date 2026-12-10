@@ -24,7 +24,7 @@ import {
   ShieldCheck,
   Ban,
 } from "lucide-react";
-import { bookingsApi } from "@/lib/api";
+import { bookingsApi, settingsApi } from "@/lib/api";
 import { formatINR, formatDate, plural } from "@/lib/utils";
 import { todayIST } from "@/lib/dates";
 import { formatWhatsAppReceipt, buildWhatsAppLink } from "@/lib/whatsappReceipt";
@@ -64,10 +64,17 @@ function BookingsContent() {
   useEffect(() => {
     setActualReturnDate(todayIST());
   }, []);
+
+  // Vendor starts blank; the owner's default care vendor (Settings) fills it in when set.
+  useEffect(() => {
+    settingsApi.get().then((s) => {
+      if (s.defaultCareVendor) setVendorName((v) => v || s.defaultCareVendor);
+    }).catch(() => {});
+  }, []);
   const [cleaningCharge, setCleaningCharge] = useState<number>(0);
   const [returnNotes, setReturnNotes] = useState("");
   const [nextAction, setNextAction] = useState<NextAction>("AVAILABLE");
-  const [vendorName, setVendorName] = useState("Bargarh Modern Dry Cleaners");
+  const [vendorName, setVendorName] = useState("");
   const [refundPayMode, setRefundPayMode] = useState<"CASH" | "UPI" | "BANK_TRANSFER">("CASH");
   const [settlementResult, setSettlementResult] = useState<Settlement | null>(null);
   const [submittingReturn, setSubmittingReturn] = useState(false);
@@ -172,13 +179,17 @@ function BookingsContent() {
   // Execute Return Settlement
   const handleExecuteReturn = async () => {
     if (!returnBooking) return;
+    if ((nextAction === "DRY_CLEAN" || nextAction === "REPAIR") && !vendorName.trim()) {
+      notify("Enter the care vendor (dry cleaner or tailor) before sending the outfit.", "error");
+      return;
+    }
     setSubmittingReturn(true);
 
     try {
       const itemsPayload = returnBooking.items.map((i) => ({
         garmentId: i.garmentId,
         nextAction,
-        vendorName: nextAction === "DRY_CLEAN" || nextAction === "REPAIR" ? vendorName : undefined,
+        vendorName: nextAction === "DRY_CLEAN" || nextAction === "REPAIR" ? vendorName.trim() : undefined,
       }));
 
       const res = await bookingsApi.return(returnBooking.id, {
@@ -793,7 +804,7 @@ function BookingsContent() {
                     type="text"
                     value={vendorName}
                     onChange={(e) => setVendorName(e.target.value)}
-                    placeholder="e.g. Bargarh Modern Dry Cleaners"
+                    placeholder="Vendor name (dry cleaner / tailor)"
                     className="w-full p-2.5 bg-ivory border border-line rounded-xl font-medium"
                   />
                 </div>

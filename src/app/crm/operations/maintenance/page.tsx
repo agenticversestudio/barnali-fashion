@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback, Suspense } from "react";
+import React, { useState, useEffect, useCallback, useRef, Suspense } from "react";
 import {
   Wrench,
   Plus,
@@ -14,7 +14,7 @@ import {
   Clock,
   AlertTriangle,
 } from "lucide-react";
-import { careApi, garmentsApi } from "@/lib/api";
+import { careApi, garmentsApi, settingsApi } from "@/lib/api";
 import { formatINR, formatDate } from "@/lib/utils";
 import { addDaysISO, todayIST } from "@/lib/dates";
 import type { CareJobDto, GarmentDto } from "@/types/api";
@@ -34,10 +34,18 @@ function MaintenanceContent() {
   // Create form
   const [garmentId, setGarmentId] = useState("");
   const [subType, setSubType] = useState("Waist / Blouse Alteration");
-  const [vendorName, setVendorName] = useState("In-House Master Salim (Boutique Tailor)");
+  const [vendorName, setVendorName] = useState("");
+  // Vendor starts blank; the owner's default care vendor (Settings) fills it in when set.
+  const defaultVendorRef = useRef("");
+  useEffect(() => {
+    settingsApi.get().then((s) => {
+      defaultVendorRef.current = s.defaultCareVendor || "";
+      if (s.defaultCareVendor) setVendorName((v) => v || s.defaultCareVendor);
+    }).catch(() => {});
+  }, []);
   const [outDate, setOutDate] = useState("");
   const [expectedDate, setExpectedDate] = useState("");
-  const [cost, setCost] = useState("200");
+  const [cost, setCost] = useState("");
   const [notes, setNotes] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -50,10 +58,10 @@ function MaintenanceContent() {
 
   const resetCreateForm = useCallback(() => {
     setSubType("Waist / Blouse Alteration");
-    setVendorName("In-House Master Salim (Boutique Tailor)");
+    setVendorName(defaultVendorRef.current);
     setOutDate(todayIST());
     setExpectedDate(addDaysISO(todayIST(), 2));
-    setCost("200");
+    setCost("");
     setNotes("");
     setFormError(null);
   }, []);
@@ -226,7 +234,7 @@ function MaintenanceContent() {
       <div className="bg-white rounded-2xl border border-line-soft p-5 shadow-xs space-y-4">
         <div className="font-bold text-[#18141E] text-sm pb-2 border-b border-line-soft flex justify-between">
           <span>Active &amp; Completed Tailor Jobs ({jobs.length})</span>
-          <span className="text-xs text-[#8C8499] font-normal">Master Salim Tailor Desk</span>
+          <span className="text-xs text-[#8C8499] font-normal">Tailor Desk</span>
         </div>
 
         {loading ? (

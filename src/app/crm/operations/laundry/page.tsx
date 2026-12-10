@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
 import {
   Scissors,
@@ -17,7 +17,7 @@ import {
   Loader2,
   AlertTriangle,
 } from "lucide-react";
-import { careApi, garmentsApi } from "@/lib/api";
+import { careApi, garmentsApi, settingsApi } from "@/lib/api";
 import { formatINR, formatDate, plural } from "@/lib/utils";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { StatCard } from "@/components/ui/StatCard";
@@ -41,11 +41,19 @@ export default function StitchingAndDryCleanPage() {
   const [creating, setCreating] = useState(false);
   const [createKind, setCreateKind] = useState<CareKind>("DRY_CLEAN");
   const [createGarmentId, setCreateGarmentId] = useState("");
-  const [vendorName, setVendorName] = useState("Bargarh Modern Dry Cleaners");
+  const [vendorName, setVendorName] = useState("");
+  // Vendor starts blank; the owner's default care vendor (Settings) fills it in when set.
+  const defaultVendorRef = useRef("");
+  useEffect(() => {
+    settingsApi.get().then((s) => {
+      defaultVendorRef.current = s.defaultCareVendor || "";
+      if (s.defaultCareVendor) setVendorName((v) => v || s.defaultCareVendor);
+    }).catch(() => {});
+  }, []);
   const [subType, setSubType] = useState("Steam Wash & Press");
   const [outDate, setOutDate] = useState("");
   const [expectedDate, setExpectedDate] = useState("");
-  const [cost, setCost] = useState("350");
+  const [cost, setCost] = useState("");
   const [notes, setNotes] = useState("");
 
   // Receive Modal
@@ -92,9 +100,9 @@ export default function StitchingAndDryCleanPage() {
   const closeCreateModal = () => {
     setShowCreateModal(false);
     setCreateKind("DRY_CLEAN");
-    setVendorName("Bargarh Modern Dry Cleaners");
+    setVendorName(defaultVendorRef.current);
     setSubType("Steam Wash & Press");
-    setCost("350");
+    setCost("");
     setNotes("");
   };
 

@@ -18,7 +18,7 @@ import {
   Loader2,
   MessageCircle,
 } from "lucide-react";
-import { bookingsApi } from "@/lib/api";
+import { bookingsApi, settingsApi } from "@/lib/api";
 import { formatINR, formatDate } from "@/lib/utils";
 import { todayIST } from "@/lib/dates";
 import { formatWhatsAppReceipt, buildWhatsAppLink } from "@/lib/whatsappReceipt";
@@ -57,7 +57,12 @@ function ReturnsCounterContent() {
   const [cleaningCharge, setCleaningCharge] = useState<number>(0);
   const [nextAction, setNextAction] = useState<NextAction>("AVAILABLE");
   const [itemActions, setItemActions] = useState<Record<string, NextAction>>({});
-  const [vendorName, setVendorName] = useState("Royal Dry Cleaners, Bargarh");
+  const [vendorName, setVendorName] = useState("");
+  useEffect(() => {
+    settingsApi.get().then((s) => {
+      if (s.defaultCareVendor) setVendorName((v) => v || s.defaultCareVendor);
+    }).catch(() => {});
+  }, []);
   const [refundPayMode, setRefundPayMode] = useState<"CASH" | "UPI" | "BANK_TRANSFER">("CASH");
   const [settlementResult, setSettlementResult] = useState<Settlement | null>(null);
   const [photoIds, setPhotoIds] = useState<string[]>([]);
