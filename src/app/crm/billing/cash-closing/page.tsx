@@ -49,7 +49,7 @@ export default function CashClosingPage() {
         setActualCash(String(today.closing.actualCash));
         setClosingNotes(today.closing.notes || "");
       } else {
-        setActualCash(String(today.expectedCash));
+        setActualCash(""); // never pre-fill the expected amount: the owner must count the drawer
       }
     } catch (err: any) {
       setLoadError(err?.message || "Could not load today's cash figures.");
@@ -128,6 +128,7 @@ export default function CashClosingPage() {
 
   const countedNum = Number(actualCash) || 0;
   const variance = todayData ? countedNum - todayData.expectedCash : 0;
+  const notCounted = !todayData?.closed && actualCash.trim() === "";
   const isBalanced = variance === 0;
 
   if (!authLoading && !isAdmin) {
@@ -257,15 +258,17 @@ export default function CashClosingPage() {
               </label>
               <div
                 className={`p-2.5 rounded-xl border flex items-center justify-between font-mono font-bold text-sm ${
-                  isBalanced
+                  notCounted
+                    ? "bg-stone-50 text-stone-500 border-line"
+                    : isBalanced
                     ? "bg-emerald-50 text-emerald-800 border-emerald-200"
                     : variance > 0
                     ? "bg-blue-50 text-blue-900 border-blue-200"
                     : "bg-rose-50 text-rose-900 border-rose-200"
                 }`}
               >
-                <span>{isBalanced ? "Drawer Balanced (Exact Match)" : variance > 0 ? "Surplus Cash" : "Shortage"}</span>
-                <span>{formatINR(variance)}</span>
+                <span>{notCounted ? "Count the drawer to see the difference" : isBalanced ? "Drawer Balanced (Exact Match)" : variance > 0 ? "Surplus Cash" : "Shortage"}</span>
+                <span>{notCounted ? "—" : formatINR(variance)}</span>
               </div>
             </div>
           </div>

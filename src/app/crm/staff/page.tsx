@@ -350,6 +350,7 @@ export default function StaffPage() {
                     type="text"
                     required
                     placeholder="e.g. pooja"
+                    autoComplete="off"
                     value={newUsername}
                     onChange={(e) => setNewUsername(e.target.value)}
                     className="w-full p-2.5 bg-ivory border border-line rounded-xl font-mono"
@@ -378,7 +379,9 @@ export default function StaffPage() {
                 <input
                   type="password"
                   required
-                  placeholder="Min 6 characters"
+                  placeholder="At least 8 characters"
+                  autoComplete="new-password"
+                  minLength={8}
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   className="w-full p-2.5 bg-ivory border border-line rounded-xl font-mono"
@@ -452,7 +455,9 @@ export default function StaffPage() {
                 <input
                   type="password"
                   required
-                  placeholder="Min 6 characters"
+                  placeholder="At least 8 characters"
+                  autoComplete="new-password"
+                  minLength={8}
                   value={resetPasswordVal}
                   onChange={(e) => setResetPasswordVal(e.target.value)}
                   className="w-full p-2.5 bg-ivory border border-line rounded-xl font-mono"
