@@ -164,7 +164,7 @@ export default function AvailabilityCalendarPage() {
           <button
             key={c}
             onClick={() => setSelectedCategory(c)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors shrink-0 ${
+            className={`px-3.5 min-h-10 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition-colors shrink-0 ${
               selectedCategory === c
                 ? "bg-plum text-white font-semibold"
                 : "bg-stone-50 hover:bg-stone-100 text-stone-600 border border-stone-200/80"

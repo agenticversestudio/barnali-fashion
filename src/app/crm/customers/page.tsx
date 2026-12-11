@@ -249,7 +249,7 @@ function CustomersContent() {
                 onClick={() => setViewMode("grid")}
                 aria-pressed={viewMode === "grid"}
                 title="Grid view"
-                className={`flex items-center gap-1.5 px-3.5 min-h-8 rounded-full text-xs font-medium transition-all ${
+                className={`flex items-center gap-1.5 px-3.5 min-h-10 rounded-full text-xs font-medium transition-all ${
                   viewMode === "grid"
                     ? "bg-white text-[#BE123C] font-semibold shadow-xs border border-[#E8E2F0]"
                     : "text-[#5B5566] hover:text-[#18141E]"
@@ -262,7 +262,7 @@ function CustomersContent() {
                 onClick={() => setViewMode("table")}
                 aria-pressed={viewMode === "table"}
                 title="Table view"
-                className={`flex items-center gap-1.5 px-3.5 min-h-8 rounded-full text-xs font-medium transition-all ${
+                className={`flex items-center gap-1.5 px-3.5 min-h-10 rounded-full text-xs font-medium transition-all ${
                   viewMode === "table"
                     ? "bg-white text-[#BE123C] font-semibold shadow-xs border border-[#E8E2F0]"
                     : "text-[#5B5566] hover:text-[#18141E]"
@@ -422,7 +422,7 @@ function CustomersContent() {
                   <div className="space-y-1.5 text-xs text-[#5B5566]">
                     <div className="flex items-center gap-2">
                       <Phone className="w-3.5 h-3.5 text-[#8C8499] shrink-0" />
-                      <a href={`tel:${cleanPhone}`} className="num font-semibold text-[#18141E] hover:text-[#BE123C] inline-flex items-center min-h-8">
+                      <a href={`tel:${cleanPhone}`} className="num font-semibold text-[#18141E] hover:text-[#BE123C] inline-flex items-center min-h-10">
                         +91 {cleanPhone}
                       </a>
                     </div>

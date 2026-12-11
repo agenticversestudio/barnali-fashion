@@ -208,7 +208,7 @@ function InventoryContent() {
           e.stopPropagation();
           openRackEditor(g);
         }}
-        className="w-6 h-6 flex items-center justify-center text-mute hover:text-plum rounded transition-colors shrink-0"
+        className="w-8 h-8 flex items-center justify-center text-mute hover:text-plum rounded-md transition-colors shrink-0"
         title="Edit rack location"
         aria-label={`Edit rack location for ${g.id}`}
       >
@@ -267,7 +267,7 @@ function InventoryContent() {
               onClick={() => setViewMode("grid")}
               aria-pressed={viewMode === "grid"}
               className={cn(
-                "w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-full transition-all cursor-pointer",
+                "w-10 h-10 flex items-center justify-center rounded-full transition-all cursor-pointer",
                 viewMode === "grid"
                   ? "bg-white text-[#9E1B4B] shadow-sm border border-[#E4DDE2]"
                   : "text-[#5B5566] hover:text-[#18141E]"
@@ -280,7 +280,7 @@ function InventoryContent() {
               onClick={() => setViewMode("list")}
               aria-pressed={viewMode === "list"}
               className={cn(
-                "w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-full transition-all cursor-pointer",
+                "w-10 h-10 flex items-center justify-center rounded-full transition-all cursor-pointer",
                 viewMode === "list"
                   ? "bg-white text-[#9E1B4B] shadow-sm border border-[#E4DDE2]"
                   : "text-[#5B5566] hover:text-[#18141E]"
@@ -345,7 +345,7 @@ function InventoryContent() {
                 onClick={() => setSelectedCategory(cat)}
                 aria-pressed={selectedCategory === cat}
                 className={cn(
-                  "px-3.5 sm:px-4 min-h-9 sm:min-h-10 rounded-full text-[11px] whitespace-nowrap transition-all shrink-0 border cursor-pointer",
+                  "px-3.5 sm:px-4 min-h-10 rounded-full text-[11px] whitespace-nowrap transition-all shrink-0 border cursor-pointer",
                   selectedCategory === cat
                     ? "bg-[#9E1B4B] text-white font-semibold border-[#9E1B4B] shadow-[0_3px_10px_-2px_rgba(158,27,75,0.4)]"
                     : "bg-[#F6F3F5] border-[#DED5DC] text-[#3D333A] font-medium hover:bg-[#EFEAEE] hover:border-[#B8A8B3] hover:-translate-y-0.5"
@@ -543,10 +543,10 @@ function InventoryContent() {
                       <button
                         type="button"
                         onClick={() => openRackEditor(g)}
-                        className="text-[#786D75] hover:text-[#9E1B4B] ml-1 shrink-0 cursor-pointer"
+                        className="text-[#786D75] hover:text-[#9E1B4B] p-1.5 -my-1 -mr-1 ml-0.5 rounded-md shrink-0 cursor-pointer inline-flex items-center justify-center"
                         title="Edit rack"
                       >
-                        <Edit2 className="w-2.5 h-2.5" />
+                        <Edit2 className="w-3 h-3" />
                       </button>
                     </div>
                   </div>
