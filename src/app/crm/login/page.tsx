@@ -23,6 +23,7 @@ import {
 import { authApi } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { cn } from "@/lib/utils";
+import { BrandMark } from "@/components/ui/BrandMark";
 
 function LoginContent() {
   const router = useRouter();
@@ -76,9 +77,7 @@ function LoginContent() {
       {/* Top Navbar */}
       <header className="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-4 sm:pt-6 flex items-center justify-between relative z-10">
         <div className="flex items-center gap-2.5" aria-label="Barnali Fashion">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#BE123C] to-[#881337] text-amber-200 font-serif font-bold flex items-center justify-center text-sm shadow-sm shadow-[#BE123C]/20 border border-[#BE123C]/30">
-            BF
-          </div>
+          <BrandMark variant="login" size="sm" fetchOnMount={false} />
           <div>
             <span className="font-serif font-bold text-xs sm:text-sm text-[#18141E] tracking-widest block leading-none">
               BARNALI FASHION

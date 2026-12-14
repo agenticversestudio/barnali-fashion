@@ -42,7 +42,7 @@ function NewBookingWizardContent() {
   // 1 = Costumes (Visual Selection & Wardrobe Inspection)
   // 2 = Customer (Client Information)
   // 3 = Dates & Schedule (Event, Pickup, Return with automated conflict check)
-  // 4 = Financial Quote (Live Tariff, Deposit, Advance, Mode, Remarks)
+  // 4 = Financial Quote (Tariff, Deposit, Advance, Mode, Remarks)
   // 5 = Confirmation (Turso DB Booking created & WhatsApp Receipt)
   const [step, setStep] = useState<number>(1);
 
@@ -209,7 +209,7 @@ function NewBookingWizardContent() {
     }
   };
 
-  // Fetch Live Server Quote whenever garments, dates or charges change
+  // Fetch Server Quote whenever garments, dates or charges change
   const quoteSeq = useRef(0);
   const fetchQuote = useCallback(async () => {
     const seq = ++quoteSeq.current; // only the newest request may update state
@@ -299,7 +299,7 @@ function NewBookingWizardContent() {
     setStep(target);
   };
 
-  // Submit Booking to Live Database
+  // Submit Booking to Database
   const handleSubmitBooking = async () => {
     const err = validateStep(4);
     if (err) {
@@ -479,7 +479,7 @@ function NewBookingWizardContent() {
       {/* =========================================================================
           STEP 1: COSTUMES & WARDROBE SELECTION
           - Visual Product Cards with Photo/Preview, SKU, Rack, Rent & Deposit
-          - Category Filter Chips + Live Search
+          - Category Filter Chips + Quick Search
           - Sticky / Bottom Selection Summary Bar
           ========================================================================= */}
       {step === 1 && (
@@ -591,7 +591,7 @@ function NewBookingWizardContent() {
                       </div>
                     </div>
 
-                    {/* Bottom-Right: Live Status Badge */}
+                    {/* Bottom-Right: Availability Status Badge */}
                     <div className="absolute bottom-2 right-2 z-10">
                       <StatusBadge status={g.status} className="text-[10px] py-0.5 px-2 shadow-xs backdrop-blur-xs" />
                     </div>
@@ -963,7 +963,7 @@ function NewBookingWizardContent() {
           STEP 4: FINANCIAL QUOTE & SETTLEMENT
           - Visual Product Review Cards for Selected Outfits
           - Charges (Dry Clean, Transit, Advance) + Payment Mode & Notes
-          - Server-side Live Quote Breakdown
+          - Server-side Quote Breakdown
           - Submit Booking Button
           ========================================================================= */}
       {step === 4 && (
@@ -1117,7 +1117,7 @@ function NewBookingWizardContent() {
             </div>
           </div>
 
-          {/* Live Quote Breakdown Card */}
+          {/* Quote Breakdown Card */}
           {quoting ? (
             <div className="p-4 bg-ivory border border-line rounded-xl text-center text-xs text-mute flex items-center justify-center gap-2">
               <Loader2 className="w-4 h-4 animate-spin text-plum" />

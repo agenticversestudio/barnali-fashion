@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import { BrandMark } from "@/components/ui/BrandMark";
 import { usePathname, useRouter } from "next/navigation";
 import {
   Bell,
@@ -188,9 +189,9 @@ export function CrmHeader() {
             <Link
               href="/crm/dashboard"
               aria-label="Barnali Fashion home"
-              className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#BE123C] to-[#7C3AED] flex items-center justify-center text-white font-serif font-bold text-xs shrink-0 shadow-xs"
+              className="shrink-0"
             >
-              BF
+              <BrandMark variant="header" size="sm" />
             </Link>
             <h1 className="page-title text-[17px] text-[#18141E] truncate">{getPageTitle()}</h1>
           </div>
@@ -272,9 +273,7 @@ export function CrmHeader() {
                 aria-label="Account menu"
                 aria-expanded={showUserMenu}
               >
-                <div className="w-8 h-8 rounded-md bg-plum text-gold-light flex items-center justify-center font-display font-bold text-xs shrink-0 ring-1 ring-gold/40">
-                  BF
-                </div>
+                <BrandMark variant="header" size="sm" />
                 <div className="text-left hidden lg:block">
                   <div className="text-xs font-semibold text-ink leading-none">{user?.name || "Barnali User"}</div>
                   <div className="text-[10px] text-mute font-medium mt-1 leading-none">{getRoleLabel(user?.role)}</div>
@@ -401,9 +400,7 @@ export function CrmHeader() {
               {/* Drawer Header */}
               <div className="flex items-center justify-between pb-3 border-b border-line-soft">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-plum text-gold-light flex items-center justify-center font-display font-bold text-base ring-1 ring-gold/40">
-                    B
-                  </div>
+                  <BrandMark variant="sidebar" size="sm" />
                   <div>
                     <div className="font-display font-semibold tracking-wide text-ink text-[15px] leading-tight">
                       BARNALI FASHION

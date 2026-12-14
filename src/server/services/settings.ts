@@ -5,7 +5,9 @@ import { fail } from "../http";
 import { reqInt, str } from "../validate";
 import { BUFFER_DAYS } from "./garments";
 
-const DEFAULTS = { late_fee_percent: "15", shop_name: "Barnali Fashion", shop_address: "", shop_phone: "", default_care_vendor: "" };
+const DEFAULTS = { late_fee_percent: "15", shop_name: "Barnali Fashion", shop_address: "", shop_phone: "", default_care_vendor: "", shop_logo: "" };
+const MAX_LOGO_LENGTH = 120_000;
+const LOGO_DATA_URI_RE = /^data:image\/(png|jpeg|webp|svg\+xml);base64,[A-Za-z0-9+/=]+$/;
 
 function toDto(m: Map<string, string>): SettingsDto {
   const get = (k: keyof typeof DEFAULTS) => m.get(k) ?? DEFAULTS[k];
@@ -16,6 +18,7 @@ function toDto(m: Map<string, string>): SettingsDto {
     shopAddress: get("shop_address"),
     shopPhone: get("shop_phone"),
     defaultCareVendor: get("default_care_vendor"),
+    shopLogo: get("shop_logo"),
   };
 }
 
@@ -29,7 +32,7 @@ export async function getSettings(): Promise<SettingsDto> {
 
 /** Admin only. Every change is audited (the late-fee percentage changes what customers are charged). */
 export async function updateSettings(admin: SessionUser, b: Record<string, unknown>): Promise<SettingsDto> {
-  const allowed = ["lateFeePercent", "shopName", "shopAddress", "shopPhone", "defaultCareVendor"];
+  const allowed = ["lateFeePercent", "shopName", "shopAddress", "shopPhone", "defaultCareVendor", "shopLogo"];
   const unknown = Object.keys(b).filter((k) => !allowed.includes(k));
   if (unknown.length) fail("VALIDATION", `Unknown or read-only setting: ${unknown.join(", ")}`, { fields: unknown });
   if (!Object.keys(b).length) fail("VALIDATION", "Nothing to update");
@@ -47,13 +50,29 @@ export async function updateSettings(admin: SessionUser, b: Record<string, unkno
   text("shopPhone", "shop_phone", 20);
   text("defaultCareVendor", "default_care_vendor", 80);
 
+  if (b.shopLogo !== undefined) {
+    const logoVal = b.shopLogo;
+    if (typeof logoVal !== "string") fail("VALIDATION", "shopLogo: must be a string", { field: "shopLogo" });
+    const raw = (logoVal as string).trim();
+    if (raw !== "") {
+      if (raw.length > MAX_LOGO_LENGTH) {
+        fail("VALIDATION", "shopLogo: logo image is too large after compression", { field: "shopLogo" });
+      }
+      if (!LOGO_DATA_URI_RE.test(raw)) {
+        fail("VALIDATION", "shopLogo: must be a PNG, JPG, WEBP, or SVG image", { field: "shopLogo" });
+      }
+    }
+    next.shop_logo = raw;
+  }
+
   return tx(async (x) => {
     const before = new Map((await x.execute("SELECT key, value FROM settings")).rows.map((r) => [String(r.key), String(r.value)]));
     const changed: Record<string, { from: string | undefined; to: string }> = {};
     for (const [k, v] of Object.entries(next)) {
       if (before.get(k) === v) continue;
       await x.execute({ sql: "INSERT INTO settings(key,value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", args: [k, v] });
-      changed[k] = { from: before.get(k), to: v };
+      const mask = (val: string | undefined) => (k === "shop_logo" ? (val ? "[custom-logo]" : "[default-bf]") : val);
+      changed[k] = { from: mask(before.get(k)), to: mask(v) ?? "" };
       before.set(k, v);
     }
     if (Object.keys(changed).length) await audit(x, admin.id, "settings.edit", "settings", "shop", Object.fromEntries(Object.entries(changed).map(([k, v]) => [k, v.from])), Object.fromEntries(Object.entries(changed).map(([k, v]) => [k, v.to])));

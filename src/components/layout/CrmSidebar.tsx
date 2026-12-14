@@ -23,6 +23,7 @@ import {
   PanelLeftOpen,
   Plus,
 } from "lucide-react";
+import { BrandMark } from "@/components/ui/BrandMark";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/context/AuthContext";
 import { useSidebar } from "@/context/SidebarContext";
@@ -176,27 +177,18 @@ export function CrmSidebar() {
             title="Barnali Fashion Dashboard"
             className="group flex items-center justify-center"
           >
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#BE123C] to-[#7C3AED] flex items-center justify-center shadow-xs p-0.5 group-hover:scale-105 transition-transform">
-              <div className="w-full h-full rounded-[10px] border border-white/25 flex items-center justify-center font-serif font-bold text-xs text-white tracking-wider">
-                BF
-              </div>
-            </div>
+            <BrandMark variant="sidebar" size="md" className="group-hover:scale-105 transition-transform" />
           </Link>
         ) : (
           <>
             <Link href="/crm/dashboard" className="flex items-center gap-2.5 min-w-0 group">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#BE123C] to-[#7C3AED] flex items-center justify-center shadow-xs p-0.5 shrink-0 group-hover:scale-105 transition-transform">
-                <div className="w-full h-full rounded-[10px] border border-white/25 flex items-center justify-center font-serif font-bold text-sm text-white tracking-wider">
-                  BF
-                </div>
-              </div>
+              <BrandMark variant="sidebar" size="sm" className="group-hover:scale-105 transition-transform" />
               <div className="min-w-0">
                 <div className="font-semibold text-sm tracking-tight text-[#18141E] leading-none truncate">
                   Barnali Fashion
                 </div>
-                <div className="mt-1 flex items-center gap-1.5 text-[9px] font-bold tracking-wider text-[#7C3AED] leading-none">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] ring-2 ring-[#10B981]/20" />
-                  <span className="uppercase">BOUTIQUE CRM</span>
+                <div className="mt-1 text-[9px] font-bold tracking-wider text-[#7C3AED] leading-none uppercase">
+                  BOUTIQUE CRM
                 </div>
               </div>
             </Link>

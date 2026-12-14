@@ -36,7 +36,7 @@ import type { AlertDto, BookingDto, GarmentDto, SyncStatus } from "@/types/api";
 import { useAuth } from "@/context/AuthContext";
 import { notify } from "@/lib/notify";
 
-/** The 6 costume states: multi-color icon badge + bar segment + dot (Revive AI 6-color system). */
+/** The 6 costume states: multi-color icon badge + bar segment + dot. */
 const STATE_META = [
   { key: "AVAILABLE", label: "Available", bar: "bg-[#10B981]", dot: "bg-[#10B981]", chip: "bg-[#D1FAE5] text-[#059669]", icon: CheckCircle2 },
   { key: "OUT_ON_RENT", label: "Out on rent", bar: "bg-[#4F46E5]", dot: "bg-[#4F46E5]", chip: "bg-[#E0E7FF] text-[#4F46E5]", icon: Shirt },
@@ -275,7 +275,6 @@ export default function DashboardPage() {
                 pendingTotal > 0 ? "bg-[#FFE4E6]/70 text-[#9F1239] border-[#FECDD3]" : "bg-[#D1FAE5]/70 text-[#065F46] border-[#A7F3D0]"
               )}
             >
-              <span className={cn("w-1.5 h-1.5 rounded-full", pendingTotal > 0 ? "bg-[#E11D48]" : "bg-[#059669]")} />
               {loading ? "Loading..." : pendingTotal > 0 ? `${pendingTotal} to do` : "All clear"}
             </span>
           </div>
@@ -306,7 +305,7 @@ export default function DashboardPage() {
           </div>
         </section>
 
-        {/* Right 1/3: Hero Spotlight Card (Revive AI Gradient Card Style) */}
+        {/* Right 1/3: Hero Spotlight Card */}
         <section
           className="rounded-[20px] bg-gradient-to-br from-[#881337] via-[#9F1239] to-[#6D28D9] text-white p-5 flex flex-col justify-between shadow-[0_12px_30px_-6px_rgba(136,19,55,0.4)] relative overflow-hidden"
           aria-label="Studio spotlight"
@@ -397,7 +396,6 @@ export default function DashboardPage() {
                           trial ? "bg-[#FEF3C7] text-[#92400E] border-[#FDE68A]" : "bg-[#FFE4E6] text-[#9F1239] border-[#FECDD3]"
                         )}
                       >
-                        <span className={cn("w-1.5 h-1.5 rounded-full", trial ? "bg-[#D97706]" : "bg-[#E11D48]")} />
                         {days}D · {trial ? "Trial due" : "Packing ready"}
                       </span>
                       <h3 className="font-semibold text-[#18141E] text-base mt-2 truncate">{b.customer.name}</h3>
@@ -504,7 +502,7 @@ export default function DashboardPage() {
         </div>
       </section>
 
-      {/* Live alerts */}
+      {/* Operational alerts */}
       <section className="surface p-4 md:p-5" aria-label="Operational alerts">
         <div className="flex items-center justify-between gap-3 border-b border-line pb-3">
           <h2 className="section-title text-lg text-ink">Operational Alerts</h2>

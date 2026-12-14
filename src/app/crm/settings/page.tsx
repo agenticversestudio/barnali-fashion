@@ -13,12 +13,74 @@ import {
   Loader2,
   CheckCircle2,
   AlertTriangle,
+  Upload,
+  RotateCcw,
+  Image as ImageIcon,
 } from "lucide-react";
 import { settingsApi, syncApi } from "@/lib/api";
 import type { SettingsDto, SyncStatus } from "@/types/api";
 import { useAuth } from "@/context/AuthContext";
 import { formatDate } from "@/lib/utils";
 import { notify } from "@/lib/notify";
+import { BrandMark, emitSettingsUpdated } from "@/components/ui/BrandMark";
+
+const MAX_LOGO_BYTES = 2 * 1024 * 1024;
+const ALLOWED_LOGO_TYPES = new Set([
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+  "image/svg+xml",
+]);
+
+function readFileAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ""));
+    reader.onerror = () => reject(new Error("Could not read the selected image file."));
+    reader.readAsDataURL(file);
+  });
+}
+
+function compressRasterLogo(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const objectUrl = URL.createObjectURL(file);
+    const img = new window.Image();
+    img.onload = () => {
+      try {
+        const maxSide = 256;
+        const scale = Math.min(1, maxSide / Math.max(img.width || 1, img.height || 1));
+        const width = Math.max(1, Math.round((img.width || maxSide) * scale));
+        const height = Math.max(1, Math.round((img.height || maxSide) * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          URL.revokeObjectURL(objectUrl);
+          reject(new Error("Canvas is not available in this browser."));
+          return;
+        }
+        ctx.clearRect(0, 0, width, height);
+        ctx.drawImage(img, 0, 0, width, height);
+        const preferPng = file.type === "image/png";
+        let out = canvas.toDataURL(preferPng ? "image/png" : "image/webp", 0.88);
+        if (out.length > 110_000) {
+          out = canvas.toDataURL("image/webp", 0.78);
+        }
+        URL.revokeObjectURL(objectUrl);
+        resolve(out);
+      } catch (err) {
+        URL.revokeObjectURL(objectUrl);
+        reject(err);
+      }
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error("Selected file is not a valid image."));
+    };
+    img.src = objectUrl;
+  });
+}
 
 export default function SettingsPage() {
   const { user, isAdmin } = useAuth();
@@ -35,6 +97,10 @@ export default function SettingsPage() {
   const [bufferDays, setBufferDays] = useState("1");
   const [lateFeePercent, setLateFeePercent] = useState("15");
   const [defaultCareVendor, setDefaultCareVendor] = useState("");
+  const [shopLogo, setShopLogo] = useState("");
+  const [savedLogo, setSavedLogo] = useState("");
+  const [logoError, setLogoError] = useState("");
+  const fileInputRef = React.useRef<HTMLInputElement | null>(null);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -55,6 +121,9 @@ export default function SettingsPage() {
       setBufferDays(String(stg.bufferDays ?? 1));
       setLateFeePercent(String(stg.lateFeePercent ?? 15));
       setDefaultCareVendor(stg.defaultCareVendor || "Royal Dry Cleaners, Bargarh");
+      setShopLogo(stg.shopLogo || "");
+      setSavedLogo(stg.shopLogo || "");
+      emitSettingsUpdated(stg);
     } catch (err) {
       console.error("Failed to load settings:", err);
     } finally {
@@ -66,6 +135,53 @@ export default function SettingsPage() {
     loadData();
   }, [loadData]);
 
+  const handleLogoSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    setLogoError("");
+
+    const lower = file.name.toLowerCase();
+    const validExt = /\.(png|jpe?g|webp|svg)$/.test(lower);
+    if (!ALLOWED_LOGO_TYPES.has(file.type) && !validExt) {
+      setLogoError("Please choose a PNG, JPG, JPEG, WEBP, or SVG file.");
+      return;
+    }
+    if (file.size > MAX_LOGO_BYTES) {
+      setLogoError("Logo file must be 2 MB or smaller.");
+      return;
+    }
+
+    try {
+      if (file.type === "image/svg+xml" || lower.endsWith(".svg")) {
+        const text = await file.text();
+        if (!/<svg[\s>]/i.test(text)) {
+          setLogoError("Invalid SVG file.");
+          return;
+        }
+        if (/<script\b|\bon[a-z]+\s*=/i.test(text)) {
+          setLogoError("SVG scripts and inline event handlers are not allowed.");
+          return;
+        }
+        const dataUrl = await readFileAsDataUrl(file);
+        if (dataUrl.length > 115_000) {
+          setLogoError("SVG logo is too large (max ~85 KB). Please simplify or export as PNG.");
+          return;
+        }
+        setShopLogo(dataUrl);
+      } else {
+        const compressed = await compressRasterLogo(file);
+        if (compressed.length > 115_000) {
+          setLogoError("Compressed logo is still too large. Please try a simpler image.");
+          return;
+        }
+        setShopLogo(compressed);
+      }
+    } catch (err: any) {
+      setLogoError(err?.message || "Failed to process the selected logo.");
+    }
+  };
+
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
@@ -74,11 +190,14 @@ export default function SettingsPage() {
         shopName: shopName.trim(),
         shopPhone: shopPhone.trim(),
         shopAddress: shopAddress.trim(),
-        bufferDays: Number(bufferDays) || 1,
         lateFeePercent: Number(lateFeePercent) || 15,
         defaultCareVendor: defaultCareVendor.trim(),
+        shopLogo,
       });
       setSettings(updated);
+      setShopLogo(updated.shopLogo || "");
+      setSavedLogo(updated.shopLogo || "");
+      emitSettingsUpdated(updated);
       notify("Business parameters and store configuration saved successfully!");
     } catch (err: any) {
       notify(err?.message || "Failed to save settings");
@@ -124,6 +243,74 @@ export default function SettingsPage() {
       </div>
 
       <form onSubmit={handleSave} className="space-y-6">
+        {/* Business Logo & Brand Identity */}
+        <div className="bg-white rounded-2xl border border-line-soft p-6 shadow-xs space-y-4">
+          <div className="font-bold text-[#18141E] text-sm pb-2 border-b border-line-soft flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <ImageIcon className="w-4 h-4 text-plum" />
+              <span>Business Logo &amp; Brand Identity</span>
+            </div>
+            {shopLogo !== savedLogo && (
+              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+                Unsaved preview
+              </span>
+            )}
+          </div>
+
+          <div className="flex flex-col sm:flex-row sm:items-center gap-5">
+            <div className="flex items-center gap-4">
+              <BrandMark variant="preview" size="lg" srcOverride={shopLogo} />
+              <div className="space-y-1">
+                <div className="font-semibold text-[#18141E]">
+                  {shopLogo ? "Custom Boutique Logo" : "Default BF Monogram"}
+                </div>
+                <p className="text-[11px] text-[#5B5566] max-w-xs leading-relaxed">
+                  Appears in the sidebar brand header, top navigation bar, and sign-in screen. Accepts PNG, JPG, WEBP, or SVG up to 2 MB.
+                </p>
+              </div>
+            </div>
+
+            {isAdmin && (
+              <div className="flex flex-wrap items-center gap-2.5 sm:ml-auto">
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept=".png,.jpg,.jpeg,.webp,.svg,image/png,image/jpeg,image/webp,image/svg+xml"
+                  onChange={handleLogoSelect}
+                  className="hidden"
+                />
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-ivory hover:bg-[#EFEAEE] border border-line font-semibold text-[#18141E] transition-colors"
+                >
+                  <Upload className="w-3.5 h-3.5 text-plum" />
+                  <span>{shopLogo ? "Change Logo" : "Upload Logo"}</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={!shopLogo}
+                  onClick={() => {
+                    setLogoError("");
+                    setShopLogo("");
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-line bg-white hover:bg-rose-50 hover:border-rose-200 text-[#5B5566] hover:text-rose-700 font-semibold transition-colors disabled:opacity-45 disabled:pointer-events-none"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>Reset to Default (BF)</span>
+                </button>
+              </div>
+            )}
+          </div>
+
+          {logoError && (
+            <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-[11px] font-medium flex items-center gap-2">
+              <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+              <span>{logoError}</span>
+            </div>
+          )}
+        </div>
+
         {/* Store Location Profile */}
         <div className="bg-white rounded-2xl border border-line-soft p-6 shadow-xs space-y-4">
           <div className="font-bold text-[#18141E] text-sm pb-2 border-b border-line-soft flex items-center gap-2">
@@ -256,7 +443,7 @@ export default function SettingsPage() {
         <div className="font-bold text-[#18141E] text-sm pb-2 border-b border-line-soft flex items-center justify-between">
           <div className="flex items-center gap-2">
             <FileSpreadsheet className="w-4 h-4 text-emerald-700" />
-            <span>Google Sheets Live Mirror &amp; Backup Sync</span>
+            <span>Google Sheets Mirror &amp; Backup Sync</span>
           </div>
           <span
             className={`font-mono text-[10px] font-bold px-2 py-0.5 rounded-full border ${
