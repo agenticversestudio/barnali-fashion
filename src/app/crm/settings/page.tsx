@@ -476,7 +476,7 @@ export default function SettingsPage() {
                 type="button"
                 onClick={handleManualSync}
                 disabled={syncing}
-                className="bg-emerald-700 hover:bg-emerald-800 [html[data-theme='dark']_&]:bg-[#241E1B] [html[data-theme='dark']_&]:hover:bg-[#2C2420] [html[data-theme='dark']_&]:text-[#8FC0A3] [html[data-theme='dark']_&]:border [html[data-theme='dark']_&]:border-[rgba(143,192,163,0.3)] disabled:opacity-50 text-white font-bold px-4 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer self-start sm:self-auto"
+                className="btn-sync disabled:opacity-50 px-4 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer self-start sm:self-auto"
               >
                 {syncing ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
