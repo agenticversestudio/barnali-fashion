@@ -307,7 +307,7 @@ export default function SettingsPage() {
       <div className="bg-white rounded-2xl border border-line-soft p-6 shadow-xs space-y-3">
         <div className="font-bold text-[#18141E] text-sm pb-2 border-b border-line-soft flex items-center gap-2">
           <Database className="w-4 h-4 text-gold" />
-          <span>Database Architecture &amp; Zero-Cost Hosting</span>
+          <span>Cloud Infrastructure &amp; Architecture</span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-[11px]">
@@ -320,7 +320,7 @@ export default function SettingsPage() {
           <div className="p-3 bg-ivory rounded-xl border border-line">
             <div className="text-[#8C8499] font-semibold uppercase text-[9px]">Application Runtime</div>
             <div className="font-bold text-[#18141E] mt-0.5">Next.js 16 (Node.js)</div>
-            <div className="text-[#5B5566] text-[10px]">Zero server cost tier</div>
+            <div className="text-[#5B5566] text-[10px]">Managed Cloud Runtime</div>
           </div>
 
           <div className="p-3 bg-ivory rounded-xl border border-line">
