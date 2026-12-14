@@ -23,7 +23,7 @@ export default function CrmError({
         </div>
 
         <div className="space-y-1.5">
-          <h2 className="font-serif font-bold text-xl text-[#18141E]">Something went wrong</h2>
+          <h2 className="section-title text-xl">Something went wrong</h2>
           <p className="text-xs text-[#5B5566] leading-relaxed">
             An unexpected error occurred while loading this view. You can retry the operation or return to the main dashboard.
           </p>

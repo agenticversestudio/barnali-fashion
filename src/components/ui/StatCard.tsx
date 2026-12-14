@@ -25,7 +25,7 @@ interface StatCardProps {
   className?: string;
 }
 
-/** Revive-AI-inspired luminous KPI tile: 40px pastel-tinted icon badge, crisp 32px tabular number, colored trend hint. */
+/** Luminous KPI tile: pastel-tinted icon badge, crisp tabular parent-sans number, colored trend hint. */
 export function StatCard({ label, value, hint, icon: Icon, tone = "gold", href, className }: StatCardProps) {
   const t = TONES[tone] || TONES.gold;
   const body = (
@@ -38,7 +38,7 @@ export function StatCard({ label, value, hint, icon: Icon, tone = "gold", href, 
           </span>
         )}
       </div>
-      <div className={cn("text-2xl sm:text-[32px] font-bold tracking-[-0.03em] mt-2.5 num leading-none whitespace-nowrap", t.value)}>{value}</div>
+      <div className={cn("text-2xl sm:text-[32px] mt-2.5 kpi-num whitespace-nowrap", t.value)}>{value}</div>
       {hint && <span className={cn("text-[11px] font-medium mt-2 block leading-snug", t.hint)}>{hint}</span>}
     </>
   );

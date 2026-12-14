@@ -124,7 +124,7 @@ export default function AvailabilityCalendarPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 md:p-6 rounded-2xl border border-line shadow-2xs">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="font-serif font-bold text-xl md:text-2xl text-stone-900 tracking-tight">
+            <h1 className="page-title text-xl md:text-2xl">
               Calendar Availability Matrix
             </h1>
             <span className="text-xs font-mono font-semibold bg-plum/10 text-plum px-2.5 py-0.5 rounded-full">
@@ -145,7 +145,7 @@ export default function AvailabilityCalendarPage() {
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
-          <span className="font-serif font-bold text-xs text-stone-800 px-3 min-w-[130px] text-center">
+          <span className="section-title text-xs px-3 min-w-[130px] text-center">
             {monthNames[month - 1]} {year}
           </span>
           <button
@@ -297,7 +297,7 @@ export default function AvailabilityCalendarPage() {
                 <span className="font-mono text-xs font-bold text-plum">
                   {selectedCell.garmentId}
                 </span>
-                <h3 className="font-serif font-bold text-base text-stone-900 line-clamp-1">
+                <h3 className="section-title text-base line-clamp-1">
                   {selectedCell.garmentName}
                 </h3>
               </div>

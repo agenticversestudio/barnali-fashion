@@ -190,18 +190,16 @@ function LoginContent() {
             <div>
               {/* Mobile Only Logo Mark */}
               <div className="lg:hidden flex items-center gap-2 mb-3">
-                <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#BE123C] to-[#881337] text-amber-200 font-serif font-bold flex items-center justify-center text-xs shadow-xs">
-                  BF
-                </div>
+                <BrandMark variant="login" size="sm" fetchOnMount={false} />
                 <div>
-                  <span className="font-serif font-bold text-xs text-[#18141E] tracking-wider block">
+                  <span className="font-semibold text-xs text-[#18141E] tracking-wider block">
                     BARNALI FASHION
                   </span>
                   <span className="text-[9.5px] text-[#B45309] block">Bargarh Studio CRM</span>
                 </div>
               </div>
 
-              <h1 className="font-serif font-bold text-2xl sm:text-3xl text-[#18141E] tracking-tight">
+              <h1 className="page-title text-2xl sm:text-3xl">
                 Staff Sign In
               </h1>
               <p className="text-xs sm:text-[13px] text-[#5B5566] mt-1 leading-relaxed">

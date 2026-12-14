@@ -327,7 +327,7 @@ export default function DashboardPage() {
           <div className="mt-4 p-3.5 bg-white/15 backdrop-blur-md border border-white/20 rounded-xl space-y-2.5">
             <div className="flex items-baseline justify-between">
               <span className="text-xs font-medium text-white/90">Ready for rental</span>
-              <span className="num text-lg font-bold text-white">
+              <span className="kpi-num text-lg text-white">
                 {totalStock > 0 ? Math.round((counts.AVAILABLE / totalStock) * 100) : 0}%
               </span>
             </div>

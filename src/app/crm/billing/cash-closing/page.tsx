@@ -171,10 +171,10 @@ export default function CashClosingPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 md:p-6 rounded-2xl border border-line shadow-2xs">
         <div>
-          <span className="text-xs font-mono text-plum font-bold">
+          <span className="eyebrow text-plum">
             Daily Financial Audit
           </span>
-          <h1 className="font-serif font-bold text-xl md:text-2xl text-stone-900 tracking-tight mt-0.5">
+          <h1 className="page-title text-xl md:text-2xl mt-0.5">
             Daily Cash Drawer Closing
           </h1>
           <p className="text-xs text-stone-500 mt-1">

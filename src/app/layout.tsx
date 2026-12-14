@@ -1,18 +1,12 @@
 import type { Metadata } from "next";
-import { Geist_Mono, Inter, Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
+import { Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 
-// Primary Display & UI: Plus Jakarta Sans. Secondary UI: Inter. Editorial brand: Playfair Display. Numbers: Geist Mono.
+// Unified parent UI & numeral font: Plus Jakarta Sans. Boutique monogram accent: Playfair Display.
 const plusJakarta = Plus_Jakarta_Sans({
   variable: "--font-sans",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
-  display: "swap",
-});
-
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
   display: "swap",
 });
 
@@ -21,11 +15,6 @@ const playfair = Playfair_Display({
   subsets: ["latin"],
   weight: ["500", "600", "700"],
   display: "swap",
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
@@ -55,7 +44,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${plusJakarta.variable} ${inter.variable} ${playfair.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${plusJakarta.variable} ${playfair.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <head>

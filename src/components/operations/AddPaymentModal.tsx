@@ -122,7 +122,7 @@ export function AddPaymentModal({
             <span className="font-mono text-xs text-plum font-bold">
               {booking.id}
             </span>
-            <h3 className="font-serif font-bold text-lg text-stone-900">
+            <h3 className="section-title text-lg">
               {isRefund
                 ? "Pay Deposit Refund"
                 : isExtra

@@ -391,7 +391,7 @@ function NewBookingWizardContent() {
             <div className="flex items-center gap-2">
               <span className="eyebrow text-plum">BOOKING WIZARD</span>
             </div>
-            <h1 className="font-display font-bold text-lg sm:text-xl text-ink">
+            <h1 className="page-title text-lg sm:text-xl">
               Outfit Rental Booking
             </h1>
           </div>

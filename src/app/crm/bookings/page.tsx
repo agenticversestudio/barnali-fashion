@@ -676,7 +676,7 @@ function BookingsContent() {
                 <span className="num text-xs text-plum font-bold">
                   {handoverBooking.id}
                 </span>
-                <h3 className="font-serif font-bold text-lg text-stone-900">
+                <h3 className="section-title text-lg">
                   Store Handover to Customer
                 </h3>
               </div>
@@ -775,7 +775,7 @@ function BookingsContent() {
                 <span className="num text-xs text-plum font-bold">
                   {returnBooking.id}
                 </span>
-                <h3 className="font-serif font-bold text-lg text-stone-900">
+                <h3 className="section-title text-lg">
                   Return Inspection &amp; Deposit Settlement
                 </h3>
               </div>
@@ -982,7 +982,7 @@ function BookingsContent() {
                 <span className="num text-xs text-plum font-bold">
                   {selectedOrder.id}
                 </span>
-                <h3 className="font-serif font-bold text-lg text-stone-900">
+                <h3 className="section-title text-lg">
                   Order Details
                 </h3>
               </div>
@@ -1179,7 +1179,7 @@ function BookingsContent() {
           <div className="bg-white rounded-3xl max-w-md w-full p-6 border border-line shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div>
               <span className="num text-xs text-plum font-bold">{cancelOrder.id}</span>
-              <h3 className="font-serif font-bold text-lg text-stone-900">Cancel booking</h3>
+              <h3 className="section-title text-lg">Cancel booking</h3>
               <p className="text-[11px] text-stone-500 mt-1">
                 This frees the outfit dates immediately. Received so far: <strong>{formatINR(cancelOrder.amountPaid)}</strong>. Anything not refunded below is kept by the shop.
               </p>
@@ -1251,7 +1251,7 @@ function BookingsContent() {
           <div className="bg-white rounded-3xl max-w-md w-full p-6 border border-line shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div>
               <span className="num text-xs text-plum font-bold">{rescheduleOrder.id}</span>
-              <h3 className="font-serif font-bold text-lg text-stone-900">Reschedule booking</h3>
+              <h3 className="section-title text-lg">Reschedule booking</h3>
               <p className="text-[11px] text-stone-500 mt-1">
                 Every costume is re-checked against other bookings (1-day buffer). Currently {formatDate(rescheduleOrder.pickupDate)} to{" "}
                 {formatDate(rescheduleOrder.returnDueDate)}.
