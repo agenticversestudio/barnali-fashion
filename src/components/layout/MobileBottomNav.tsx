@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell, Shirt, Sparkles, ClipboardList } from "lucide-react";
+import { Bell, Shirt, Sparkles, ClipboardList, Menu } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { alertsApi } from "@/lib/api";
 
@@ -62,6 +62,15 @@ export function MobileBottomNav() {
             </Link>
           );
         })}
+        <button
+          type="button"
+          onClick={() => window.dispatchEvent(new Event("bf-open-mobile-drawer"))}
+          aria-label="Open full navigation menu"
+          className="relative flex-1 min-h-11 flex flex-col items-center justify-center gap-1 text-mute active:text-ink transition-colors cursor-pointer"
+        >
+          <Menu className="w-[22px] h-[22px] stroke-[1.75]" />
+          <span className="text-[11px] leading-none tracking-tight font-medium">More</span>
+        </button>
       </div>
     </nav>
   );

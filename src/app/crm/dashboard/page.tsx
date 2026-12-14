@@ -281,25 +281,25 @@ export default function DashboardPage() {
             </span>
           </div>
 
-          <div className="mt-4 grid grid-cols-2 gap-3">
+          <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
             {[
-              { label: "Pickups due", n: upcomingPickups.length, icon: PackageCheck, href: "/crm/bookings?filter=today", chip: "bg-[#FFE4E6] text-[#E11D48]", hot: false },
-              { label: "Overdue returns", n: dueReturns.length, icon: RotateCcw, href: "/crm/bookings?filter=overdue", chip: "bg-[#FFEDD5] text-[#EA580C]", hot: true },
-              { label: "Deposit refunds", n: refundsPending, icon: Wallet, href: "/crm/bookings", chip: "bg-[#FEF3C7] text-[#D97706]", hot: false },
-              { label: "Care overdue", n: careOverdue, icon: Scissors, href: "/crm/operations/laundry", chip: "bg-[#E0F2FE] text-[#0284C7]", hot: true },
+              { label: "Pickups due", n: upcomingPickups.length, icon: PackageCheck, href: "/crm/bookings?filter=today", chip: "bg-[#FFE4E6] text-[#E11D48] [html[data-theme='dark']_&]:bg-[#E08E55]/14 [html[data-theme='dark']_&]:text-[#E69D63]", hot: false },
+              { label: "Overdue returns", n: dueReturns.length, icon: RotateCcw, href: "/crm/bookings?filter=overdue", chip: "bg-[#FFEDD5] text-[#EA580C] [html[data-theme='dark']_&]:bg-[#F43F5E]/14 [html[data-theme='dark']_&]:text-[#FDA4AF]", hot: true },
+              { label: "Deposit refunds", n: refundsPending, icon: Wallet, href: "/crm/bookings", chip: "bg-[#FEF3C7] text-[#D97706] [html[data-theme='dark']_&]:bg-[#E08E55]/14 [html[data-theme='dark']_&]:text-[#E69D63]", hot: false },
+              { label: "Care overdue", n: careOverdue, icon: Scissors, href: "/crm/operations/laundry", chip: "bg-[#E0F2FE] text-[#0284C7] [html[data-theme='dark']_&]:bg-[#60A5FA]/14 [html[data-theme='dark']_&]:text-[#60A5FA]", hot: true },
             ].map((x) => (
               <Link
                 key={x.label}
                 href={x.href}
-                className="bg-[#F8F6FA] hover:bg-white border border-[#E8E2F0] rounded-2xl p-3.5 flex items-center justify-between gap-2 transition-all hover:shadow-sm"
+                className="bg-subtle hover:bg-surface border border-line rounded-2xl p-3 sm:p-3.5 flex items-center justify-between gap-2 transition-all hover:shadow-sm"
               >
                 <span className="flex items-center gap-2.5 min-w-0">
                   <span className={cn("w-9 h-9 rounded-xl flex items-center justify-center shrink-0", x.chip)}>
                     <x.icon className="w-4 h-4" />
                   </span>
-                  <span className="text-xs font-semibold text-[#5B5566] truncate">{x.label}</span>
+                  <span className="text-xs font-semibold text-ink-soft leading-tight">{x.label}</span>
                 </span>
-                <span className={cn("num font-bold text-xl", x.n > 0 && x.hot ? "text-[#EA580C]" : "text-[#18141E]")}>
+                <span className={cn("kpi-num text-xl shrink-0", x.n > 0 && x.hot ? "text-[#EA580C] [html[data-theme='dark']_&]:text-[#FDA4AF]" : "text-ink")}>
                   {x.n}
                 </span>
               </Link>

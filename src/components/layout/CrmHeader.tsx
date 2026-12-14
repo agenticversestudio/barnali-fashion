@@ -25,6 +25,13 @@ import {
   Phone,
   Check,
   LogOut,
+  Coins,
+  IndianRupee,
+  Receipt,
+  BarChart3,
+  Shield,
+  Settings,
+  Plus,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { alertsApi, garmentsApi, bookingsApi, customersApi } from "@/lib/api";
@@ -38,6 +45,12 @@ export function CrmHeader() {
   const [showNotifMenu, setShowNotifMenu] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [showMobileDrawer, setShowMobileDrawer] = useState(false);
+
+  useEffect(() => {
+    const openDrawer = () => setShowMobileDrawer(true);
+    window.addEventListener("bf-open-mobile-drawer", openDrawer);
+    return () => window.removeEventListener("bf-open-mobile-drawer", openDrawer);
+  }, []);
   const [showSearchModal, setShowSearchModal] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -398,8 +411,8 @@ export function CrmHeader() {
           />
 
           {/* Slide-over Drawer Content */}
-          <div className="relative bg-white w-4/5 max-w-xs h-full shadow-2xl flex flex-col justify-between p-4 z-10 animate-in slide-in-from-left duration-200">
-            <div>
+          <div className="relative bg-chrome backdrop-blur-xl border-r border-line w-4/5 max-w-xs h-full shadow-2xl flex flex-col justify-between p-4 z-10 animate-in slide-in-from-left duration-200 overflow-y-auto">
+            <div className="space-y-3">
               {/* Drawer Header */}
               <div className="flex items-center justify-between pb-3 border-b border-line-soft">
                 <div className="flex items-center gap-2.5">
@@ -408,68 +421,103 @@ export function CrmHeader() {
                     <div className="font-display font-semibold tracking-wide text-ink text-[15px] leading-tight">
                       BARNALI FASHION
                     </div>
-                    <div className="text-[10px] text-stone-500 leading-tight mt-0.5">
+                    <div className="text-[10px] text-mute leading-tight mt-0.5">
                       Rental Studio · Bargarh
                     </div>
                   </div>
                 </div>
                 <button
                   onClick={() => setShowMobileDrawer(false)}
-                  className="w-10 h-10 flex items-center justify-center text-stone-400 hover:text-stone-700 rounded-lg"
+                  className="w-10 h-10 flex items-center justify-center text-mute hover:text-ink rounded-lg"
                   aria-label="Close menu"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
 
-              {/* Navigation Links */}
-              <div className="py-3 space-y-1 text-xs">
-                <div className="px-2 pb-1 eyebrow">
-                  Navigation
-                </div>
+              {/* Primary CTA */}
+              <Link
+                href="/crm/bookings/new"
+                onClick={() => setShowMobileDrawer(false)}
+                className="btn-primary w-full flex items-center justify-center gap-2 py-2.5 px-3 text-xs rounded-xl"
+              >
+                <Plus className="w-4 h-4 stroke-[2.5] shrink-0" />
+                <span>Create New Booking</span>
+              </Link>
 
-                {[
-                  { label: "Dashboard & Alerts", href: "/crm/dashboard", icon: LayoutDashboard },
-                  { label: "Orders & Counter", href: "/crm/bookings", icon: ClipboardList },
-                  { label: "Costumes & Stock", href: "/crm/inventory", icon: Shirt },
-                  { label: "Care & Laundry", href: "/crm/operations/laundry", icon: Sparkles },
-                  { label: "Calendar", href: "/crm/calendar", icon: CalendarDays },
-                  { label: "Customers", href: "/crm/customers", icon: UsersIcon },
-                ].map((item) => {
-                  const isActive =
-                    pathname === item.href ||
-                    (item.href !== "/crm/dashboard" && pathname.startsWith(item.href));
-                  const Icon = item.icon;
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      onClick={() => setShowMobileDrawer(false)}
-                      className={`flex items-center gap-3 px-3 min-h-11 rounded-xl font-medium transition-colors ${
-                        isActive
-                          ? "bg-plum/10 text-plum font-semibold"
-                          : "text-stone-700 hover:bg-stone-50"
-                      }`}
-                    >
-                      <Icon
-                        className={`w-4 h-4 ${isActive ? "text-plum" : "text-stone-400"}`}
-                      />
-                      <span>{item.label}</span>
-                    </Link>
-                  );
-                })}
-              </div>
-
-              {/* Active User on Mobile Drawer */}
-              <div className="pt-2 border-t border-line-soft">
-                <div className="px-2 pb-1.5 text-[10px] font-semibold uppercase text-stone-400 tracking-wider">
-                  Logged In Account
+              {/* Navigation Links — Full Parity with Desktop Sidebar */}
+              {[
+                {
+                  group: "Operations",
+                  items: [
+                    { label: "Dashboard", href: "/crm/dashboard", icon: LayoutDashboard },
+                    { label: "Orders", href: "/crm/bookings", icon: ClipboardList },
+                    { label: "Calendar", href: "/crm/calendar", icon: CalendarDays },
+                    { label: "Care & Laundry", href: "/crm/operations/laundry", icon: Sparkles },
+                  ],
+                },
+                {
+                  group: "Client Book",
+                  items: [
+                    { label: "Customer Directory", href: "/crm/customers", icon: UsersIcon },
+                  ],
+                },
+                {
+                  group: "Inventory & Ledger",
+                  items: [
+                    { label: "Costumes & Rack", href: "/crm/inventory", icon: Shirt },
+                  ],
+                },
+                ...(isAdmin
+                  ? [
+                      {
+                        group: "Admin & Financials",
+                        items: [
+                          { label: "Daily Cash Closing", href: "/crm/billing/cash-closing", icon: Coins },
+                          { label: "Shop Expenses", href: "/crm/billing/expenses", icon: IndianRupee },
+                          { label: "Deposit Register", href: "/crm/billing/deposits", icon: Receipt },
+                          { label: "Financial Reports", href: "/crm/reports", icon: BarChart3 },
+                          { label: "Staff Accounts", href: "/crm/staff", icon: Shield },
+                          { label: "Store Settings", href: "/crm/settings", icon: Settings },
+                        ],
+                      },
+                    ]
+                  : []),
+              ].map((section) => (
+                <div key={section.group} className="space-y-1 text-xs">
+                  <div className="px-2 pt-1 pb-0.5 eyebrow-mute">{section.group}</div>
+                  {section.items.map((item) => {
+                    const isActive =
+                      pathname === item.href ||
+                      (item.href !== "/crm/dashboard" && pathname.startsWith(item.href));
+                    const Icon = item.icon;
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        onClick={() => setShowMobileDrawer(false)}
+                        className={`flex items-center gap-3 px-3 min-h-10 rounded-full font-medium transition-colors ${
+                          isActive
+                            ? "bg-accent-soft text-accent font-semibold border border-accent-border [html[data-theme='dark']_&]:bg-gradient-to-r [html[data-theme='dark']_&]:from-[#F0A66B] [html[data-theme='dark']_&]:to-[#D97B3E] [html[data-theme='dark']_&]:text-[#140D09] [html[data-theme='dark']_&]:border-transparent"
+                            : "text-ink-soft hover:bg-subtle hover:text-ink"
+                        }`}
+                      >
+                        <Icon className={`w-4 h-4 shrink-0 ${isActive ? "text-current" : "text-mute"}`} />
+                        <span className="truncate">{item.label}</span>
+                      </Link>
+                    );
+                  })}
                 </div>
+              ))}
+
+              {/* Active User + Theme Switcher */}
+              <div className="pt-2 border-t border-line-soft space-y-2">
+                <ThemeToggle variant="pill" />
                 {user ? (
-                  <div className="p-2.5 bg-stone-50 rounded-xl border border-stone-200 flex items-center justify-between">
-                    <div>
-                      <div className="font-bold text-xs text-stone-800">{user.name}</div>
-                      <div className="text-[10px] text-stone-500 font-mono capitalize">
+                  <div className="p-2.5 bg-subtle rounded-xl border border-line flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="font-bold text-xs text-ink truncate">{user.name}</div>
+                      <div className="text-[10px] text-mute num capitalize truncate">
                         {user.role} · @{user.username}
                       </div>
                     </div>
@@ -478,7 +526,7 @@ export function CrmHeader() {
                         setShowMobileDrawer(false);
                         logout();
                       }}
-                      className="px-2.5 py-1 text-xs bg-rose-50 text-rose-700 hover:bg-rose-100 font-semibold rounded-lg border border-rose-200"
+                      className="btn-danger px-2.5 py-1 text-xs rounded-lg shrink-0"
                     >
                       Sign Out
                     </button>
@@ -487,7 +535,7 @@ export function CrmHeader() {
                   <Link
                     href="/crm/login"
                     onClick={() => setShowMobileDrawer(false)}
-                    className="block text-center py-2 bg-plum text-white rounded-lg font-semibold text-xs"
+                    className="btn-primary block text-center py-2 rounded-lg text-xs"
                   >
                     Staff Login
                   </Link>
@@ -496,14 +544,14 @@ export function CrmHeader() {
             </div>
 
             {/* Drawer Footer: Studio Address */}
-            <div className="pt-3 border-t border-line-soft space-y-2 text-xs">
-              <div className="p-2.5 bg-ivory rounded-xl border border-line-soft text-[11px] text-stone-600 leading-snug">
-                <div className="font-semibold text-stone-800 flex items-center gap-1.5">
-                  <MapPin className="w-3.5 h-3.5 text-plum" />
+            <div className="pt-3 mt-3 border-t border-line-soft space-y-2 text-xs shrink-0">
+              <div className="p-2.5 bg-subtle rounded-xl border border-line text-[11px] text-ink-soft leading-snug">
+                <div className="font-semibold text-ink flex items-center gap-1.5">
+                  <MapPin className="w-3.5 h-3.5 text-accent" />
                   <span>Bargarh Studio</span>
                 </div>
-                <div className="text-[10px] text-stone-500 mt-0.5">LIC Office Rd, Bargarh</div>
-                <div className="text-[10px] text-stone-500 font-mono mt-0.5">+91 7978256488</div>
+                <div className="text-[10px] text-mute mt-0.5">LIC Office Rd, Bargarh</div>
+                <div className="text-[10px] text-mute num mt-0.5">+91 7978256488</div>
               </div>
             </div>
           </div>
