@@ -176,7 +176,7 @@ export function CrmHeader() {
 
   return (
     <>
-      <header className="h-16 bg-[#F2ECE5]/90 [html[data-theme='dark']_&]:bg-[#171311]/95 backdrop-blur-xl border-b border-[#E2DAD1] [html[data-theme='dark']_&]:border-[rgba(233,223,219,0.08)] px-3.5 md:px-6 flex items-center justify-between sticky top-0 z-30 select-none">
+      <header className="h-16 bg-chrome/95 backdrop-blur-xl border-b border-line px-3.5 md:px-6 flex items-center justify-between sticky top-0 z-30 select-none">
         {/* MOBILE (< 768px): menu, mark + page title, search, alerts */}
         <div className="flex md:hidden items-center justify-between w-full gap-2">
           <div className="flex items-center gap-2 min-w-0">
@@ -194,14 +194,14 @@ export function CrmHeader() {
             >
               <BrandMark variant="header" size="sm" />
             </Link>
-            <h1 className="page-title text-[17px] text-[#18141E] truncate">{getPageTitle()}</h1>
+            <h1 className="page-title text-[17px] text-ink truncate">{getPageTitle()}</h1>
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
             <ThemeToggle variant="icon" />
             <button
               onClick={() => setShowSearchModal(true)}
-              className="w-10 h-10 rounded-full bg-white/90 hover:bg-[#F5F2F8] border border-[#E8E2F0] text-[#5B5566] flex items-center justify-center shadow-xs"
+              className="w-10 h-10 rounded-full bg-surface hover:bg-subtle border border-line text-ink-soft flex items-center justify-center shadow-xs"
               aria-label="Search costumes, customers, orders"
             >
               <Search className="w-4 h-4" />
@@ -209,7 +209,7 @@ export function CrmHeader() {
             <button
               type="button"
               onClick={() => setShowNotifMenu((v) => !v)}
-              className="w-11 h-11 rounded-full bg-white/90 hover:bg-[#F5F2F8] border border-[#E8E2F0] text-[#5B5566] flex items-center justify-center relative shadow-xs"
+              className="w-11 h-11 rounded-full bg-surface hover:bg-subtle border border-line text-ink-soft flex items-center justify-center relative shadow-xs"
               aria-label={`Alerts (${unreadCount})`}
               aria-expanded={showNotifMenu}
               aria-haspopup="dialog"
@@ -234,17 +234,17 @@ export function CrmHeader() {
             >
               <Menu className="w-5 h-5" />
             </button>
-            <h1 className="page-title text-xl text-[#18141E] hidden lg:block shrink-0">{getPageTitle()}</h1>
-            <span className="hidden lg:block h-5 w-px bg-[#E8E2F0] shrink-0" />
+            <h1 className="page-title text-xl text-ink hidden lg:block shrink-0">{getPageTitle()}</h1>
+            <span className="hidden lg:block h-5 w-px bg-line shrink-0" />
             <button
               onClick={() => setShowSearchModal(true)}
-              className="flex items-center justify-between bg-white/90 hover:bg-white border border-[#E8E2F0] text-xs text-[#5B5566] px-4 min-h-10 rounded-full w-64 lg:w-96 shadow-xs transition-all"
+              className="flex items-center justify-between bg-surface hover:bg-subtle border border-line text-xs text-ink-soft px-4 min-h-10 rounded-full w-64 lg:w-96 shadow-xs transition-all"
             >
               <span className="flex items-center gap-2.5 min-w-0">
-                <Search className="w-4 h-4 text-[#8C8499] shrink-0" />
+                <Search className="w-4 h-4 text-mute shrink-0" />
                 <span className="truncate">Search Costume ID, Client, Order...</span>
               </span>
-              <kbd className="num bg-[#F5F2F8] text-[10px] text-[#5B5566] font-semibold px-2 py-0.5 rounded-full border border-[#E8E2F0] ml-2 shrink-0">⌘K</kbd>
+              <kbd className="num bg-subtle text-[10px] text-ink-soft font-semibold px-2 py-0.5 rounded-full border border-line ml-2 shrink-0">⌘K</kbd>
             </button>
           </div>
 
@@ -255,7 +255,7 @@ export function CrmHeader() {
                 type="button"
                 onClick={() => setShowNotifMenu((v) => !v)}
                 aria-haspopup="dialog"
-                className="w-10 h-10 text-[#5B5566] hover:text-[#18141E] bg-white/90 hover:bg-white border border-[#E8E2F0] rounded-full flex items-center justify-center relative shadow-xs transition-all"
+                className="w-10 h-10 text-ink-soft hover:text-ink bg-surface hover:bg-subtle border border-line rounded-full flex items-center justify-center relative shadow-xs transition-all"
                 aria-label={`Alerts (${alerts.length})`}
                 aria-expanded={showNotifMenu}
               >
@@ -272,7 +272,7 @@ export function CrmHeader() {
             <div className="relative" ref={userMenuRef}>
               <button
                 onClick={() => setShowUserMenu(!showUserMenu)}
-                className="flex items-center gap-2.5 p-1 pr-3 bg-white hover:bg-ivory border border-line rounded-lg min-h-10"
+                className="flex items-center gap-2.5 p-1 pr-3 bg-surface hover:bg-subtle border border-line rounded-lg min-h-10"
                 aria-label="Account menu"
                 aria-expanded={showUserMenu}
               >

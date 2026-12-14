@@ -78,45 +78,45 @@ export default function DepositsLedgerPage() {
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
-        <div className="bg-white p-4 rounded-xl border border-line-soft shadow-xs">
-          <div className="text-[#8C8499] font-semibold uppercase text-[10px]">
+        <div className="bg-surface p-4 rounded-xl border border-line-soft shadow-xs">
+          <div className="text-mute font-semibold uppercase text-[10px]">
             Active Deposit Liability (In Vault)
           </div>
-          <div className="text-2xl font-bold text-gold mt-1 font-mono">
+          <div className="text-2xl kpi-num text-gold mt-1">
             {formatINR(totalDepositsHeld)}
           </div>
-          <div className="text-[#5B5566] text-[11px] mt-0.5">
+          <div className="text-ink-soft text-[11px] mt-0.5">
             Held against {bookings.filter((b) => b.depositStatus === "HELD" && b.status === "OUT_ON_RENT").length} bookings out on rent
           </div>
         </div>
 
-        <div className="bg-white p-4 rounded-xl border border-line-soft shadow-xs">
-          <div className="text-[#8C8499] font-semibold uppercase text-[10px]">
+        <div className="bg-surface p-4 rounded-xl border border-line-soft shadow-xs">
+          <div className="text-mute font-semibold uppercase text-[10px]">
             Total Deposits Refunded
           </div>
-          <div className="text-2xl font-bold text-emerald-700 mt-1 font-mono">
+          <div className="text-2xl kpi-num text-emerald-700 [html[data-theme='dark']_&]:text-[#8FC0A3] mt-1">
             {formatINR(totalRefunded > 0 ? totalRefunded : 0)}
           </div>
-          <div className="text-[#5B5566] text-[11px] mt-0.5">
+          <div className="text-ink-soft text-[11px] mt-0.5">
             Returned upon verified undamaged check-in
           </div>
         </div>
 
-        <div className="bg-white p-4 rounded-xl border border-line-soft shadow-xs">
-          <div className="text-[#8C8499] font-semibold uppercase text-[10px]">
+        <div className="bg-surface p-4 rounded-xl border border-line-soft shadow-xs">
+          <div className="text-mute font-semibold uppercase text-[10px]">
             Damage Deductions Retained
           </div>
-          <div className="text-2xl font-bold text-rose-700 mt-1 font-mono">
+          <div className="text-2xl kpi-num text-rose-700 [html[data-theme='dark']_&]:text-[#E49D97] mt-1">
             {formatINR(totalDamageCleaningRetained)}
           </div>
-          <div className="text-[#5B5566] text-[11px] mt-0.5">
+          <div className="text-ink-soft text-[11px] mt-0.5">
             Transferred to maintenance repair fund
           </div>
         </div>
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="bg-white rounded-2xl border border-line-soft p-4 shadow-xs flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 text-xs">
+      <div className="bg-surface rounded-2xl border border-line-soft p-4 shadow-xs flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 text-xs">
         <div className="flex-1 relative">
           <Search className="w-4 h-4 text-[#8C8499] absolute left-3 top-1/2 -translate-y-1/2" />
           <input

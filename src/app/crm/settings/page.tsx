@@ -244,14 +244,14 @@ export default function SettingsPage() {
 
       <form onSubmit={handleSave} className="space-y-6">
         {/* Business Logo & Brand Identity */}
-        <div className="bg-white rounded-2xl border border-line-soft p-6 shadow-xs space-y-4">
-          <div className="font-bold text-[#18141E] text-sm pb-2 border-b border-line-soft flex items-center justify-between gap-2">
+        <div className="bg-surface rounded-2xl border border-line-soft p-6 shadow-xs space-y-4">
+          <div className="font-bold text-ink text-sm pb-2 border-b border-line-soft flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <ImageIcon className="w-4 h-4 text-plum" />
+              <ImageIcon className="w-4 h-4 text-accent" />
               <span>Business Logo &amp; Brand Identity</span>
             </div>
             {shopLogo !== savedLogo && (
-              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 [html[data-theme='dark']_&]:bg-[#DB9561]/14 [html[data-theme='dark']_&]:text-[#E6C7A8] [html[data-theme='dark']_&]:border-[#DB9561]/28">
                 Unsaved preview
               </span>
             )}
@@ -261,10 +261,10 @@ export default function SettingsPage() {
             <div className="flex items-center gap-4">
               <BrandMark variant="preview" size="lg" srcOverride={shopLogo} />
               <div className="space-y-1">
-                <div className="font-semibold text-[#18141E]">
+                <div className="font-semibold text-ink">
                   {shopLogo ? "Custom Boutique Logo" : "Default BF Monogram"}
                 </div>
-                <p className="text-[11px] text-[#5B5566] max-w-xs leading-relaxed">
+                <p className="text-[11px] text-ink-soft max-w-xs leading-relaxed">
                   Appears in the sidebar brand header, top navigation bar, and sign-in screen. Accepts PNG, JPG, WEBP, or SVG up to 2 MB.
                 </p>
               </div>
@@ -282,9 +282,9 @@ export default function SettingsPage() {
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-ivory hover:bg-[#EFEAEE] border border-line font-semibold text-[#18141E] transition-colors"
+                  className="btn-secondary inline-flex items-center gap-2 px-3.5 py-2 rounded-xl transition-colors cursor-pointer"
                 >
-                  <Upload className="w-3.5 h-3.5 text-plum" />
+                  <Upload className="w-3.5 h-3.5 text-accent" />
                   <span>{shopLogo ? "Change Logo" : "Upload Logo"}</span>
                 </button>
                 <button
@@ -294,7 +294,7 @@ export default function SettingsPage() {
                     setLogoError("");
                     setShopLogo("");
                   }}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-line bg-white hover:bg-rose-50 hover:border-rose-200 text-[#5B5566] hover:text-rose-700 [html[data-theme='dark']_&]:bg-[#58211A]/25 [html[data-theme='dark']_&]:border-[#BC3B31]/35 [html[data-theme='dark']_&]:text-[#E49D97] [html[data-theme='dark']_&]:hover:bg-[#58211A]/45 font-semibold transition-colors disabled:opacity-45 disabled:pointer-events-none"
+                  className="btn-danger inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl transition-colors disabled:opacity-45 disabled:pointer-events-none cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>Reset to Default (BF)</span>
@@ -424,12 +424,12 @@ export default function SettingsPage() {
               <button
                 type="submit"
                 disabled={saving}
-                className="bg-plum hover:bg-plum-dark disabled:opacity-50 text-white font-bold px-6 py-2.5 rounded-xl shadow-xs transition-colors flex items-center gap-2 cursor-pointer"
+                className="btn-primary disabled:opacity-50 px-6 py-2.5 rounded-xl transition-colors flex items-center gap-2 cursor-pointer"
               >
                 {saving ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
                 ) : (
-                  <Save className="w-4 h-4 text-gold-light" />
+                  <Save className="w-4 h-4" />
                 )}
                 <span>Save Configuration</span>
               </button>
@@ -439,17 +439,17 @@ export default function SettingsPage() {
       </form>
 
       {/* Google Sheets Sync & Disaster Recovery */}
-      <div className="bg-white rounded-2xl border border-line-soft p-6 shadow-xs space-y-4">
-        <div className="font-bold text-[#18141E] text-sm pb-2 border-b border-line-soft flex items-center justify-between">
+      <div className="bg-surface rounded-2xl border border-line-soft p-6 shadow-xs space-y-4">
+        <div className="font-bold text-ink text-sm pb-2 border-b border-line-soft flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <FileSpreadsheet className="w-4 h-4 text-emerald-700" />
+            <FileSpreadsheet className="w-4 h-4 text-emerald-700 [html[data-theme='dark']_&]:text-[#8FC0A3]" />
             <span>Google Sheets Mirror &amp; Backup Sync</span>
           </div>
           <span
             className={`font-mono text-[10px] font-bold px-2 py-0.5 rounded-full border ${
               syncStatus?.configured
-                ? "bg-emerald-50 text-emerald-800 border-emerald-200"
-                : "bg-amber-50 text-amber-800 border-amber-200"
+                ? "bg-emerald-50 text-emerald-800 border-emerald-200 [html[data-theme='dark']_&]:bg-[#8FC0A3]/14 [html[data-theme='dark']_&]:text-[#8FC0A3] [html[data-theme='dark']_&]:border-[#8FC0A3]/25"
+                : "bg-amber-50 text-amber-800 border-amber-200 [html[data-theme='dark']_&]:bg-[#DB9561]/14 [html[data-theme='dark']_&]:text-[#E6C7A8] [html[data-theme='dark']_&]:border-[#DB9561]/28"
             }`}
           >
             {syncStatus?.configured ? "CONFIGURED (Nightly 23:30 IST)" : "NOT CONFIGURED"}

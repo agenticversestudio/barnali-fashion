@@ -193,36 +193,36 @@ export default function CashClosingPage() {
       {/* Drawer Breakdown Grid */}
       {todayData && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="bg-white p-4 rounded-2xl border border-line shadow-2xs">
-            <span className="text-[11px] text-stone-500 font-medium block">Opening Cash</span>
-            <div className="font-mono font-bold text-lg text-stone-900 mt-0.5">
+          <div className="bg-surface p-4 rounded-2xl border border-line shadow-2xs">
+            <span className="text-[11px] text-mute font-medium block">Opening Cash</span>
+            <div className="kpi-num text-lg text-ink mt-0.5">
               {formatINR(todayData.openingCash)}
             </div>
-            <span className="text-[10px] text-stone-400">from yesterday closing</span>
+            <span className="text-[10px] text-mute">from yesterday closing</span>
           </div>
 
-          <div className="bg-white p-4 rounded-2xl border border-line shadow-2xs">
-            <span className="text-[11px] text-emerald-700 font-medium block">Cash Inflows</span>
-            <div className="font-mono font-bold text-lg text-emerald-800 mt-0.5">
+          <div className="bg-surface p-4 rounded-2xl border border-line shadow-2xs">
+            <span className="text-[11px] text-emerald-700 [html[data-theme='dark']_&]:text-[#8FC0A3] font-medium block">Cash Inflows</span>
+            <div className="kpi-num text-lg text-emerald-800 [html[data-theme='dark']_&]:text-[#8FC0A3] mt-0.5">
               +{formatINR(todayData.cashIn)}
             </div>
-            <span className="text-[10px] text-stone-400">rentals &amp; deposits in</span>
+            <span className="text-[10px] text-mute">rentals &amp; deposits in</span>
           </div>
 
-          <div className="bg-white p-4 rounded-2xl border border-line shadow-2xs">
-            <span className="text-[11px] text-rose-700 font-medium block">Cash Outflows</span>
-            <div className="font-mono font-bold text-lg text-rose-800 mt-0.5">
+          <div className="bg-surface p-4 rounded-2xl border border-line shadow-2xs">
+            <span className="text-[11px] text-rose-700 [html[data-theme='dark']_&]:text-[#E49D97] font-medium block">Cash Outflows</span>
+            <div className="kpi-num text-lg text-rose-800 [html[data-theme='dark']_&]:text-[#E49D97] mt-0.5">
               −{formatINR(todayData.cashRefunds + todayData.cashExpenses)}
             </div>
-            <span className="text-[10px] text-stone-400">refunds + expenses</span>
+            <span className="text-[10px] text-mute">refunds + expenses</span>
           </div>
 
-          <div className="bg-white p-4 rounded-2xl border border-line shadow-2xs">
-            <span className="text-[11px] text-stone-600 font-bold block">Expected in Drawer</span>
-            <div className="font-mono font-bold text-lg text-plum mt-0.5">
+          <div className="bg-surface p-4 rounded-2xl border border-line shadow-2xs">
+            <span className="text-[11px] text-ink-soft font-bold block">Expected in Drawer</span>
+            <div className="kpi-num text-lg text-accent mt-0.5">
               {formatINR(todayData.expectedCash)}
             </div>
-            <span className="text-[10px] text-stone-400">system computed</span>
+            <span className="text-[10px] text-mute">system computed</span>
           </div>
         </div>
       )}

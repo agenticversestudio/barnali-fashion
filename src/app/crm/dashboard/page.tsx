@@ -208,9 +208,9 @@ export default function DashboardPage() {
         </div>
         <Link
           href="/crm/bookings/new"
-          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-11 bg-gradient-to-r from-[#BE123C] to-[#7C3AED] hover:from-[#9F1239] hover:to-[#6D28D9] text-white rounded-full text-sm font-medium shadow-[0_6px_18px_-3px_rgba(190,18,60,0.35)] transition-all shrink-0"
+          className="btn-primary inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-11 rounded-full text-sm transition-all shrink-0"
         >
-          <Plus className="w-4 h-4 text-white" />
+          <Plus className="w-4 h-4" />
           <span>New Booking</span>
         </Link>
       </div>
@@ -272,7 +272,9 @@ export default function DashboardPage() {
             <span
               className={cn(
                 "num text-xs font-semibold px-3 py-1 rounded-full border inline-flex items-center gap-1.5",
-                pendingTotal > 0 ? "bg-[#FFE4E6]/70 text-[#9F1239] border-[#FECDD3]" : "bg-[#D1FAE5]/70 text-[#065F46] border-[#A7F3D0]"
+                pendingTotal > 0
+                  ? "bg-rose-50 text-rose-800 border-rose-200 [html[data-theme='dark']_&]:bg-[#BC3B31]/16 [html[data-theme='dark']_&]:text-[#E49D97] [html[data-theme='dark']_&]:border-[#BC3B31]/30"
+                  : "bg-emerald-50 text-emerald-800 border-emerald-200 [html[data-theme='dark']_&]:bg-[#8FC0A3]/14 [html[data-theme='dark']_&]:text-[#8FC0A3] [html[data-theme='dark']_&]:border-[#8FC0A3]/25"
               )}
             >
               {loading ? "Loading..." : pendingTotal > 0 ? `${pendingTotal} to do` : "All clear"}
@@ -333,7 +335,7 @@ export default function DashboardPage() {
             </div>
             <div className="h-2 w-full rounded-full bg-white/20 overflow-hidden">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-[#34D399] to-[#FDE68A] shadow-[0_0_12px_rgba(52,211,153,0.7)]"
+                className="h-full rounded-full bg-gradient-to-r from-[#34D399] to-[#FDE68A] [html[data-theme='dark']_&]:from-[#A8744C] [html[data-theme='dark']_&]:to-[#DB9561] [html[data-theme='dark']_&]:shadow-none shadow-[0_0_12px_rgba(52,211,153,0.7)]"
                 style={{ width: `${totalStock > 0 ? Math.round((counts.AVAILABLE / totalStock) * 100) : 0}%` }}
               />
             </div>

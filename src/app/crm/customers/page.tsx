@@ -136,11 +136,11 @@ function CustomersContent() {
   const getCleanPhone = (p: string) => p.replace(/\D/g, "").slice(-10);
 
   const AVATAR_COLORS = [
-    "bg-[#FFE4E6] text-[#E11D48] border-[#FECDD3]",
-    "bg-[#E0E7FF] text-[#4F46E5] border-[#C7D2FE]",
-    "bg-[#D1FAE5] text-[#059669] border-[#A7F3D0]",
-    "bg-[#FEF3C7] text-[#D97706] border-[#FDE68A]",
-    "bg-[#EDE9FE] text-[#7C3AED] border-[#DDD6FE]",
+    "bg-accent-soft text-accent border-accent-border",
+    "bg-subtle text-ink-soft border-line",
+    "bg-emerald-50 text-emerald-700 border-emerald-200 [html[data-theme='dark']_&]:bg-[#8FC0A3]/12 [html[data-theme='dark']_&]:text-[#8FC0A3] [html[data-theme='dark']_&]:border-[#8FC0A3]/25",
+    "bg-amber-50 text-amber-800 border-amber-200 [html[data-theme='dark']_&]:bg-[#DB9561]/14 [html[data-theme='dark']_&]:text-[#E6C7A8] [html[data-theme='dark']_&]:border-[#DB9561]/28",
+    "bg-indigo-50 text-indigo-700 border-indigo-200 [html[data-theme='dark']_&]:bg-[#C371A1]/14 [html[data-theme='dark']_&]:text-[#D8A4C4] [html[data-theme='dark']_&]:border-[#C371A1]/28",
   ];
 
   const getAvatarStyle = (id: string) => {
@@ -152,12 +152,12 @@ function CustomersContent() {
   /** Display-only trust tier from order count (no stored field, nothing sent to the server). */
   const trustBadge = (n: number) =>
     n >= 5
-      ? { label: "Loyal client", cls: "bg-[#FFE4E6]/80 text-[#9F1239] border-[#FECDD3]", icon: ShieldCheck }
+      ? { label: "Loyal client", cls: "bg-accent-soft text-accent border-accent-border", icon: ShieldCheck }
       : n >= 2
-        ? { label: "Returning", cls: "bg-[#FEF3C7]/80 text-[#92400E] border-[#FDE68A]", icon: CheckCircle2 }
+        ? { label: "Returning", cls: "bg-amber-50 text-amber-800 border-amber-200 [html[data-theme='dark']_&]:bg-[#DB9561]/14 [html[data-theme='dark']_&]:text-[#E6C7A8] [html[data-theme='dark']_&]:border-[#DB9561]/28", icon: CheckCircle2 }
         : n === 1
-          ? { label: "First order", cls: "bg-[#E0E7FF]/80 text-[#3730A3] border-[#C7D2FE]", icon: CheckCircle2 }
-          : { label: "New contact", cls: "bg-[#F5F2F8] text-[#5B5566] border-[#E8E2F0]", icon: Users };
+          ? { label: "First order", cls: "bg-indigo-50 text-indigo-700 border-indigo-200 [html[data-theme='dark']_&]:bg-[#C371A1]/14 [html[data-theme='dark']_&]:text-[#D8A4C4] [html[data-theme='dark']_&]:border-[#C371A1]/28", icon: CheckCircle2 }
+          : { label: "New contact", cls: "bg-subtle text-ink-soft border-line", icon: Users };
 
   const initials = (n: string) =>
     n
@@ -186,7 +186,7 @@ function CustomersContent() {
 
         <button
           onClick={() => setShowAddModal(true)}
-          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-11 bg-gradient-to-r from-[#BE123C] to-[#7C3AED] hover:from-[#9F1239] hover:to-[#6D28D9] text-white text-sm font-medium rounded-full shadow-[0_6px_18px_-3px_rgba(190,18,60,0.35)] transition-all shrink-0"
+          className="btn-primary inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-11 text-sm rounded-full transition-all shrink-0"
         >
           <Plus className="w-4 h-4 text-white" />
           <span>Add New Customer</span>

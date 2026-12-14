@@ -31,27 +31,27 @@ import { useSidebar } from "@/context/SidebarContext";
 import { alertsApi } from "@/lib/api";
 
 const OPERATIONS_NAV = [
-  { label: "Dashboard", href: "/crm/dashboard", icon: LayoutDashboard, color: "text-[#E11D48] bg-[#FFE4E6]" },
-  { label: "Orders", href: "/crm/bookings", icon: ClipboardList, color: "text-[#4F46E5] bg-[#E0E7FF]" },
-  { label: "Calendar", href: "/crm/calendar", icon: CalendarDays, color: "text-[#D97706] bg-[#FEF3C7]" },
-  { label: "Care & Laundry", href: "/crm/operations/laundry", icon: Sparkles, color: "text-[#0284C7] bg-[#E0F2FE]" },
+  { label: "Dashboard", href: "/crm/dashboard", icon: LayoutDashboard, color: "text-[#E11D48] bg-[#FFE4E6] [html[data-theme='dark']_&]:bg-[#241E1B] [html[data-theme='dark']_&]:text-[#DB9561]" },
+  { label: "Orders", href: "/crm/bookings", icon: ClipboardList, color: "text-[#4F46E5] bg-[#E0E7FF] [html[data-theme='dark']_&]:bg-[#241E1B] [html[data-theme='dark']_&]:text-[#CBBFB8]" },
+  { label: "Calendar", href: "/crm/calendar", icon: CalendarDays, color: "text-[#D97706] bg-[#FEF3C7] [html[data-theme='dark']_&]:bg-[#241E1B] [html[data-theme='dark']_&]:text-[#DB9561]" },
+  { label: "Care & Laundry", href: "/crm/operations/laundry", icon: Sparkles, color: "text-[#0284C7] bg-[#E0F2FE] [html[data-theme='dark']_&]:bg-[#241E1B] [html[data-theme='dark']_&]:text-[#CBBFB8]" },
 ];
 
 const CLIENT_NAV = [
-  { label: "Customer Directory", href: "/crm/customers", icon: Users, color: "text-[#7C3AED] bg-[#EDE9FE]" },
+  { label: "Customer Directory", href: "/crm/customers", icon: Users, color: "text-[#7C3AED] bg-[#EDE9FE] [html[data-theme='dark']_&]:bg-[#241E1B] [html[data-theme='dark']_&]:text-[#CBBFB8]" },
 ];
 
 const INVENTORY_NAV = [
-  { label: "Costumes & Rack", href: "/crm/inventory", icon: Shirt, color: "text-[#059669] bg-[#D1FAE5]" },
+  { label: "Costumes & Rack", href: "/crm/inventory", icon: Shirt, color: "text-[#059669] bg-[#D1FAE5] [html[data-theme='dark']_&]:bg-[#241E1B] [html[data-theme='dark']_&]:text-[#DB9561]" },
 ];
 
 const ADMIN_NAV = [
-  { label: "Daily Cash Closing", href: "/crm/billing/cash-closing", icon: Coins, color: "text-[#D97706] bg-[#FEF3C7]" },
-  { label: "Shop Expenses", href: "/crm/billing/expenses", icon: IndianRupee, color: "text-[#EA580C] bg-[#FFEDD5]" },
-  { label: "Deposit Register", href: "/crm/billing/deposits", icon: Receipt, color: "text-[#059669] bg-[#D1FAE5]" },
-  { label: "Financial Reports", href: "/crm/reports", icon: BarChart3, color: "text-[#4F46E5] bg-[#E0E7FF]" },
-  { label: "Staff Accounts", href: "/crm/staff", icon: Shield, color: "text-[#E11D48] bg-[#FFE4E6]" },
-  { label: "Store Settings", href: "/crm/settings", icon: Settings, color: "text-[#0284C7] bg-[#E0F2FE]" },
+  { label: "Daily Cash Closing", href: "/crm/billing/cash-closing", icon: Coins, color: "text-[#D97706] bg-[#FEF3C7] [html[data-theme='dark']_&]:bg-[#241E1B] [html[data-theme='dark']_&]:text-[#DB9561]" },
+  { label: "Shop Expenses", href: "/crm/billing/expenses", icon: IndianRupee, color: "text-[#EA580C] bg-[#FFEDD5] [html[data-theme='dark']_&]:bg-[#241E1B] [html[data-theme='dark']_&]:text-[#CBBFB8]" },
+  { label: "Deposit Register", href: "/crm/billing/deposits", icon: Receipt, color: "text-[#059669] bg-[#D1FAE5] [html[data-theme='dark']_&]:bg-[#241E1B] [html[data-theme='dark']_&]:text-[#DB9561]" },
+  { label: "Financial Reports", href: "/crm/reports", icon: BarChart3, color: "text-[#4F46E5] bg-[#E0E7FF] [html[data-theme='dark']_&]:bg-[#241E1B] [html[data-theme='dark']_&]:text-[#CBBFB8]" },
+  { label: "Staff Accounts", href: "/crm/staff", icon: Shield, color: "text-[#E11D48] bg-[#FFE4E6] [html[data-theme='dark']_&]:bg-[#241E1B] [html[data-theme='dark']_&]:text-[#CBBFB8]" },
+  { label: "Store Settings", href: "/crm/settings", icon: Settings, color: "text-[#0284C7] bg-[#E0F2FE] [html[data-theme='dark']_&]:bg-[#241E1B] [html[data-theme='dark']_&]:text-[#CBBFB8]" },
 ];
 
 function NavLink({
@@ -84,14 +84,14 @@ function NavLink({
           className={cn(
             "w-11 h-11 rounded-xl flex items-center justify-center transition-all relative shrink-0",
             active
-              ? "bg-gradient-to-br from-[#FFF1F2] to-[#FCE7F3] text-[#9F1239] shadow-2xs ring-1.5 ring-[#BE123C]/35 scale-105"
-              : "text-[#5B5566] hover:bg-[#F5F2F8] hover:text-[#18141E] hover:scale-105"
+              ? "bg-accent-soft text-accent shadow-2xs ring-1.5 ring-accent/35 scale-105"
+              : "text-ink-soft hover:bg-subtle hover:text-ink hover:scale-105"
           )}
         >
           <span
             className={cn(
               "w-8 h-8 rounded-lg flex items-center justify-center transition-transform",
-              active ? "bg-[#BE123C] text-white shadow-xs" : color
+              active ? "bg-accent text-accent-fg shadow-xs" : color
             )}
           >
             <Icon strokeWidth={active ? 2.2 : 2} className="w-4 h-4" />
@@ -117,12 +117,12 @@ function NavLink({
       className={cn(
         "group relative flex items-center justify-between min-h-10 px-2.5 rounded-xl text-[13px] transition-all w-full min-w-0",
         active
-          ? "bg-gradient-to-r from-[#FFF1F2] via-[#FCE7F3] to-[#F3E8FF] text-[#9F1239] font-semibold shadow-2xs border border-[#FECDD3]/60"
-          : "text-[#5B5566] font-medium hover:bg-[#F5F2F8] hover:text-[#18141E]"
+          ? "bg-accent-soft text-accent font-semibold shadow-2xs border border-accent-border"
+          : "text-ink-soft font-medium hover:bg-subtle hover:text-ink"
       )}
     >
       <span className="flex items-center gap-2.5 min-w-0 truncate">
-        <span className={cn("w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-transform group-hover:scale-105", color)}>
+        <span className={cn("w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-transform group-hover:scale-105", active ? "bg-accent text-accent-fg" : color)}>
           <Icon strokeWidth={2} className="w-3.5 h-3.5" />
         </span>
         <span className="truncate">{label}</span>
@@ -131,7 +131,7 @@ function NavLink({
         <span
           className={cn(
             "num text-[10px] font-bold px-2 min-w-5 text-center py-0.5 rounded-full border shrink-0",
-            active ? "bg-[#BE123C] text-white border-[#BE123C]" : "bg-[#FFE4E6] text-[#E11D48] border-[#FECDD3]"
+            active ? "bg-accent text-accent-fg border-accent" : "btn-danger"
           )}
         >
           {badge}
@@ -161,13 +161,13 @@ export function CrmSidebar() {
   return (
     <aside
       className={cn(
-        "hidden lg:flex fixed top-0 bottom-0 left-0 bg-[#F2ECE5] [html[data-theme='dark']_&]:bg-[#171311] border-r border-[#E2DAD1] [html[data-theme='dark']_&]:border-[rgba(233,223,219,0.08)] flex-col z-30 select-none overflow-x-hidden min-w-0 transition-[width] duration-200 ease-in-out w-(--sidebar-w)"
+        "hidden lg:flex fixed top-0 bottom-0 left-0 bg-chrome border-r border-line flex-col z-30 select-none overflow-x-hidden min-w-0 transition-[width] duration-200 ease-in-out w-(--sidebar-w)"
       )}
     >
       {/* 1. BRAND HEADER BLOCK */}
       <div
         className={cn(
-          "h-16 border-b border-[#EBE6F0] flex items-center shrink-0 min-w-0 w-full",
+          "h-16 border-b border-line flex items-center shrink-0 min-w-0 w-full",
           isCollapsed ? "px-2 justify-center" : "px-3.5 justify-between"
         )}
       >
@@ -229,7 +229,7 @@ export function CrmSidebar() {
             href="/crm/bookings/new"
             aria-label="Create New Booking"
             title="Create New Booking"
-            className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#BE123C] to-[#E11D48] text-white flex items-center justify-center shadow-[0_4px_14px_rgba(190,18,60,0.35)] hover:scale-105 active:scale-95 transition-all shrink-0"
+            className="btn-primary w-11 h-11 rounded-2xl flex items-center justify-center hover:scale-105 active:scale-95 transition-all shrink-0"
           >
             <Plus className="w-5 h-5 stroke-[2.5]" />
           </Link>
@@ -237,7 +237,7 @@ export function CrmSidebar() {
           <Link
             href="/crm/bookings/new"
             title="Create New Booking"
-            className="w-full flex items-center justify-center gap-2 py-2.5 px-3 bg-gradient-to-r from-[#BE123C] to-[#E11D48] hover:from-[#9F1239] hover:to-[#BE123C] text-white font-semibold text-xs rounded-xl shadow-[0_4px_14px_rgba(190,18,60,0.25)] hover:shadow-[0_6px_18px_rgba(190,18,60,0.35)] active:scale-[0.99] transition-all min-w-0 truncate"
+            className="btn-primary w-full flex items-center justify-center gap-2 py-2.5 px-3 text-xs rounded-xl active:scale-[0.99] transition-all min-w-0 truncate"
           >
             <Plus className="w-4 h-4 stroke-[2.5] shrink-0" />
             <span className="truncate">Create New Booking</span>
@@ -328,7 +328,7 @@ export function CrmSidebar() {
       {/* 5. ACCOUNT + STUDIO FOOTER */}
       <div
         className={cn(
-          "border-t border-[#E2DAD1] [html[data-theme='dark']_&]:border-[rgba(233,223,219,0.08)] bg-[#EFE8DF]/80 [html[data-theme='dark']_&]:bg-[#171311] shrink-0 min-w-0 w-full overflow-hidden",
+          "border-t border-line bg-chrome shrink-0 min-w-0 w-full overflow-hidden",
           isCollapsed ? "p-2 space-y-2 flex flex-col items-center" : "p-3 space-y-2"
         )}
       >
@@ -359,19 +359,19 @@ export function CrmSidebar() {
               </button>
             </div>
           ) : (
-            <div className="p-2.5 bg-white rounded-xl border border-[#EBE6F0] shadow-2xs flex items-center justify-between gap-2 min-w-0 w-full">
+            <div className="p-2.5 bg-surface rounded-xl border border-line shadow-2xs flex items-center justify-between gap-2 min-w-0 w-full">
               <div className="flex items-center gap-2.5 min-w-0 truncate">
                 <div
                   className={cn(
                     "w-8 h-8 rounded-lg flex items-center justify-center shrink-0 shadow-2xs",
-                    isAdmin ? "bg-gradient-to-br from-[#BE123C] to-[#7C3AED] text-white" : "bg-[#5B5566] text-white"
+                    isAdmin ? "bg-accent text-accent-fg" : "bg-subtle text-ink-soft border border-line"
                   )}
                 >
                   {isAdmin ? <ShieldCheck className="w-4 h-4" /> : <User className="w-4 h-4" />}
                 </div>
                 <div className="min-w-0 truncate">
-                  <div className="text-xs font-semibold text-[#18141E] truncate leading-tight">{user.name}</div>
-                  <div className="num text-[10px] text-[#5B5566] capitalize leading-tight mt-0.5 truncate">
+                  <div className="text-xs font-semibold text-ink truncate leading-tight">{user.name}</div>
+                  <div className="num text-[10px] text-ink-soft capitalize leading-tight mt-0.5 truncate">
                     {user.role} · @{user.username}
                   </div>
                 </div>
@@ -381,7 +381,7 @@ export function CrmSidebar() {
                 onClick={logout}
                 title="Log out of CRM"
                 aria-label="Log out"
-                className="w-8 h-8 flex items-center justify-center text-[#8C8499] hover:text-[#E11D48] hover:bg-[#FFE4E6] rounded-lg shrink-0 transition-colors cursor-pointer"
+                className="w-8 h-8 flex items-center justify-center text-mute hover:text-accent hover:bg-accent-soft rounded-lg shrink-0 transition-colors cursor-pointer"
               >
                 <LogOut className="w-4 h-4" />
               </button>
@@ -391,7 +391,7 @@ export function CrmSidebar() {
           <Link
             href="/crm/login"
             className={cn(
-              "flex items-center justify-center bg-gradient-to-r from-[#BE123C] to-[#7C3AED] text-white font-semibold shadow-sm transition-all",
+              "btn-primary flex items-center justify-center transition-all",
               isCollapsed ? "w-10 h-10 rounded-xl text-xs mx-auto" : "w-full min-h-10 rounded-full text-xs"
             )}
             title="Staff Login"
@@ -401,9 +401,9 @@ export function CrmSidebar() {
         )}
 
         {!isCollapsed && (
-          <div className="px-3 py-1.5 bg-[#F5F2F8] rounded-lg text-[10.5px] text-[#5B5566] border border-[#EBE6F0] flex items-center justify-between min-w-0">
+          <div className="px-3 py-1.5 bg-subtle rounded-lg text-[10.5px] text-ink-soft border border-line flex items-center justify-between min-w-0">
             <span className="truncate">LIC Office Rd, Bargarh</span>
-            <span className="shrink-0 ml-2 text-[#8C8499]">Bargarh, Odisha</span>
+            <span className="shrink-0 ml-2 text-mute">Bargarh, Odisha</span>
           </div>
         )}
       </div>

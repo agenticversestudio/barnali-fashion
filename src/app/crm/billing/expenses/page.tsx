@@ -146,42 +146,42 @@ export default function ExpensesPage() {
 
         <button
           onClick={() => setShowAddModal(true)}
-          className="bg-plum hover:bg-plum-dark text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-xs flex items-center gap-2 transition-all self-start sm:self-auto cursor-pointer"
+          className="btn-primary text-xs px-4 py-2.5 rounded-xl flex items-center gap-2 transition-all self-start sm:self-auto cursor-pointer"
         >
-          <Plus className="w-4 h-4 text-gold-light" />
+          <Plus className="w-4 h-4" />
           <span>Record New Expense</span>
         </button>
       </div>
 
       {/* Top Banner KPI */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
-        <div className="bg-white p-5 rounded-2xl border border-line-soft shadow-xs">
-          <div className="text-[#8C8499] font-semibold uppercase text-[10px]">
+        <div className="bg-surface p-5 rounded-2xl border border-line-soft shadow-xs">
+          <div className="text-mute font-semibold uppercase text-[10px]">
             Total Expenses ({filteredExpenses.length})
           </div>
-          <div className="text-2xl font-bold text-[#18141E] mt-1 font-mono">{formatINR(totalExpense)}</div>
-          <div className="text-[#5B5566] text-[11px] mt-1">Based on current filter view</div>
+          <div className="text-2xl kpi-num text-ink mt-1">{formatINR(totalExpense)}</div>
+          <div className="text-ink-soft text-[11px] mt-1">Based on current filter view</div>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-line-soft shadow-xs">
-          <div className="text-[#8C8499] font-semibold uppercase text-[10px]">
+        <div className="bg-surface p-5 rounded-2xl border border-line-soft shadow-xs">
+          <div className="text-mute font-semibold uppercase text-[10px]">
             Cash Drawer Outflow
           </div>
-          <div className="text-2xl font-bold text-amber-700 mt-1 font-mono">{formatINR(cashExpense)}</div>
-          <div className="text-[#5B5566] text-[11px] mt-1">Directly deducted from cash drawer</div>
+          <div className="text-2xl kpi-num text-amber-700 [html[data-theme='dark']_&]:text-[#DB9561] mt-1">{formatINR(cashExpense)}</div>
+          <div className="text-ink-soft text-[11px] mt-1">Directly deducted from cash drawer</div>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-line-soft shadow-xs">
-          <div className="text-[#8C8499] font-semibold uppercase text-[10px]">
+        <div className="bg-surface p-5 rounded-2xl border border-line-soft shadow-xs">
+          <div className="text-mute font-semibold uppercase text-[10px]">
             UPI / Bank Outflow
           </div>
-          <div className="text-2xl font-bold text-blue-700 mt-1 font-mono">{formatINR(upiExpense)}</div>
-          <div className="text-[#5B5566] text-[11px] mt-1">Direct digital vendor payments</div>
+          <div className="text-2xl kpi-num text-blue-700 [html[data-theme='dark']_&]:text-[#9CB9CF] mt-1">{formatINR(upiExpense)}</div>
+          <div className="text-ink-soft text-[11px] mt-1">Direct digital vendor payments</div>
         </div>
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="bg-white rounded-2xl border border-line-soft p-4 shadow-xs flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 text-xs">
+      <div className="bg-surface rounded-2xl border border-line-soft p-4 shadow-xs flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 text-xs">
         <div className="flex-1 relative">
           <Search className="w-4 h-4 text-[#8C8499] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
