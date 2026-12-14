@@ -14,14 +14,14 @@ export function CrmLayoutShell({ children }: { children: React.ReactNode }) {
   // It must NOT inherit the CRM sidebar, header, bottom nav, or the lg:pl left offset.
   if (isLoginPage) {
     return (
-      <div className="min-h-screen bg-[#F8F6FA] font-sans text-[#18141E] antialiased selection:bg-[#BE123C] selection:text-white">
+      <div className="min-h-screen bg-ivory font-sans text-ink antialiased selection:bg-[#BC3B31] selection:text-white">
         {children}
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-transparent flex flex-col font-sans text-[#18141E] antialiased selection:bg-[#BE123C] selection:text-white overflow-x-hidden min-w-0">
+    <div className="min-h-screen bg-transparent flex flex-col font-sans text-ink antialiased selection:bg-[#BC3B31] selection:text-white overflow-x-hidden min-w-0">
       {/* Desktop Sidebar: Only rendered on authenticated CRM pages at lg: (1024px+) */}
       <Suspense fallback={<div className="bg-white/85 backdrop-blur-xl fixed inset-y-0 left-0 hidden lg:block w-(--sidebar-w) border-r border-[#EBE6F0]" />}>
         <CrmSidebar />

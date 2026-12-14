@@ -7,7 +7,7 @@ export default function CrmLayout({ children }: { children: React.ReactNode }) {
   return (
     <AuthProvider>
       <SidebarProvider>
-        <Suspense fallback={<div className="min-h-screen bg-[#F8F6FA]">{children}</div>}>
+        <Suspense fallback={<div className="min-h-screen bg-ivory">{children}</div>}>
           <CrmLayoutShell>{children}</CrmLayoutShell>
         </Suspense>
       </SidebarProvider>

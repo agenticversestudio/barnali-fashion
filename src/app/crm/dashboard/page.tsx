@@ -307,7 +307,7 @@ export default function DashboardPage() {
 
         {/* Right 1/3: Hero Spotlight Card */}
         <section
-          className="rounded-[20px] bg-gradient-to-br from-[#881337] via-[#9F1239] to-[#6D28D9] text-white p-5 flex flex-col justify-between shadow-[0_12px_30px_-6px_rgba(136,19,55,0.4)] relative overflow-hidden"
+          className="rounded-[20px] bg-gradient-to-br from-[#881337] via-[#9F1239] to-[#6D28D9] [html[data-theme='dark']_&]:from-[#58211A] [html[data-theme='dark']_&]:via-[#351815] [html[data-theme='dark']_&]:to-[#1C1614] [html[data-theme='dark']_&]:border [html[data-theme='dark']_&]:border-[#DB9561]/20 text-white p-5 flex flex-col justify-between shadow-[0_12px_30px_-6px_rgba(136,19,55,0.4)] relative overflow-hidden"
           aria-label="Studio spotlight"
         >
           <div className="flex items-start justify-between gap-3">

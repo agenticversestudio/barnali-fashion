@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
+import { ThemeProvider } from "@/context/ThemeContext";
 import "./globals.css";
 
 // Unified parent UI & numeral font: Plus Jakarta Sans. Boutique monogram accent: Playfair Display.
@@ -48,15 +49,15 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <head>
-        {/* Runs before first paint: sets the sidebar width from the saved choice (or viewport default) so a refresh never flashes a wrong or blank rail. Mirrors SidebarContext. */}
+        {/* Runs before first paint: sets theme and sidebar width from saved choice so a refresh never flashes. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var s=null;try{s=localStorage.getItem('bf_sidebar_collapsed')}catch(e){}var w=window.innerWidth;var c=s!==null?s==='true':(w>=1024&&w<1280);document.documentElement.dataset.sidebar=c?'collapsed':'expanded'}catch(e){}})();`,
+            __html: `(function(){try{var t=null;try{t=localStorage.getItem('bf_theme')}catch(e){}if(t!=='dark'&&t!=='light'){t='light'}document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t;var s=null;try{s=localStorage.getItem('bf_sidebar_collapsed')}catch(e){}var w=window.innerWidth;var c=s!==null?s==='true':(w>=1024&&w<1280);document.documentElement.dataset.sidebar=c?'collapsed':'expanded'}catch(e){}})();`,
           }}
         />
       </head>
       <body className="min-h-full flex flex-col">
-        {children}
+        <ThemeProvider>{children}</ThemeProvider>
         <script
           dangerouslySetInnerHTML={{
             __html: `

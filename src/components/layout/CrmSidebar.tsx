@@ -24,6 +24,7 @@ import {
   Plus,
 } from "lucide-react";
 import { BrandMark } from "@/components/ui/BrandMark";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/context/AuthContext";
 import { useSidebar } from "@/context/SidebarContext";
@@ -331,6 +332,7 @@ export function CrmSidebar() {
           isCollapsed ? "p-2 space-y-2 flex flex-col items-center" : "p-3 space-y-2"
         )}
       >
+        <ThemeToggle variant={isCollapsed ? "icon" : "pill"} className={isCollapsed ? "w-9 h-9" : ""} />
         {user ? (
           isCollapsed ? (
             <div className="flex flex-col items-center gap-2 w-full min-w-0">

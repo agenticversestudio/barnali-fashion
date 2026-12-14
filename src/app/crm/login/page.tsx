@@ -24,6 +24,7 @@ import { authApi } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { cn } from "@/lib/utils";
 import { BrandMark } from "@/components/ui/BrandMark";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
 function LoginContent() {
   const router = useRouter();
@@ -88,7 +89,10 @@ function LoginContent() {
           </div>
         </div>
 
-        <span className="text-[11px] font-semibold text-[#5B5566] tracking-wide">Staff Sign In</span>
+        <div className="flex items-center gap-3">
+          <ThemeToggle variant="icon" className="w-9 h-9" />
+          <span className="text-[11px] font-semibold text-[#5B5566] tracking-wide">Staff Sign In</span>
+        </div>
       </header>
 
       {/* Main Container: Centered on mobile/tablet, 2-Column Split on Desktop */}

@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { BrandMark } from "@/components/ui/BrandMark";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { usePathname, useRouter } from "next/navigation";
 import {
   Bell,
@@ -197,6 +198,7 @@ export function CrmHeader() {
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
+            <ThemeToggle variant="icon" />
             <button
               onClick={() => setShowSearchModal(true)}
               className="w-10 h-10 rounded-full bg-white/90 hover:bg-[#F5F2F8] border border-[#E8E2F0] text-[#5B5566] flex items-center justify-center shadow-xs"
@@ -247,6 +249,7 @@ export function CrmHeader() {
           </div>
 
           <div className="flex items-center gap-2.5 shrink-0">
+            <ThemeToggle variant="icon" />
             <div className="relative">
               <button
                 type="button"
