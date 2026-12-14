@@ -294,7 +294,7 @@ export default function SettingsPage() {
                     setLogoError("");
                     setShopLogo("");
                   }}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-line bg-white hover:bg-rose-50 hover:border-rose-200 text-[#5B5566] hover:text-rose-700 font-semibold transition-colors disabled:opacity-45 disabled:pointer-events-none"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-line bg-white hover:bg-rose-50 hover:border-rose-200 text-[#5B5566] hover:text-rose-700 [html[data-theme='dark']_&]:bg-[#58211A]/25 [html[data-theme='dark']_&]:border-[#BC3B31]/35 [html[data-theme='dark']_&]:text-[#E49D97] [html[data-theme='dark']_&]:hover:bg-[#58211A]/45 font-semibold transition-colors disabled:opacity-45 disabled:pointer-events-none"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>Reset to Default (BF)</span>
@@ -476,7 +476,7 @@ export default function SettingsPage() {
                 type="button"
                 onClick={handleManualSync}
                 disabled={syncing}
-                className="bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 text-white font-bold px-4 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer self-start sm:self-auto"
+                className="bg-emerald-700 hover:bg-emerald-800 [html[data-theme='dark']_&]:bg-[#241E1B] [html[data-theme='dark']_&]:hover:bg-[#2C2420] [html[data-theme='dark']_&]:text-[#8FC0A3] [html[data-theme='dark']_&]:border [html[data-theme='dark']_&]:border-[rgba(143,192,163,0.3)] disabled:opacity-50 text-white font-bold px-4 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer self-start sm:self-auto"
               >
                 {syncing ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />

@@ -150,7 +150,7 @@ export function BrandMark({
       <div
         className={cn(
           sizeClass,
-          "bg-plum text-gold-light flex items-center justify-center font-display font-bold text-xs shrink-0 ring-1 ring-gold/40 shadow-xs",
+          "bg-[#9F1239] text-[#FDE68A] [html[data-theme='dark']_&]:bg-[#241E1B] [html[data-theme='dark']_&]:text-[#DB9561] [html[data-theme='dark']_&]:ring-[rgba(219,149,97,0.3)] flex items-center justify-center font-display font-bold text-xs shrink-0 ring-1 ring-gold/40 shadow-xs",
           className
         )}
       >

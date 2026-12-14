@@ -161,7 +161,7 @@ export function CrmSidebar() {
   return (
     <aside
       className={cn(
-        "hidden lg:flex fixed top-0 bottom-0 left-0 bg-white/95 backdrop-blur-xl border-r border-[#EBE6F0] flex-col z-30 select-none overflow-x-hidden min-w-0 transition-[width] duration-200 ease-in-out w-(--sidebar-w)"
+        "hidden lg:flex fixed top-0 bottom-0 left-0 bg-[#F2ECE5] [html[data-theme='dark']_&]:bg-[#171311] border-r border-[#E2DAD1] [html[data-theme='dark']_&]:border-[rgba(233,223,219,0.08)] flex-col z-30 select-none overflow-x-hidden min-w-0 transition-[width] duration-200 ease-in-out w-(--sidebar-w)"
       )}
     >
       {/* 1. BRAND HEADER BLOCK */}
@@ -328,7 +328,7 @@ export function CrmSidebar() {
       {/* 5. ACCOUNT + STUDIO FOOTER */}
       <div
         className={cn(
-          "border-t border-[#EBE6F0] bg-white/80 shrink-0 min-w-0 w-full overflow-hidden",
+          "border-t border-[#E2DAD1] [html[data-theme='dark']_&]:border-[rgba(233,223,219,0.08)] bg-[#EFE8DF]/80 [html[data-theme='dark']_&]:bg-[#171311] shrink-0 min-w-0 w-full overflow-hidden",
           isCollapsed ? "p-2 space-y-2 flex flex-col items-center" : "p-3 space-y-2"
         )}
       >

@@ -176,7 +176,7 @@ export function CrmHeader() {
 
   return (
     <>
-      <header className="h-16 bg-white/75 backdrop-blur-xl border-b border-[#E8E2F0] px-3.5 md:px-6 flex items-center justify-between sticky top-0 z-30 select-none">
+      <header className="h-16 bg-[#F2ECE5]/90 [html[data-theme='dark']_&]:bg-[#171311]/95 backdrop-blur-xl border-b border-[#E2DAD1] [html[data-theme='dark']_&]:border-[rgba(233,223,219,0.08)] px-3.5 md:px-6 flex items-center justify-between sticky top-0 z-30 select-none">
         {/* MOBILE (< 768px): menu, mark + page title, search, alerts */}
         <div className="flex md:hidden items-center justify-between w-full gap-2">
           <div className="flex items-center gap-2 min-w-0">
