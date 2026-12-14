@@ -30,7 +30,7 @@ export function MobileBottomNav() {
   return (
     <nav
       aria-label="Main"
-      className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/85 backdrop-blur-xl border-t border-[#EBE6F0] shadow-[0_-4px_20px_rgba(30,20,45,0.06)] select-none"
+      className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-chrome/95 backdrop-blur-xl border-t border-line shadow-[0_-4px_20px_rgba(30,20,45,0.06)] select-none"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
       <div className="h-16 flex items-stretch justify-around">
@@ -46,10 +46,10 @@ export function MobileBottomNav() {
               aria-current={active ? "page" : undefined}
               className={cn(
                 "relative flex-1 min-h-11 flex flex-col items-center justify-center gap-1 transition-colors",
-                active ? "text-[#BE123C]" : "text-[#8C8499] active:text-[#18141E]"
+                active ? "text-accent" : "text-mute active:text-ink"
               )}
             >
-              {active && <span className="absolute top-0 left-1/2 -translate-x-1/2 h-[3px] w-8 rounded-b-full bg-gradient-to-r from-[#BE123C] to-[#7C3AED]" />}
+              {active && <span className="absolute top-0 left-1/2 -translate-x-1/2 h-[3px] w-8 rounded-b-full bg-accent" />}
               <span className="relative">
                 <Icon className={cn("w-[22px] h-[22px]", active ? "stroke-[2.2]" : "stroke-[1.75]")} />
                 {badge !== undefined && (

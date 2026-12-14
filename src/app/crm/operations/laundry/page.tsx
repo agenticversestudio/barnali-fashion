@@ -219,9 +219,9 @@ export default function StitchingAndDryCleanPage() {
 
         <button
           onClick={() => setShowCreateModal(true)}
-          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-11 bg-gradient-to-r from-[#BE123C] to-[#7C3AED] hover:from-[#9F1239] hover:to-[#6D28D9] text-white text-sm font-medium rounded-full shadow-[0_6px_18px_-3px_rgba(190,18,60,0.35)] transition-all shrink-0"
+          className="btn-primary inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-11 text-sm rounded-full transition-all shrink-0 cursor-pointer"
         >
-          <Plus className="w-4 h-4 text-white" />
+          <Plus className="w-4 h-4" />
           <span>Dispatch New Job</span>
         </button>
       </div>

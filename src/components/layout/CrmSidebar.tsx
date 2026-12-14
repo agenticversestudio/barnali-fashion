@@ -341,7 +341,7 @@ export function CrmSidebar() {
                 title={`${user.name} (${user.role} · @${user.username})`}
                 className={cn(
                   "w-10 h-10 rounded-xl flex items-center justify-center shadow-2xs font-bold text-white text-xs cursor-default shrink-0",
-                  isAdmin ? "bg-gradient-to-br from-[#BE123C] to-[#7C3AED]" : "bg-[#5B5566]"
+                  isAdmin ? "bg-accent text-accent-fg" : "bg-subtle text-ink-soft border border-line"
                 )}
               >
                 {isAdmin ? <ShieldCheck className="w-5 h-5" /> : <User className="w-5 h-5" />}

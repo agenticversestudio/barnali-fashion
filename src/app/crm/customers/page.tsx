@@ -289,7 +289,7 @@ function CustomersContent() {
             action={
               <button
                 onClick={() => setShowAddModal(true)}
-                className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-gradient-to-r from-[#BE123C] to-[#7C3AED] text-white rounded-full text-xs font-semibold shadow-md"
+                className="btn-primary inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full text-xs cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 Add New Customer

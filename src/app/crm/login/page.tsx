@@ -287,7 +287,7 @@ function LoginContent() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full min-h-[48px] sm:min-h-[50px] bg-gradient-to-r from-[#BE123C] via-[#9F1239] to-[#7C3AED] hover:from-[#9F1239] hover:to-[#6D28D9] disabled:opacity-75 text-white font-semibold rounded-xl text-xs sm:text-sm shadow-md shadow-[#BE123C]/20 transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99]"
+                  className="btn-primary w-full min-h-[48px] sm:min-h-[50px] disabled:opacity-75 rounded-xl text-xs sm:text-sm transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99]"
                 >
                   {loading ? (
                     <>

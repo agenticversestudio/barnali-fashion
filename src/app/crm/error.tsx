@@ -38,7 +38,7 @@ export default function CrmError({
         <div className="flex items-center gap-3 pt-2">
           <button
             onClick={() => reset()}
-            className="flex-1 min-h-11 rounded-xl bg-gradient-to-r from-[#BE123C] to-[#7C3AED] hover:opacity-95 text-white font-semibold text-xs flex items-center justify-center gap-2 shadow-sm cursor-pointer transition-all"
+            className="btn-primary flex-1 min-h-11 rounded-xl text-xs flex items-center justify-center gap-2 cursor-pointer transition-all"
           >
             <RotateCcw className="w-4 h-4" />
             <span>Try Again</span>
