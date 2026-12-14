@@ -190,28 +190,20 @@ export function CrmHeader() {
   return (
     <>
       <header className="h-16 bg-chrome/95 backdrop-blur-xl border-b border-line px-3.5 md:px-6 flex items-center justify-between sticky top-0 z-30 select-none">
-        {/* MOBILE (< 768px): menu, mark + page title, search, alerts */}
-        <div className="flex md:hidden items-center justify-between w-full gap-2">
-          <div className="flex items-center gap-2 min-w-0">
+        {/* MOBILE (< 768px): menu + crisp title on left, Search + Bell only on right */}
+        <div className="flex md:hidden items-center justify-between w-full gap-2 min-w-0">
+          <div className="flex items-center gap-2 min-w-0 flex-1">
             <button
               onClick={() => setShowMobileDrawer(true)}
-              className="w-10 h-10 -ml-1.5 rounded-xl text-[#5B5566] hover:bg-[#F5F2F8] flex items-center justify-center shrink-0"
+              className="w-10 h-10 -ml-1.5 rounded-xl text-ink-soft hover:bg-subtle flex items-center justify-center shrink-0"
               aria-label="Open navigation menu"
             >
               <Menu className="w-5 h-5" />
             </button>
-            <Link
-              href="/crm/dashboard"
-              aria-label="Barnali Fashion home"
-              className="shrink-0"
-            >
-              <BrandMark variant="header" size="sm" />
-            </Link>
-            <h1 className="page-title text-[17px] text-ink truncate">{getPageTitle()}</h1>
+            <h1 className="page-title text-[16px] text-ink leading-tight truncate">{getPageTitle()}</h1>
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
-            <ThemeToggle variant="icon" />
             <button
               onClick={() => setShowSearchModal(true)}
               className="w-10 h-10 rounded-full bg-surface hover:bg-subtle border border-line text-ink-soft flex items-center justify-center shadow-xs"

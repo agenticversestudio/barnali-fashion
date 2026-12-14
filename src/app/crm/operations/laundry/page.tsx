@@ -228,16 +228,16 @@ export default function StitchingAndDryCleanPage() {
 
       {/* Summary tiles (currently-out jobs) */}
       {!loading && (
-        <div className="grid grid-cols-3 gap-2 sm:gap-3 items-stretch">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 items-stretch">
           <StatCard label="At vendors" value={outJobs.length} hint="pieces out" icon={Sparkles} tone="violet" />
           <StatCard label="Overdue" value={overdueCount} hint="past due" icon={AlertTriangle} tone="rose" />
-          <StatCard label="Pending cost" value={formatINR(outCost)} hint="estimated" icon={Scissors} tone="amber" />
+          <StatCard label="Pending cost" value={formatINR(outCost)} hint="estimated" icon={Scissors} tone="amber" className="col-span-2 sm:col-span-1" />
         </div>
       )}
 
       {/* Filter tabs */}
       <div className="surface p-3.5 md:p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-1.5 overflow-x-auto text-xs no-scrollbar">
+        <div className="flex flex-wrap items-center gap-1.5 text-xs">
           {[
             { id: "ALL", label: "All Care" },
             { id: "DRY_CLEAN", label: "Dry Cleaning" },

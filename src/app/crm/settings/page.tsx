@@ -23,6 +23,7 @@ import { useAuth } from "@/context/AuthContext";
 import { formatDate } from "@/lib/utils";
 import { notify } from "@/lib/notify";
 import { BrandMark, emitSettingsUpdated } from "@/components/ui/BrandMark";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
 const MAX_LOGO_BYTES = 2 * 1024 * 1024;
 const ALLOWED_LOGO_TYPES = new Set([
@@ -231,15 +232,20 @@ export default function SettingsPage() {
 
   return (
     <div className="max-w-4xl mx-auto space-y-6 text-xs">
-      <div>
-        <div className="flex items-center gap-2 text-xs text-gold-dark font-semibold uppercase tracking-wider mb-1">
-          <Settings className="w-4 h-4 text-plum" />
-          <span>Operational Parameters &amp; Configuration</span>
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <div className="flex items-center gap-2 text-xs text-gold-dark font-semibold uppercase tracking-wider mb-1">
+            <Settings className="w-4 h-4 text-plum" />
+            <span>Operational Parameters &amp; Configuration</span>
+          </div>
+          <h1 className="text-2xl page-title">Business Settings</h1>
+          <p className="text-xs text-ink-soft mt-0.5">
+            Manage store location profile, buffer turnaround days, late fee policies, and Google Sheets sync.
+          </p>
         </div>
-        <h1 className="text-2xl page-title">Business Settings</h1>
-        <p className="text-xs text-[#5B5566] mt-0.5">
-          Manage store location profile, buffer turnaround days, late fee policies, and Google Sheets sync.
-        </p>
+        <div className="sm:w-48 shrink-0">
+          <ThemeToggle variant="pill" />
+        </div>
       </div>
 
       <form onSubmit={handleSave} className="space-y-6">
