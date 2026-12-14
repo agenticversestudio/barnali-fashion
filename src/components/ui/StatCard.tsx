@@ -33,13 +33,19 @@ export function StatCard({ label, value, hint, icon: Icon, tone = "gold", href, 
       <div className="flex items-center justify-between gap-2">
         <span className="text-[11px] font-semibold tracking-wide text-[#5B5566] leading-tight">{label}</span>
         {Icon && (
-          <span className={cn("w-8 h-8 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0", t.chip)}>
+          <span
+            className={cn(
+              "w-8 h-8 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0",
+              t.chip,
+              "[html[data-theme='dark']_&]:bg-[#241C19] [html[data-theme='dark']_&]:text-[#D49464] [html[data-theme='dark']_&]:border [html[data-theme='dark']_&]:border-[rgba(233,223,219,0.09)]"
+            )}
+          >
             <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
           </span>
         )}
       </div>
-      <div className={cn("text-2xl sm:text-[32px] mt-2.5 kpi-num whitespace-nowrap", t.value)}>{value}</div>
-      {hint && <span className={cn("text-[11px] font-medium mt-2 block leading-snug", t.hint)}>{hint}</span>}
+      <div className={cn("text-2xl sm:text-[32px] mt-2.5 kpi-num whitespace-nowrap", t.value, "[html[data-theme='dark']_&]:text-[#EDE4DF]")}>{value}</div>
+      {hint && <span className={cn("text-[11px] font-medium mt-2 block leading-snug", t.hint, "[html[data-theme='dark']_&]:text-[#A8978E]")}>{hint}</span>}
     </>
   );
   const cls = cn(
