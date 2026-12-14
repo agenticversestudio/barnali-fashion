@@ -121,7 +121,7 @@ export default function AvailabilityCalendarPage() {
   return (
     <div className="space-y-4 md:space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 md:p-6 rounded-2xl border border-line shadow-2xs">
+      <div className="surface p-4 md:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
             <h1 className="page-title text-xl md:text-2xl">
@@ -158,44 +158,45 @@ export default function AvailabilityCalendarPage() {
         </div>
       </div>
 
-      {/* Categories Filter Strip */}
-      <div className="bg-white p-3 md:p-4 rounded-2xl border border-line shadow-2xs flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-        {categories.map((c) => (
-          <button
-            key={c}
-            onClick={() => setSelectedCategory(c)}
-            className={`px-3.5 min-h-10 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition-colors shrink-0 ${
-              selectedCategory === c
-                ? "bg-plum text-white font-semibold"
-                : "bg-stone-50 hover:bg-stone-100 text-stone-600 border border-stone-200/80"
-            }`}
-          >
-            {c === "ALL" ? "All Categories" : c}
-          </button>
-        ))}
+      {/* Categories Filter Strip with Right-Edge Fade Mask */}
+      <div className="surface p-3 md:p-4 relative overflow-hidden">
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pr-10">
+          {categories.map((c) => (
+            <button
+              key={c}
+              onClick={() => setSelectedCategory(c)}
+              className={`px-4 min-h-10 py-2 rounded-full text-xs font-medium whitespace-nowrap transition-all shrink-0 border cursor-pointer ${
+                selectedCategory === c
+                  ? "btn-primary border-transparent"
+                  : "bg-subtle hover:bg-subtle-hover text-ink-soft border-line"
+              }`}
+            >
+              {c === "ALL" ? "All Categories" : c}
+            </button>
+          ))}
+        </div>
+        <div className="pointer-events-none absolute right-0 top-0 bottom-0 w-12 bg-gradient-to-l from-surface via-surface/85 to-transparent" />
       </div>
 
       {/* Legend */}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] text-ink-soft px-1" aria-label="Calendar legend">
-        <span className="inline-flex items-center gap-1.5"><span className="w-3.5 h-3.5 rounded bg-amber-500/80" />Booked (confirmed)</span>
-        <span className="inline-flex items-center gap-1.5"><span className="w-3.5 h-3.5 rounded bg-blue-500/80" />Out on rent</span>
-        <span className="inline-flex items-center gap-1.5"><span className="w-3.5 h-3.5 rounded bg-stone-300" />Care / repair / retired</span>
-        <span className="inline-flex items-center gap-1.5"><span className="w-3.5 h-3.5 rounded border border-line bg-white" />Free</span>
+        <span className="inline-flex items-center gap-1.5"><span className="w-3 h-3 rounded-full bg-amber-500/80 [html[data-theme='dark']_&]:bg-[#E69D63] [html[data-theme='dark']_&]:shadow-[0_0_8px_rgba(230,157,99,0.5)]" />Booked (confirmed)</span>
+        <span className="inline-flex items-center gap-1.5"><span className="w-3 h-3 rounded-full bg-blue-500/80 [html[data-theme='dark']_&]:bg-[#60A5FA] [html[data-theme='dark']_&]:shadow-[0_0_8px_rgba(96,165,250,0.45)]" />Out on rent</span>
+        <span className="inline-flex items-center gap-1.5"><span className="w-3 h-3 rounded-full bg-stone-300 [html[data-theme='dark']_&]:bg-[#6E635C]" />Care / repair / retired</span>
+        <span className="inline-flex items-center gap-1.5"><span className="w-3 h-3 rounded-full border border-line bg-surface" />Free</span>
         <span className="text-mute">Tap any cell for details.</span>
       </div>
 
       {/* Main Sticky Calendar Matrix */}
       {loading ? (
-        <div className="bg-white rounded-2xl border border-line p-12 text-center">
-          <Loader2 className="w-6 h-6 animate-spin text-plum mx-auto mb-2" />
-          <div className="text-xs text-stone-500">Computing 30-day availability matrix from database...</div>
+        <div className="surface p-12 text-center">
+          <Loader2 className="w-6 h-6 animate-spin text-accent mx-auto mb-2" />
+          <div className="text-xs text-mute">Computing 30-day availability matrix from database...</div>
         </div>
       ) : rows.length === 0 ? (
-        <div className="surface">
-          <EmptyState title="No costumes found for this category" hint="Pick another category to see its availability." />
-        </div>
+        <EmptyState title="No costumes found for this category" hint="Pick another category to see its availability." />
       ) : (
-        <div className="bg-white rounded-2xl border border-line shadow-2xs overflow-hidden">
+        <div className="surface overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
               <thead>

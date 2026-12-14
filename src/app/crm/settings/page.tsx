@@ -244,7 +244,7 @@ export default function SettingsPage() {
 
       <form onSubmit={handleSave} className="space-y-6">
         {/* Business Logo & Brand Identity */}
-        <div className="bg-surface rounded-2xl border border-line-soft p-6 shadow-xs space-y-4">
+        <div className="surface p-6 space-y-4">
           <div className="font-bold text-ink text-sm pb-2 border-b border-line-soft flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <ImageIcon className="w-4 h-4 text-accent" />
@@ -312,7 +312,7 @@ export default function SettingsPage() {
         </div>
 
         {/* Store Location Profile */}
-        <div className="bg-white rounded-2xl border border-line-soft p-6 shadow-xs space-y-4">
+        <div className="surface p-6 space-y-4">
           <div className="font-bold text-[#18141E] text-sm pb-2 border-b border-line-soft flex items-center gap-2">
             <Building2 className="w-4 h-4 text-gold" />
             <span>Store Profile &amp; Invoice Header</span>
@@ -439,7 +439,7 @@ export default function SettingsPage() {
       </form>
 
       {/* Google Sheets Sync & Disaster Recovery */}
-      <div className="bg-surface rounded-2xl border border-line-soft p-6 shadow-xs space-y-4">
+      <div className="surface p-6 space-y-4">
         <div className="font-bold text-ink text-sm pb-2 border-b border-line-soft flex items-center justify-between">
           <div className="flex items-center gap-2">
             <FileSpreadsheet className="w-4 h-4 text-emerald-700 [html[data-theme='dark']_&]:text-[#8FC0A3]" />
@@ -491,29 +491,29 @@ export default function SettingsPage() {
       </div>
 
       {/* Database & Infrastructure Specifications */}
-      <div className="bg-white rounded-2xl border border-line-soft p-6 shadow-xs space-y-3">
-        <div className="font-bold text-[#18141E] text-sm pb-2 border-b border-line-soft flex items-center gap-2">
-          <Database className="w-4 h-4 text-gold" />
+      <div className="surface p-6 space-y-3">
+        <div className="font-bold text-ink text-sm pb-2 border-b border-line-soft flex items-center gap-2">
+          <Database className="w-4 h-4 text-accent" />
           <span>Cloud Infrastructure &amp; Architecture</span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-[11px]">
-          <div className="p-3 bg-ivory rounded-xl border border-line">
-            <div className="text-[#8C8499] font-semibold uppercase text-[9px]">Primary Database</div>
-            <div className="font-bold text-[#18141E] mt-0.5">Turso Edge SQLite</div>
-            <div className="text-[#5B5566] text-[10px]">Region: AWS Mumbai (bom1)</div>
+          <div className="p-3 bg-subtle rounded-xl border border-line">
+            <div className="text-mute font-semibold uppercase text-[9px]">Primary Database</div>
+            <div className="font-bold text-ink mt-0.5">Turso Edge SQLite</div>
+            <div className="text-ink-soft text-[10px]">Region: AWS Mumbai (bom1)</div>
           </div>
 
-          <div className="p-3 bg-ivory rounded-xl border border-line">
-            <div className="text-[#8C8499] font-semibold uppercase text-[9px]">Application Runtime</div>
-            <div className="font-bold text-[#18141E] mt-0.5">Next.js 16 (Node.js)</div>
-            <div className="text-[#5B5566] text-[10px]">Managed Cloud Runtime</div>
+          <div className="p-3 bg-subtle rounded-xl border border-line">
+            <div className="text-mute font-semibold uppercase text-[9px]">Application Runtime</div>
+            <div className="font-bold text-ink mt-0.5">Next.js 16 (Node.js)</div>
+            <div className="text-ink-soft text-[10px]">Managed Cloud Runtime</div>
           </div>
 
-          <div className="p-3 bg-ivory rounded-xl border border-line">
-            <div className="text-[#8C8499] font-semibold uppercase text-[9px]">Concurrency Protection</div>
-            <div className="font-bold text-[#18141E] mt-0.5">SQL Trigger Locks</div>
-            <div className="text-[#5B5566] text-[10px]">Zero double booking guarantee</div>
+          <div className="p-3 bg-subtle rounded-xl border border-line">
+            <div className="text-mute font-semibold uppercase text-[9px]">Concurrency Protection</div>
+            <div className="font-bold text-ink mt-0.5">SQL Trigger Locks</div>
+            <div className="text-ink-soft text-[10px]">Zero double booking guarantee</div>
           </div>
         </div>
       </div>

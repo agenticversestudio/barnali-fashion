@@ -248,10 +248,10 @@ export default function StitchingAndDryCleanPage() {
               key={tab.id}
               onClick={() => setActiveTab(tab.id as any)}
               aria-pressed={activeTab === tab.id}
-              className={`px-4 min-h-10 rounded-full text-xs whitespace-nowrap transition-colors shrink-0 border ${
+              className={`px-4 min-h-10 rounded-full text-xs whitespace-nowrap transition-all shrink-0 border cursor-pointer ${
                 activeTab === tab.id
-                  ? "bg-plum text-white font-semibold border-plum"
-                  : "bg-white text-ink-soft font-medium hover:bg-ivory-deep border-line"
+                  ? "btn-primary border-transparent"
+                  : "bg-subtle text-ink-soft font-medium hover:bg-subtle-hover border-line"
               }`}
             >
               {tab.label}
@@ -259,12 +259,12 @@ export default function StitchingAndDryCleanPage() {
           ))}
         </div>
 
-        <div className="flex items-center bg-ivory-deep p-1 rounded-xl border border-line text-xs shrink-0" role="group" aria-label="Job status">
+        <div className="flex items-center bg-subtle p-1 rounded-full border border-line text-xs shrink-0" role="group" aria-label="Job status">
           <button
             onClick={() => setStatusFilter("OUT")}
             aria-pressed={statusFilter === "OUT"}
-            className={`px-4 min-h-10 rounded-lg font-semibold transition-colors ${
-              statusFilter === "OUT" ? "bg-white text-plum shadow-2xs" : "text-mute hover:text-ink"
+            className={`px-4 min-h-10 rounded-full font-semibold transition-colors cursor-pointer ${
+              statusFilter === "OUT" ? "bg-surface text-accent shadow-2xs border border-line" : "text-mute hover:text-ink"
             }`}
           >
             Currently Out ({outJobs.length})

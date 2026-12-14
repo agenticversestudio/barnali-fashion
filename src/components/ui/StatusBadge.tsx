@@ -18,8 +18,8 @@ export function StatusBadge({ status, className, showDot = true }: StatusBadgePr
     case "COMPLETED":
     case "FULLY_REFUNDED":
     case "PAID":
-      colorStyle = "bg-emerald-50/95 text-emerald-700 border-emerald-200 [html[data-theme='dark']_&]:bg-[#8FC0A3]/12 [html[data-theme='dark']_&]:text-[#8FC0A3] [html[data-theme='dark']_&]:border-[#8FC0A3]/25 font-semibold";
-      dotColor = "bg-emerald-600 [html[data-theme='dark']_&]:bg-[#8FC0A3]";
+      colorStyle = "bg-emerald-50/95 text-emerald-700 border-emerald-200 [html[data-theme='dark']_&]:bg-[#34D399]/12 [html[data-theme='dark']_&]:text-[#34D399] [html[data-theme='dark']_&]:border-[#34D399]/25 font-semibold";
+      dotColor = "bg-emerald-600 [html[data-theme='dark']_&]:bg-[#34D399]";
       displayLabel = status === "AVAILABLE" ? "Available" : status === "COMPLETED" ? "Completed" : status.replace(/_/g, " ");
       break;
 
@@ -30,15 +30,15 @@ export function StatusBadge({ status, className, showDot = true }: StatusBadgePr
     case "TRIAL":
     case "PENDING":
     case "HELD":
-      colorStyle = "bg-amber-50/95 text-amber-800 border-amber-200 [html[data-theme='dark']_&]:bg-[#DB9561]/14 [html[data-theme='dark']_&]:text-[#E6C7A8] [html[data-theme='dark']_&]:border-[#DB9561]/28 font-semibold";
-      dotColor = "bg-amber-600 [html[data-theme='dark']_&]:bg-[#DB9561]";
+      colorStyle = "bg-amber-50/95 text-amber-800 border-amber-200 [html[data-theme='dark']_&]:bg-[#E69D63]/14 [html[data-theme='dark']_&]:text-[#E69D63] [html[data-theme='dark']_&]:border-[#E69D63]/28 font-semibold";
+      dotColor = "bg-amber-600 [html[data-theme='dark']_&]:bg-[#E69D63]";
       displayLabel = status === "BOOKED" ? "Booked" : status === "HELD" ? "Deposit held" : status.replace(/_/g, " ");
       break;
 
     case "OUT_ON_RENT":
     case "RENTED":
-      colorStyle = "bg-indigo-50/95 text-indigo-700 border-indigo-200 [html[data-theme='dark']_&]:bg-[#C371A1]/14 [html[data-theme='dark']_&]:text-[#D8A4C4] [html[data-theme='dark']_&]:border-[#C371A1]/28 font-semibold";
-      dotColor = "bg-indigo-600 [html[data-theme='dark']_&]:bg-[#C371A1]";
+      colorStyle = "bg-indigo-50/95 text-indigo-700 border-indigo-200 [html[data-theme='dark']_&]:bg-[#60A5FA]/14 [html[data-theme='dark']_&]:text-[#60A5FA] [html[data-theme='dark']_&]:border-[#60A5FA]/28 font-semibold";
+      dotColor = "bg-indigo-600 [html[data-theme='dark']_&]:bg-[#60A5FA]";
       displayLabel = "Out on rent";
       break;
 
@@ -60,8 +60,8 @@ export function StatusBadge({ status, className, showDot = true }: StatusBadgePr
     case "INSPECTION_PENDING":
     case "IN_CARE":
     case "ALTERATION":
-      colorStyle = "bg-sky-50/95 text-sky-800 border-sky-200 [html[data-theme='dark']_&]:bg-[#8BAEC9]/14 [html[data-theme='dark']_&]:text-[#9CB9CF] [html[data-theme='dark']_&]:border-[#8BAEC9]/25 font-semibold";
-      dotColor = "bg-sky-600 [html[data-theme='dark']_&]:bg-[#9CB9CF]";
+      colorStyle = "bg-sky-50/95 text-sky-800 border-sky-200 [html[data-theme='dark']_&]:bg-[#F472B6]/12 [html[data-theme='dark']_&]:text-[#F472B6] [html[data-theme='dark']_&]:border-[#F472B6]/26 font-semibold";
+      dotColor = "bg-sky-600 [html[data-theme='dark']_&]:bg-[#F472B6]";
       displayLabel = status === "RETURNED_CLEANING" ? "Cleaning pending" : status === "IN_CARE" ? "In Care" : status.replace(/_/g, " ");
       break;
 

@@ -131,37 +131,37 @@ export default function ReportsPage() {
         <div className="flex items-center gap-2 flex-wrap">
           <button
             onClick={() => window.print()}
-            className="bg-gold-soft hover:bg-gold-soft text-plum border border-line text-xs font-bold px-3.5 py-2 rounded-xl shadow-xs flex items-center gap-1.5 transition-all cursor-pointer"
+            className="btn-secondary text-xs px-3.5 py-2 rounded-full flex items-center gap-1.5 transition-all cursor-pointer"
           >
-            <Printer className="w-4 h-4 text-gold" />
+            <Printer className="w-4 h-4 text-accent" />
             <span>Print Report</span>
           </button>
         </div>
       </div>
 
       {/* Date Range Selector & CSV Export Links */}
-      <div className="no-print bg-white p-4 rounded-2xl border border-line-soft shadow-xs flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 text-xs">
+      <div className="no-print surface p-4 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 text-xs">
         <div className="flex items-center gap-2 flex-wrap">
-          <Calendar className="w-4 h-4 text-plum" />
-          <span className="font-bold text-[#5B5566]">Period:</span>
+          <Calendar className="w-4 h-4 text-accent" />
+          <span className="font-bold text-ink-soft">Period:</span>
           <input
             type="date"
             value={fromDate}
             onChange={(e) => setFromDate(e.target.value)}
             max={toDate || undefined}
-            className="p-1.5 min-h-10 bg-ivory border border-line rounded-lg font-mono text-xs"
+            className="p-1.5 min-h-10 bg-subtle border border-line rounded-xl font-mono text-xs"
           />
-          <span className="text-[#8C8499]">to</span>
+          <span className="text-mute">to</span>
           <input
             type="date"
             value={toDate}
             onChange={(e) => setToDate(e.target.value)}
             min={fromDate || undefined}
-            className="p-1.5 min-h-10 bg-ivory border border-line rounded-lg font-mono text-xs"
+            className="p-1.5 min-h-10 bg-subtle border border-line rounded-xl font-mono text-xs"
           />
           <button
             onClick={() => loadSummary(fromDate, toDate)}
-            className="px-3 min-h-10 bg-plum text-white rounded-lg font-bold hover:bg-plum-dark cursor-pointer"
+            className="btn-primary px-4 min-h-10 rounded-full text-xs cursor-pointer"
           >
             Apply
           </button>
@@ -169,16 +169,16 @@ export default function ReportsPage() {
 
         {/* CSV Export Links */}
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-[#8C8499] font-semibold text-[11px]">Download Raw CSV (all dates):</span>
+          <span className="text-mute font-semibold text-[11px]">Download Raw CSV (all dates):</span>
           {CSV_EXPORTS.map((c) => (
             <button
               key={c.type}
               type="button"
               onClick={() => downloadCsv(c.type)}
               disabled={exporting !== null}
-              className="bg-ivory hover:bg-gold-soft disabled:opacity-60 text-[#5B5566] border border-line px-2.5 py-1 rounded-lg font-semibold flex items-center gap-1 min-h-10 cursor-pointer"
+              className="btn-secondary disabled:opacity-60 px-3 py-1.5 rounded-full text-[11px] flex items-center gap-1.5 min-h-9 cursor-pointer"
             >
-              {exporting === c.type ? <Loader2 className="w-3 h-3 animate-spin" /> : <Download className="w-3 h-3 text-gold" />}
+              {exporting === c.type ? <Loader2 className="w-3 h-3 animate-spin" /> : <Download className="w-3 h-3 text-accent" />}
               <span>{c.label}</span>
             </button>
           ))}
@@ -211,51 +211,81 @@ export default function ReportsPage() {
         </div>
       ) : (
         <>
-          {/* Top 3 Primary Metrics */}
-          <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 text-xs">
-            <div className="bg-white p-5 rounded-2xl border border-line-soft shadow-xs">
-              <div className="text-[#8C8499] font-semibold uppercase text-[10px]">
+          {/* Top 4 Primary Metrics */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+            <div className="surface p-5">
+              <div className="text-mute font-semibold uppercase text-[10px] tracking-wider">
                 Total Turnover Revenue
               </div>
-              <div className="text-3xl font-bold text-plum mt-1 font-mono">
+              <div className="text-3xl kpi-num text-accent mt-1.5">
                 {formatINR(summary.revenue.total)}
               </div>
-              <div className="text-[#5B5566] text-[11px] mt-1">
-                Net Profit: <strong className="text-emerald-700">{formatINR(summary.profit)}</strong>
+              <div className="text-ink-soft text-[11px] mt-1.5">
+                Net Profit: <strong className="text-emerald-700 [html[data-theme='dark']_&]:text-[#34D399]">{formatINR(summary.profit)}</strong>
               </div>
             </div>
 
-            <div className="bg-white p-5 rounded-2xl border border-line-soft shadow-xs">
-              <div className="text-[#8C8499] font-semibold uppercase text-[10px]">
+            <div className="surface p-5">
+              <div className="text-mute font-semibold uppercase text-[10px] tracking-wider">
                 Store Expenses
               </div>
-              <div className="text-3xl font-bold text-rose-700 mt-1 font-mono">
+              <div className="text-3xl kpi-num text-rose-700 [html[data-theme='dark']_&]:text-[#F472B6] mt-1.5">
                 {formatINR(summary.expenses.total)}
               </div>
-              <div className="text-[#5B5566] text-[11px] mt-1">
+              <div className="text-ink-soft text-[11px] mt-1.5">
                 Across {summary.expenses.byCategory.length} categories
               </div>
             </div>
 
-            <div className="bg-white p-5 rounded-2xl border border-line-soft shadow-xs">
-              <div className="text-[#8C8499] font-semibold uppercase text-[10px]">
+            <div className="surface p-5">
+              <div className="text-mute font-semibold uppercase text-[10px] tracking-wider">
                 Active Deposit Liability
               </div>
-              <div className="text-3xl font-bold text-gold mt-1 font-mono">
+              <div className="text-3xl kpi-num text-gold mt-1.5">
                 {formatINR(summary.depositsHeld)}
               </div>
-              <div className="text-[#5B5566] text-[11px] mt-1">Held in vault against rented items</div>
+              <div className="text-ink-soft text-[11px] mt-1.5">Held in vault against rented items</div>
             </div>
 
-            <div className="bg-white p-5 rounded-2xl border border-line-soft shadow-xs">
-              <div className="text-[#8C8499] font-semibold uppercase text-[10px]">
-                Garment Fleet Utilisation
+            <div className="surface p-5 flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <div className="text-mute font-semibold uppercase text-[10px] tracking-wider">
+                  Garment Fleet Utilisation
+                </div>
+                <div className="text-3xl kpi-num text-ink mt-1.5">
+                  {summary.utilisation.percent}%
+                </div>
+                <div className="text-ink-soft text-[11px] mt-1.5">
+                  {summary.utilisation.bookedDays} booked / {summary.utilisation.availableDays} active days
+                </div>
               </div>
-              <div className="text-3xl font-bold text-[#18141E] mt-1 font-mono">
-                {summary.utilisation.percent}%
-              </div>
-              <div className="text-[#5B5566] text-[11px] mt-1">
-                {summary.utilisation.bookedDays} booked / {summary.utilisation.availableDays} active days
+              {/* Semi-circular Utilisation Arc Gauge */}
+              <div className="shrink-0 w-24 flex flex-col items-center" aria-hidden="true">
+                <svg viewBox="0 0 100 58" className="w-full h-auto overflow-visible">
+                  <defs>
+                    <linearGradient id="bfUtilGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stopColor="#F0A66B" />
+                      <stop offset="100%" stopColor="#D97B3E" />
+                    </linearGradient>
+                  </defs>
+                  <path
+                    d="M 10 50 A 40 40 0 0 1 90 50"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="9"
+                    strokeLinecap="round"
+                    className="text-line"
+                  />
+                  <path
+                    d="M 10 50 A 40 40 0 0 1 90 50"
+                    fill="none"
+                    stroke="url(#bfUtilGrad)"
+                    strokeWidth="9"
+                    strokeLinecap="round"
+                    pathLength={100}
+                    strokeDasharray={`${Math.max(0, Math.min(100, summary.utilisation.percent))} 100`}
+                  />
+                </svg>
               </div>
             </div>
           </div>

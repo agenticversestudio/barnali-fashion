@@ -427,11 +427,11 @@ function BookingsContent() {
   /** Payment state pill shown under the status pill. */
   const payPill = (b: BookingDto) =>
     b.status === "CANCELLED" ? null : b.balanceDue > 0 ? (
-      <span className="num inline-flex text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200">
+      <span className="num inline-flex text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200 [html[data-theme='dark']_&]:bg-[#E69D63]/14 [html[data-theme='dark']_&]:text-[#E69D63] [html[data-theme='dark']_&]:border-[#E69D63]/28">
         Due {formatINR(b.balanceDue)}
       </span>
     ) : (
-      <span className="inline-flex text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+      <span className="inline-flex text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 [html[data-theme='dark']_&]:bg-[#34D399]/12 [html[data-theme='dark']_&]:text-[#34D399] [html[data-theme='dark']_&]:border-[#34D399]/25">
         Paid in full
       </span>
     );
@@ -441,10 +441,10 @@ function BookingsContent() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <span className="eyebrow text-[#7C3AED]">COUNTER LEDGER</span>
+          <span className="eyebrow">COUNTER LEDGER</span>
           <div className="flex items-center gap-3 mt-1 flex-wrap">
-            <h1 className="text-[26px] md:text-[30px] font-semibold tracking-[-0.02em] text-[#18141E]">Rental Orders</h1>
-            <span className="num text-[11px] font-semibold bg-[#E0E7FF] text-[#4F46E5] border border-[#C7D2FE] px-3 py-0.5 rounded-full">
+            <h1 className="page-title text-[26px] md:text-[30px]">Rental Orders</h1>
+            <span className="num text-[11px] font-semibold bg-accent-soft text-accent border border-accent-border px-3 py-0.5 rounded-full">
               {bookings.length >= 100 && statusFilter !== "CONFIRMED" && statusFilter !== "OUT_ON_RENT" ? "Latest 100 (search for older)" : plural(bookings.length, "booking")}
             </span>
           </div>

@@ -221,21 +221,21 @@ function CustomersContent() {
       {/* 3. Unified Listing Container */}
       <div className="surface overflow-hidden">
         {/* Search & View Controls */}
-        <div className="p-3.5 md:p-4 border-b border-[#E8E2F0] bg-white/60 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+        <div className="p-3.5 md:p-4 border-b border-line bg-surface/60 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
           <div className="relative flex-1">
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search by customer name, 10-digit mobile number, or address..."
-              className="w-full pl-10 pr-10 min-h-10 bg-[#F8F6FA] border border-[#E8E2F0] rounded-full text-xs font-medium text-[#18141E] placeholder-[#8C8499] focus:outline-none focus:border-[#7C3AED] focus:ring-2 focus:ring-[#7C3AED]/15 transition-all"
+              className="w-full pl-10 pr-10 min-h-10 bg-subtle border border-line rounded-full text-xs font-medium text-ink placeholder-mute focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/25 transition-all"
             />
-            <Search className="w-4 h-4 text-[#8C8499] absolute left-3.5 top-3" />
+            <Search className="w-4 h-4 text-mute absolute left-3.5 top-3" />
             {searchTerm && (
               <button
                 onClick={() => setSearchTerm("")}
                 aria-label="Clear search"
-                className="absolute right-0 top-0 w-10 h-10 flex items-center justify-center text-[#8C8499] hover:text-[#18141E]"
+                className="absolute right-0 top-0 w-10 h-10 flex items-center justify-center text-mute hover:text-ink"
               >
                 <X className="w-4 h-4" />
               </button>

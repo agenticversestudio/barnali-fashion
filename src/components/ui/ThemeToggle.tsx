@@ -28,14 +28,14 @@ export function ThemeToggle({ variant = "icon", className }: ThemeToggleProps) {
       >
         <span className="flex items-center gap-2 min-w-0">
           {isDark ? (
-            <Sun className="w-3.5 h-3.5 text-[#DB9561] shrink-0" />
+            <Sun className="w-3.5 h-3.5 text-[#F0A66B] shrink-0" />
           ) : (
-            <Moon className="w-3.5 h-3.5 text-[#7C3AED] shrink-0" />
+            <Moon className="w-3.5 h-3.5 text-[#9E1B4B] shrink-0" />
           )}
           <span className="truncate">{isDark ? "Warm Dark" : "Light Mode"}</span>
         </span>
-        <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-surface border border-line text-ink shrink-0">
-          {isDark ? "Dark" : "Light"}
+        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-surface border border-line text-mute shrink-0">
+          Switch
         </span>
       </button>
     );
