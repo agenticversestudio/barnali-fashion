@@ -18,8 +18,8 @@ export function StatusBadge({ status, className, showDot = true }: StatusBadgePr
     case "COMPLETED":
     case "FULLY_REFUNDED":
     case "PAID":
-      colorStyle = "bg-emerald-50/95 text-emerald-700 border-emerald-200 [html[data-theme='dark']_&]:bg-[#34D399]/12 [html[data-theme='dark']_&]:text-[#34D399] [html[data-theme='dark']_&]:border-[#34D399]/25 font-semibold";
-      dotColor = "bg-emerald-600 [html[data-theme='dark']_&]:bg-[#34D399]";
+      colorStyle = "bg-emerald-50/95 text-emerald-700 border-emerald-200 [html[data-theme='dark']_&]:bg-[#2563EB]/16 [html[data-theme='dark']_&]:text-[#60A5FA] [html[data-theme='dark']_&]:border-[#3B82F6]/30 font-semibold";
+      dotColor = "bg-emerald-600 [html[data-theme='dark']_&]:bg-[#60A5FA]";
       displayLabel = status === "AVAILABLE" ? "Available" : status === "COMPLETED" ? "Completed" : status.replace(/_/g, " ");
       break;
 

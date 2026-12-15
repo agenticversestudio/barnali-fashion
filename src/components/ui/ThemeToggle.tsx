@@ -28,9 +28,9 @@ export function ThemeToggle({ variant = "icon", className }: ThemeToggleProps) {
       >
         <span className="flex items-center gap-2 min-w-0">
           {isDark ? (
-            <Sun className="w-3.5 h-3.5 text-[#F0A66B] shrink-0" />
+            <Sun className="w-3.5 h-3.5 text-[#38BDF8] shrink-0" />
           ) : (
-            <Moon className="w-3.5 h-3.5 text-[#9E1B4B] shrink-0" />
+            <Moon className="w-3.5 h-3.5 text-[#4F46E5] shrink-0" />
           )}
           <span className="truncate">{isDark ? "Warm Dark" : "Light Mode"}</span>
         </span>

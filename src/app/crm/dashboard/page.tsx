@@ -274,7 +274,7 @@ export default function DashboardPage() {
                 "num text-xs font-semibold px-3 py-1 rounded-full border inline-flex items-center gap-1.5",
                 pendingTotal > 0
                   ? "bg-rose-50 text-rose-800 border-rose-200 [html[data-theme='dark']_&]:bg-[#BC3B31]/16 [html[data-theme='dark']_&]:text-[#E49D97] [html[data-theme='dark']_&]:border-[#BC3B31]/30"
-                  : "bg-emerald-50 text-emerald-800 border-emerald-200 [html[data-theme='dark']_&]:bg-[#8FC0A3]/14 [html[data-theme='dark']_&]:text-[#8FC0A3] [html[data-theme='dark']_&]:border-[#8FC0A3]/25"
+                  : "bg-emerald-50 text-emerald-800 border-emerald-200 [html[data-theme='dark']_&]:bg-[#0EA5E9]/14 [html[data-theme='dark']_&]:text-[#7DD3FC] [html[data-theme='dark']_&]:border-[#38BDF8]/28"
               )}
             >
               {loading ? "Loading..." : pendingTotal > 0 ? `${pendingTotal} to do` : "All clear"}
@@ -309,7 +309,7 @@ export default function DashboardPage() {
 
         {/* Right 1/3: Hero Spotlight Card */}
         <section
-          className="rounded-[20px] bg-gradient-to-br from-[#881337] via-[#9F1239] to-[#6D28D9] [html[data-theme='dark']_&]:from-[#0E3A2F] [html[data-theme='dark']_&]:via-[#0B2326] [html[data-theme='dark']_&]:to-[#0C1316] [html[data-theme='dark']_&]:border [html[data-theme='dark']_&]:border-[#34D399]/25 [html[data-theme='dark']_&]:shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_12px_30px_rgba(0,0,0,0.45)] text-white p-5 flex flex-col justify-between shadow-[0_12px_30px_-6px_rgba(136,19,55,0.4)] relative overflow-hidden"
+          className="rounded-[20px] bg-gradient-to-br from-[#881337] via-[#9F1239] to-[#6D28D9] [html[data-theme='dark']_&]:from-[#1E3A8A] [html[data-theme='dark']_&]:via-[#0F294A] [html[data-theme='dark']_&]:to-[#0B111D] [html[data-theme='dark']_&]:border [html[data-theme='dark']_&]:border-[#38BDF8]/25 [html[data-theme='dark']_&]:shadow-[inset_0_1px_0_rgba(224,242,254,0.18),0_12px_32px_rgba(0,0,0,0.48)] text-white p-5 flex flex-col justify-between shadow-[0_12px_30px_-6px_rgba(136,19,55,0.4)] relative overflow-hidden"
           aria-label="Studio spotlight"
         >
           <div className="flex items-start justify-between gap-3">
@@ -335,7 +335,7 @@ export default function DashboardPage() {
             </div>
             <div className="h-2 w-full rounded-full bg-white/20 overflow-hidden">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-[#34D399] to-[#FDE68A] [html[data-theme='dark']_&]:from-[#34D399] [html[data-theme='dark']_&]:to-[#38BDF8] shadow-[0_0_12px_rgba(52,211,153,0.7)]"
+                className="h-full rounded-full bg-gradient-to-r from-[#34D399] to-[#FDE68A] [html[data-theme='dark']_&]:from-[#2563EB] [html[data-theme='dark']_&]:to-[#22D3EE] [html[data-theme='dark']_&]:shadow-[0_0_12px_rgba(34,211,238,0.6)] shadow-[0_0_12px_rgba(52,211,153,0.7)]"
                 style={{ width: `${totalStock > 0 ? Math.round((counts.AVAILABLE / totalStock) * 100) : 0}%` }}
               />
             </div>

@@ -31,27 +31,27 @@ import { useSidebar } from "@/context/SidebarContext";
 import { alertsApi } from "@/lib/api";
 
 const OPERATIONS_NAV = [
-  { label: "Dashboard", href: "/crm/dashboard", icon: LayoutDashboard, color: "text-[#E11D48] bg-[#FFE4E6] [html[data-theme='dark']_&]:bg-[#10B981]/14 [html[data-theme='dark']_&]:text-[#34D399]" },
-  { label: "Orders", href: "/crm/bookings", icon: ClipboardList, color: "text-[#4F46E5] bg-[#E0E7FF] [html[data-theme='dark']_&]:bg-[#F97316]/14 [html[data-theme='dark']_&]:text-[#FB923C]" },
-  { label: "Calendar", href: "/crm/calendar", icon: CalendarDays, color: "text-[#D97706] bg-[#FEF3C7] [html[data-theme='dark']_&]:bg-[#0EA5E9]/14 [html[data-theme='dark']_&]:text-[#38BDF8]" },
-  { label: "Care & Laundry", href: "/crm/operations/laundry", icon: Sparkles, color: "text-[#0284C7] bg-[#E0F2FE] [html[data-theme='dark']_&]:bg-[#8B5CF6]/14 [html[data-theme='dark']_&]:text-[#C084FC]" },
+  { label: "Dashboard", href: "/crm/dashboard", icon: LayoutDashboard, color: "text-[#E11D48] bg-[#FFE4E6] [html[data-theme='dark']_&]:bg-[#2563EB]/16 [html[data-theme='dark']_&]:text-[#60A5FA]" },
+  { label: "Orders", href: "/crm/bookings", icon: ClipboardList, color: "text-[#4F46E5] bg-[#E0E7FF] [html[data-theme='dark']_&]:bg-[#6366F1]/16 [html[data-theme='dark']_&]:text-[#A5B4FC]" },
+  { label: "Calendar", href: "/crm/calendar", icon: CalendarDays, color: "text-[#D97706] bg-[#FEF3C7] [html[data-theme='dark']_&]:bg-[#0EA5E9]/16 [html[data-theme='dark']_&]:text-[#38BDF8]" },
+  { label: "Care & Laundry", href: "/crm/operations/laundry", icon: Sparkles, color: "text-[#0284C7] bg-[#E0F2FE] [html[data-theme='dark']_&]:bg-[#8B5CF6]/16 [html[data-theme='dark']_&]:text-[#C084FC]" },
 ];
 
 const CLIENT_NAV = [
-  { label: "Customer Directory", href: "/crm/customers", icon: Users, color: "text-[#7C3AED] bg-[#EDE9FE] [html[data-theme='dark']_&]:bg-[#EC4899]/14 [html[data-theme='dark']_&]:text-[#F472B6]" },
+  { label: "Customer Directory", href: "/crm/customers", icon: Users, color: "text-[#7C3AED] bg-[#EDE9FE] [html[data-theme='dark']_&]:bg-[#06B6D4]/16 [html[data-theme='dark']_&]:text-[#22D3EE]" },
 ];
 
 const INVENTORY_NAV = [
-  { label: "Costumes & Rack", href: "/crm/inventory", icon: Shirt, color: "text-[#059669] bg-[#D1FAE5] [html[data-theme='dark']_&]:bg-[#10B981]/14 [html[data-theme='dark']_&]:text-[#34D399]" },
+  { label: "Costumes & Rack", href: "/crm/inventory", icon: Shirt, color: "text-[#059669] bg-[#D1FAE5] [html[data-theme='dark']_&]:bg-[#3B82F6]/16 [html[data-theme='dark']_&]:text-[#60A5FA]" },
 ];
 
 const ADMIN_NAV = [
-  { label: "Daily Cash Closing", href: "/crm/billing/cash-closing", icon: Coins, color: "text-[#D97706] bg-[#FEF3C7] [html[data-theme='dark']_&]:bg-[#F59E0B]/14 [html[data-theme='dark']_&]:text-[#FBBF24]" },
-  { label: "Shop Expenses", href: "/crm/billing/expenses", icon: IndianRupee, color: "text-[#EA580C] bg-[#FFEDD5] [html[data-theme='dark']_&]:bg-[#F97316]/14 [html[data-theme='dark']_&]:text-[#FB923C]" },
-  { label: "Deposit Register", href: "/crm/billing/deposits", icon: Receipt, color: "text-[#059669] bg-[#D1FAE5] [html[data-theme='dark']_&]:bg-[#10B981]/14 [html[data-theme='dark']_&]:text-[#34D399]" },
-  { label: "Financial Reports", href: "/crm/reports", icon: BarChart3, color: "text-[#4F46E5] bg-[#E0E7FF] [html[data-theme='dark']_&]:bg-[#0EA5E9]/14 [html[data-theme='dark']_&]:text-[#38BDF8]" },
-  { label: "Staff Accounts", href: "/crm/staff", icon: Shield, color: "text-[#E11D48] bg-[#FFE4E6] [html[data-theme='dark']_&]:bg-[#8B5CF6]/14 [html[data-theme='dark']_&]:text-[#C084FC]" },
-  { label: "Store Settings", href: "/crm/settings", icon: Settings, color: "text-[#0284C7] bg-[#E0F2FE] [html[data-theme='dark']_&]:bg-white/10 [html[data-theme='dark']_&]:text-[#9FB0B3]" },
+  { label: "Daily Cash Closing", href: "/crm/billing/cash-closing", icon: Coins, color: "text-[#D97706] bg-[#FEF3C7] [html[data-theme='dark']_&]:bg-[#F59E0B]/16 [html[data-theme='dark']_&]:text-[#FBBF24]" },
+  { label: "Shop Expenses", href: "/crm/billing/expenses", icon: IndianRupee, color: "text-[#EA580C] bg-[#FFEDD5] [html[data-theme='dark']_&]:bg-[#F97316]/16 [html[data-theme='dark']_&]:text-[#FB923C]" },
+  { label: "Deposit Register", href: "/crm/billing/deposits", icon: Receipt, color: "text-[#059669] bg-[#D1FAE5] [html[data-theme='dark']_&]:bg-[#6366F1]/16 [html[data-theme='dark']_&]:text-[#A5B4FC]" },
+  { label: "Financial Reports", href: "/crm/reports", icon: BarChart3, color: "text-[#4F46E5] bg-[#E0E7FF] [html[data-theme='dark']_&]:bg-[#0EA5E9]/16 [html[data-theme='dark']_&]:text-[#38BDF8]" },
+  { label: "Staff Accounts", href: "/crm/staff", icon: Shield, color: "text-[#E11D48] bg-[#FFE4E6] [html[data-theme='dark']_&]:bg-[#8B5CF6]/16 [html[data-theme='dark']_&]:text-[#C084FC]" },
+  { label: "Store Settings", href: "/crm/settings", icon: Settings, color: "text-[#0284C7] bg-[#E0F2FE] [html[data-theme='dark']_&]:bg-white/10 [html[data-theme='dark']_&]:text-[#94A3B8]" },
 ];
 
 function NavLink({
@@ -117,12 +117,12 @@ function NavLink({
       className={cn(
         "group relative flex items-center justify-between min-h-10 px-2.5 rounded-full text-[13px] transition-all w-full min-w-0",
         active
-          ? "bg-accent-soft text-accent font-semibold shadow-2xs border border-accent-border [html[data-theme='dark']_&]:bg-gradient-to-r [html[data-theme='dark']_&]:from-[#34D399] [html[data-theme='dark']_&]:to-[#10B981] [html[data-theme='dark']_&]:text-[#041610] [html[data-theme='dark']_&]:border-transparent [html[data-theme='dark']_&]:shadow-[0_4px_18px_rgba(16,185,129,0.3)]"
+          ? "bg-accent-soft text-accent font-semibold shadow-2xs border border-accent-border [html[data-theme='dark']_&]:bg-gradient-to-r [html[data-theme='dark']_&]:from-[#2563EB] [html[data-theme='dark']_&]:to-[#0EA5E9] [html[data-theme='dark']_&]:text-white [html[data-theme='dark']_&]:border-transparent [html[data-theme='dark']_&]:shadow-[0_6px_20px_rgba(14,165,233,0.3)]"
           : "text-ink-soft font-medium hover:bg-subtle hover:text-ink"
       )}
     >
       <span className="flex items-center gap-2.5 min-w-0 truncate">
-        <span className={cn("w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-transform group-hover:scale-105", active ? "bg-accent text-accent-fg [html[data-theme='dark']_&]:bg-[#041610]/15 [html[data-theme='dark']_&]:text-[#041610]" : color)}>
+        <span className={cn("w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-transform group-hover:scale-105", active ? "bg-accent text-accent-fg [html[data-theme='dark']_&]:bg-white/20 [html[data-theme='dark']_&]:text-white" : color)}>
           <Icon strokeWidth={2} className="w-3.5 h-3.5" />
         </span>
         <span className="truncate">{label}</span>
@@ -131,7 +131,7 @@ function NavLink({
         <span
           className={cn(
             "num text-[10px] font-bold px-2 min-w-5 text-center py-0.5 rounded-full border shrink-0",
-            active ? "bg-accent text-accent-fg border-accent [html[data-theme='dark']_&]:bg-[#041610]/15 [html[data-theme='dark']_&]:text-[#041610] [html[data-theme='dark']_&]:border-[#041610]/20" : "btn-danger"
+            active ? "bg-accent text-accent-fg border-accent [html[data-theme='dark']_&]:bg-white/20 [html[data-theme='dark']_&]:text-white [html[data-theme='dark']_&]:border-white/25" : "btn-danger"
           )}
         >
           {badge}
