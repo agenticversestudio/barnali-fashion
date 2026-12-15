@@ -250,7 +250,7 @@ export default function StitchingAndDryCleanPage() {
               aria-pressed={activeTab === tab.id}
               className={`px-4 min-h-10 rounded-full text-xs whitespace-nowrap transition-all shrink-0 border cursor-pointer ${
                 activeTab === tab.id
-                  ? "btn-primary border-transparent"
+                  ? "bg-accent text-accent-fg font-semibold border-accent shadow-xs"
                   : "bg-subtle text-ink-soft font-medium hover:bg-subtle-hover border-line"
               }`}
             >

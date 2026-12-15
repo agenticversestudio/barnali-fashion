@@ -167,7 +167,7 @@ export default function AvailabilityCalendarPage() {
               onClick={() => setSelectedCategory(c)}
               className={`px-4 min-h-10 py-2 rounded-full text-xs font-medium whitespace-nowrap transition-all shrink-0 border cursor-pointer ${
                 selectedCategory === c
-                  ? "btn-primary border-transparent"
+                  ? "bg-accent text-accent-fg font-semibold border-accent shadow-xs"
                   : "bg-subtle hover:bg-subtle-hover text-ink-soft border-line"
               }`}
             >
