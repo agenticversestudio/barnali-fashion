@@ -264,8 +264,8 @@ export default function ReportsPage() {
                 <svg viewBox="0 0 100 58" className="w-full h-auto overflow-visible">
                   <defs>
                     <linearGradient id="bfUtilGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                      <stop offset="0%" stopColor="#F0A66B" />
-                      <stop offset="100%" stopColor="#D97B3E" />
+                      <stop offset="0%" stopColor="#6366F1" />
+                      <stop offset="100%" stopColor="#10B981" />
                     </linearGradient>
                   </defs>
                   <path

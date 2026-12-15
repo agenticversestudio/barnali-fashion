@@ -462,18 +462,18 @@ export function CrmHeader() {
                 },
                 ...(isAdmin
                   ? [
-                      {
-                        group: "Admin & Financials",
-                        items: [
-                          { label: "Daily Cash Closing", href: "/crm/billing/cash-closing", icon: Coins },
-                          { label: "Shop Expenses", href: "/crm/billing/expenses", icon: IndianRupee },
-                          { label: "Deposit Register", href: "/crm/billing/deposits", icon: Receipt },
-                          { label: "Financial Reports", href: "/crm/reports", icon: BarChart3 },
-                          { label: "Staff Accounts", href: "/crm/staff", icon: Shield },
-                          { label: "Store Settings", href: "/crm/settings", icon: Settings },
-                        ],
-                      },
-                    ]
+                    {
+                      group: "Admin & Financials",
+                      items: [
+                        { label: "Daily Cash Closing", href: "/crm/billing/cash-closing", icon: Coins },
+                        { label: "Shop Expenses", href: "/crm/billing/expenses", icon: IndianRupee },
+                        { label: "Deposit Register", href: "/crm/billing/deposits", icon: Receipt },
+                        { label: "Financial Reports", href: "/crm/reports", icon: BarChart3 },
+                        { label: "Staff Accounts", href: "/crm/staff", icon: Shield },
+                        { label: "Store Settings", href: "/crm/settings", icon: Settings },
+                      ],
+                    },
+                  ]
                   : []),
               ].map((section) => (
                 <div key={section.group} className="space-y-1 text-xs">
@@ -490,7 +490,7 @@ export function CrmHeader() {
                         onClick={() => setShowMobileDrawer(false)}
                         className={`flex items-center gap-3 px-3 min-h-10 rounded-full font-medium transition-colors ${
                           isActive
-                            ? "bg-accent-soft text-accent font-semibold border border-accent-border [html[data-theme='dark']_&]:bg-gradient-to-r [html[data-theme='dark']_&]:from-[#F0A66B] [html[data-theme='dark']_&]:to-[#D97B3E] [html[data-theme='dark']_&]:text-[#140D09] [html[data-theme='dark']_&]:border-transparent"
+                            ? "bg-accent-soft text-accent font-semibold border border-accent-border [html[data-theme='dark']_&]:bg-gradient-to-r [html[data-theme='dark']_&]:from-[#6366F1] [html[data-theme='dark']_&]:to-[#4F46E5] [html[data-theme='dark']_&]:text-white [html[data-theme='dark']_&]:border-transparent"
                             : "text-ink-soft hover:bg-subtle hover:text-ink"
                         }`}
                       >

@@ -117,12 +117,12 @@ function NavLink({
       className={cn(
         "group relative flex items-center justify-between min-h-10 px-2.5 rounded-full text-[13px] transition-all w-full min-w-0",
         active
-          ? "bg-accent-soft text-accent font-semibold shadow-2xs border border-accent-border [html[data-theme='dark']_&]:bg-gradient-to-r [html[data-theme='dark']_&]:from-[#F0A66B] [html[data-theme='dark']_&]:to-[#D97B3E] [html[data-theme='dark']_&]:text-[#140D09] [html[data-theme='dark']_&]:border-transparent [html[data-theme='dark']_&]:shadow-[0_4px_18px_rgba(224,142,85,0.28)]"
+          ? "bg-accent-soft text-accent font-semibold shadow-2xs border border-accent-border [html[data-theme='dark']_&]:bg-gradient-to-r [html[data-theme='dark']_&]:from-[#6366F1] [html[data-theme='dark']_&]:to-[#4F46E5] [html[data-theme='dark']_&]:text-white [html[data-theme='dark']_&]:border-transparent [html[data-theme='dark']_&]:shadow-[0_4px_18px_rgba(79,70,229,0.32)]"
           : "text-ink-soft font-medium hover:bg-subtle hover:text-ink"
       )}
     >
       <span className="flex items-center gap-2.5 min-w-0 truncate">
-        <span className={cn("w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-transform group-hover:scale-105", active ? "bg-accent text-accent-fg [html[data-theme='dark']_&]:bg-[#140D09]/15 [html[data-theme='dark']_&]:text-[#140D09]" : color)}>
+        <span className={cn("w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-transform group-hover:scale-105", active ? "bg-accent text-accent-fg [html[data-theme='dark']_&]:bg-white/20 [html[data-theme='dark']_&]:text-white" : color)}>
           <Icon strokeWidth={2} className="w-3.5 h-3.5" />
         </span>
         <span className="truncate">{label}</span>
@@ -131,7 +131,7 @@ function NavLink({
         <span
           className={cn(
             "num text-[10px] font-bold px-2 min-w-5 text-center py-0.5 rounded-full border shrink-0",
-            active ? "bg-accent text-accent-fg border-accent [html[data-theme='dark']_&]:bg-[#140D09]/15 [html[data-theme='dark']_&]:text-[#140D09] [html[data-theme='dark']_&]:border-[#140D09]/20" : "btn-danger"
+            active ? "bg-accent text-accent-fg border-accent [html[data-theme='dark']_&]:bg-white/20 [html[data-theme='dark']_&]:text-white [html[data-theme='dark']_&]:border-white/25" : "btn-danger"
           )}
         >
           {badge}
