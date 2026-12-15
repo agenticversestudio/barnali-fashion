@@ -182,12 +182,11 @@ export function CrmSidebar() {
         ) : (
           <>
             <Link href="/crm/dashboard" className="flex items-center gap-2.5 min-w-0 group">
-              <BrandMark variant="sidebar" size="sm" className="group-hover:scale-105 transition-transform" />
               <div className="min-w-0">
                 <img
                   src="/brand/barnali-wordmark.png"
                   alt="Barnali Fashion"
-                  className="h-4 w-auto max-w-[138px] object-contain block [html[data-theme='dark']_&]:brightness-0 [html[data-theme='dark']_&]:invert"
+                  className="h-4 w-auto max-w-[148px] object-contain block [html[data-theme='dark']_&]:brightness-0 [html[data-theme='dark']_&]:invert"
                 />
                 <div className="mt-1 text-[9px] font-bold tracking-wider text-mute leading-none uppercase">
                   BOUTIQUE CRM

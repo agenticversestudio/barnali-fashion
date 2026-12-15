@@ -23,7 +23,6 @@ import {
 import { authApi } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { cn } from "@/lib/utils";
-import { BrandMark } from "@/components/ui/BrandMark";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
 function LoginContent() {
@@ -78,7 +77,6 @@ function LoginContent() {
       {/* Top Navbar */}
       <header className="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-4 sm:pt-6 flex items-center justify-between relative z-10">
         <div className="flex items-center gap-3" aria-label="Barnali Fashion">
-          <BrandMark variant="login" size="sm" fetchOnMount={false} />
           <div>
             <img
               src="/brand/barnali-wordmark.png"
@@ -198,7 +196,6 @@ function LoginContent() {
             <div>
               {/* Mobile Only Logo Mark */}
               <div className="lg:hidden flex items-center gap-2.5 mb-3">
-                <BrandMark variant="login" size="sm" fetchOnMount={false} />
                 <div>
                   <img
                     src="/brand/barnali-wordmark.png"

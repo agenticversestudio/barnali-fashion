@@ -13,6 +13,9 @@ import {
   KeyRound,
   LogOut,
   X,
+  Eye,
+  EyeOff,
+  AlertCircle,
 } from "lucide-react";
 import { usersApi } from "@/lib/api";
 import { formatDate } from "@/lib/utils";
@@ -41,6 +44,8 @@ export default function StaffPage() {
 
   // Reset Password State
   const [resetPasswordVal, setResetPasswordVal] = useState("");
+  const [showResetPw, setShowResetPw] = useState(false);
+  const [resetError, setResetError] = useState<string | null>(null);
 
   const loadUsers = useCallback(async () => {
     setLoading(true);
@@ -108,17 +113,32 @@ export default function StaffPage() {
 
   const handleResetPassword = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedUser || !resetPasswordVal) return;
+    if (!selectedUser) return;
+    if (resetPasswordVal.length < 8) {
+      setResetError("Password must be at least 8 characters long.");
+      return;
+    }
 
     setSubmitting(true);
+    setResetError(null);
     try {
+      const targetUsername = selectedUser.username;
+      const isSelf = selectedUser.id === currentUser?.id;
       await usersApi.resetPassword(selectedUser.id, { password: resetPasswordVal });
       setShowResetModal(false);
       setResetPasswordVal("");
+      setShowResetPw(false);
       setSelectedUser(null);
-      notify(`Password for ${selectedUser.username} updated successfully!`);
+      if (isSelf) {
+        notify("Your password was updated. Please sign in with your new password.");
+        router.push("/crm/login");
+      } else {
+        notify(`Password for ${targetUsername} updated successfully!`);
+      }
     } catch (err: any) {
-      notify(err?.message || "Failed to reset password");
+      const msg = err?.message || "Failed to reset password";
+      setResetError(msg);
+      notify(msg);
     } finally {
       setSubmitting(false);
     }
@@ -436,32 +456,60 @@ export default function StaffPage() {
                 onClick={() => {
                   setShowResetModal(false);
                   setSelectedUser(null);
+                  setResetError(null);
+                  setResetPasswordVal("");
+                  setShowResetPw(false);
                 }}
-                className="text-[#8C8499] hover:text-[#5B5566] cursor-pointer"
+                className="text-mute hover:text-ink cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             <form onSubmit={handleResetPassword} className="mt-4 space-y-3">
-              <p className="text-[#5B5566]">
-                Enter a new password for <strong>{selectedUser.username}</strong> ({selectedUser.name}):
+              <p className="text-ink-soft">
+                Enter a new password for <strong className="text-ink">{selectedUser.username}</strong> ({selectedUser.name}):
               </p>
 
+              {resetError && (
+                <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-[11px] flex items-start gap-2">
+                  <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+                  <span>{resetError}</span>
+                </div>
+              )}
+
               <div>
-                <label className="block text-[11px] font-bold text-[#5B5566] uppercase mb-1">
+                <label className="block text-[11px] font-bold text-ink-soft uppercase mb-1">
                   New Password *
                 </label>
-                <input
-                  type="password"
-                  required
-                  placeholder="At least 8 characters"
-                  autoComplete="new-password"
-                  minLength={8}
-                  value={resetPasswordVal}
-                  onChange={(e) => setResetPasswordVal(e.target.value)}
-                  className="w-full p-2.5 bg-ivory border border-line rounded-xl font-mono"
-                />
+                <div className="relative">
+                  <input
+                    type={showResetPw ? "text" : "password"}
+                    required
+                    placeholder="At least 8 characters"
+                    autoComplete="new-password"
+                    minLength={8}
+                    value={resetPasswordVal}
+                    onChange={(e) => {
+                      setResetPasswordVal(e.target.value);
+                      if (resetError) setResetError(null);
+                    }}
+                    className="w-full p-2.5 pr-10 bg-subtle border border-line rounded-xl font-mono text-ink"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowResetPw((v) => !v)}
+                    aria-label={showResetPw ? "Hide password" : "Show password"}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-mute hover:text-ink cursor-pointer"
+                  >
+                    {showResetPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+                {selectedUser.id === currentUser?.id && (
+                  <p className="text-[10.5px] text-amber-700 [html[data-theme='dark']_&]:text-amber-300 mt-1">
+                    Resetting your own password will sign you out so you can log in with the new password.
+                  </p>
+                )}
               </div>
 
               <div className="pt-3 border-t border-line-soft flex justify-end gap-2">
@@ -470,15 +518,18 @@ export default function StaffPage() {
                   onClick={() => {
                     setShowResetModal(false);
                     setSelectedUser(null);
+                    setResetError(null);
+                    setResetPasswordVal("");
+                    setShowResetPw(false);
                   }}
-                  className="px-4 py-2 border border-[#E8E2F0] rounded-xl font-semibold text-[#5B5566] cursor-pointer"
+                  className="btn-secondary px-4 py-2 rounded-xl cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-5 py-2 bg-plum hover:bg-plum-dark disabled:opacity-50 text-white font-bold rounded-xl shadow-xs flex items-center gap-1.5 cursor-pointer"
+                  className="btn-primary disabled:opacity-50 px-5 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer"
                 >
                   {submitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   <span>Update Password</span>
