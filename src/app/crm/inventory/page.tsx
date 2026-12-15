@@ -19,8 +19,11 @@ import {
   CheckCircle2,
   Tag,
   ChevronRight,
+  Camera,
+  Upload,
 } from "lucide-react";
-import { garmentsApi } from "@/lib/api";
+import { garmentsApi, photosApi } from "@/lib/api";
+import { compressGarmentPhoto } from "@/lib/imageCompress";
 import { formatINR, formatDate, plural, cn } from "@/lib/utils";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -64,6 +67,8 @@ function InventoryContent() {
   const [rack, setRack] = useState("");
   const [shelf, setShelf] = useState("");
   const [description, setDescription] = useState("");
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [photoPreview, setPhotoPreview] = useState<string>("");
 
   // Deep link from the header search / other pages: /crm/inventory?sku=LF-001
   useEffect(() => {
@@ -145,8 +150,9 @@ function InventoryContent() {
     setAddError(null);
 
     try {
+      const createdId = costumeId.trim().toUpperCase();
       await garmentsApi.create({
-        id: costumeId.trim().toUpperCase(),
+        id: createdId,
         name: name.trim(),
         category,
         size,
@@ -154,11 +160,31 @@ function InventoryContent() {
         fabric,
         rentalPrice: Number(rentalPrice),
         securityDeposit: Number(securityDeposit),
-        purchaseCost: purchaseCost ? Number(purchaseCost) : undefined,
+        purchaseCost: isAdmin && purchaseCost ? Number(purchaseCost) : undefined,
         rack: rack.trim(),
         shelf: shelf.trim() || undefined,
         description: description.trim() || undefined,
       });
+
+      if (photoFile) {
+        try {
+          const compressed = await compressGarmentPhoto(photoFile);
+          const presign = await photosApi.presign({
+            garmentId: createdId,
+            kind: "MAIN",
+            contentType: compressed.type === "image/jpeg" ? "image/jpeg" : "image/webp",
+            bytes: compressed.size,
+          });
+          await photosApi.uploadBinary(presign.uploadUrl, compressed);
+          await photosApi.register({
+            objectKey: presign.objectKey,
+            kind: "MAIN",
+            garmentId: createdId,
+          });
+        } catch (photoErr: any) {
+          notify(`Outfit ${createdId} saved, but photo upload failed: ${photoErr?.message || "try again from outfit page"}`);
+        }
+      }
 
       setShowAddModal(false);
       // Reset form
@@ -173,6 +199,9 @@ function InventoryContent() {
       setPurchaseCost("");
       setRack("");
       setShelf("");
+      setPhotoFile(null);
+      if (photoPreview) URL.revokeObjectURL(photoPreview);
+      setPhotoPreview("");
       await loadGarments();
     } catch (err: any) {
       setAddError(err?.message || "Failed to create garment. SKU might already exist.");
@@ -243,19 +272,17 @@ function InventoryContent() {
         </div>
 
         <div className="flex items-center justify-between md:justify-end gap-2.5 pt-1 md:pt-0 shrink-0">
-          {isAdmin && (
-            <button
-              onClick={() => {
-                setCostumeId(`LF-${String(garments.length + 1).padStart(3, "0")}`);
-                setAddError(null);
-                setShowAddModal(true);
-              }}
-              className="btn-primary flex items-center gap-1.5 sm:gap-2 px-4 sm:px-5 py-2 sm:py-2.5 min-h-10 sm:min-h-11 rounded-full text-xs sm:text-sm transition-all shrink-0 cursor-pointer"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Add Outfit</span>
-            </button>
-          )}
+          <button
+            onClick={() => {
+              setCostumeId(`LF-${String(garments.length + 1).padStart(3, "0")}`);
+              setAddError(null);
+              setShowAddModal(true);
+            }}
+            className="btn-primary flex items-center gap-1.5 sm:gap-2 px-4 sm:px-5 py-2 sm:py-2.5 min-h-10 sm:min-h-11 rounded-full text-xs sm:text-sm transition-all shrink-0 cursor-pointer"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Add Outfit</span>
+          </button>
 
           {/* View Mode Toggle: Grid vs List */}
           <div
@@ -952,18 +979,20 @@ function InventoryContent() {
                     required
                   />
                 </div>
-                <div>
-                  <label className="block text-[10px] font-bold text-stone-700 uppercase mb-1">
-                    Purchase Cost (₹)
-                  </label>
-                  <input
-                    type="number"
-                    value={purchaseCost}
-                    onChange={(e) => setPurchaseCost(e.target.value)}
-                    placeholder="e.g. 22000"
-                    className="w-full p-2 bg-ivory border border-line rounded-xl num text-stone-500"
-                  />
-                </div>
+                {isAdmin && (
+                  <div>
+                    <label className="block text-[10px] font-bold text-stone-700 uppercase mb-1">
+                      Purchase Cost (₹)
+                    </label>
+                    <input
+                      type="number"
+                      value={purchaseCost}
+                      onChange={(e) => setPurchaseCost(e.target.value)}
+                      placeholder="e.g. 22000"
+                      className="w-full p-2 bg-ivory border border-line rounded-xl num text-stone-500"
+                    />
+                  </div>
+                )}
               </div>
 
               <div className="grid grid-cols-2 gap-3">
@@ -991,6 +1020,75 @@ function InventoryContent() {
                     placeholder="e.g. Shelf 1"
                     className="w-full p-2.5 bg-ivory border border-line rounded-xl font-medium"
                   />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold text-stone-700 uppercase mb-1">
+                  Outfit Photo (Optional — Auto-Compressed)
+                </label>
+                <div className="flex items-center gap-3 p-2.5 bg-subtle border border-line rounded-xl">
+                  {photoPreview ? (
+                    <img
+                      src={photoPreview}
+                      alt="Selected outfit preview"
+                      className="w-14 h-16 object-cover rounded-lg border border-line shrink-0"
+                    />
+                  ) : (
+                    <div className="w-14 h-16 rounded-lg border border-dashed border-line-strong flex items-center justify-center text-mute shrink-0">
+                      <Camera className="w-5 h-5" />
+                    </div>
+                  )}
+                  <div className="flex flex-wrap items-center gap-2 min-w-0">
+                    <label className="btn-secondary px-3 py-1.5 rounded-lg text-[11px] inline-flex items-center gap-1.5 cursor-pointer">
+                      <Camera className="w-3.5 h-3.5" />
+                      <span>Take Photo</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        capture="environment"
+                        className="hidden"
+                        onChange={(e) => {
+                          const f = e.target.files?.[0];
+                          if (!f) return;
+                          if (photoPreview) URL.revokeObjectURL(photoPreview);
+                          setPhotoFile(f);
+                          setPhotoPreview(URL.createObjectURL(f));
+                          e.target.value = "";
+                        }}
+                      />
+                    </label>
+                    <label className="btn-secondary px-3 py-1.5 rounded-lg text-[11px] inline-flex items-center gap-1.5 cursor-pointer">
+                      <Upload className="w-3.5 h-3.5" />
+                      <span>Gallery</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) => {
+                          const f = e.target.files?.[0];
+                          if (!f) return;
+                          if (photoPreview) URL.revokeObjectURL(photoPreview);
+                          setPhotoFile(f);
+                          setPhotoPreview(URL.createObjectURL(f));
+                          e.target.value = "";
+                        }}
+                      />
+                    </label>
+                    {photoFile && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (photoPreview) URL.revokeObjectURL(photoPreview);
+                          setPhotoFile(null);
+                          setPhotoPreview("");
+                        }}
+                        className="text-[11px] text-rose-600 hover:underline cursor-pointer"
+                      >
+                        Remove
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
 

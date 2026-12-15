@@ -29,7 +29,7 @@ export const GET = route(async (req: Request) => {
 });
 
 export const POST = route(async (req: Request) => {
-  const admin = await requireAdmin(req);
+  const user = await requireUser(req);
   const b = await readJson(req);
   const id = reqStr(b, "id", { min: 2, max: 30 }).toUpperCase();
   if (!/^[A-Z0-9-]+$/.test(id)) fail("VALIDATION", "id: letters, numbers and - only (e.g. LF-001)", { field: "id" });
@@ -40,7 +40,7 @@ export const POST = route(async (req: Request) => {
     rack: reqStr(b, "rack", { max: 60 }),
     rental: reqInt(b, "rentalPrice", { min: 1, max: 1_000_000 }),
     deposit: reqInt(b, "securityDeposit", { max: 1_000_000 }),
-    cost: int(b, "purchaseCost", { optional: true, max: 10_000_000 }) ?? 0,
+    cost: user.role === "admin" ? (int(b, "purchaseCost", { optional: true, max: 10_000_000 }) ?? 0) : 0,
   };
   const o = (k: string, max = 300) => str(b, k, { optional: true, max }) ?? null;
   const row = await tx(async (t) => {
@@ -52,8 +52,8 @@ export const POST = route(async (req: Request) => {
       args: [id, vals.name, vals.category, o("description", 1000), o("fabric", 80), o("colour", 60), vals.size, o("chest", 20), o("waist", 20), o("length", 20), o("blouseSize", 20),
         vals.rack, o("shelf", 40), vals.cost, vals.rental, vals.deposit, str(b, "condition", { optional: true, max: 40 }) ?? "Excellent", o("notes", 1000)],
     });
-    await audit(t, admin.id, "garment.create", "garment", id, undefined, { rental: vals.rental, deposit: vals.deposit, cost: vals.cost });
+    await audit(t, user.id, "garment.create", "garment", id, undefined, { rental: vals.rental, deposit: vals.deposit, cost: vals.cost });
     return (await t.execute({ sql: `SELECT ${GARMENT_COLS} FROM garments WHERE id=?`, args: [id] })).rows[0];
   });
-  return json({ garment: garmentDto(row, "admin") }, { status: 201 });
+  return json({ garment: garmentDto(row, user.role) }, { status: 201 });
 });

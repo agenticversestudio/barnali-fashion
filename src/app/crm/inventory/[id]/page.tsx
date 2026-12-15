@@ -30,6 +30,7 @@ import type { GarmentDetailDto, GarmentStatus } from "@/types/api";
 import { useAuth } from "@/context/AuthContext";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { notify, askConfirm } from "@/lib/notify";
+import { compressGarmentPhoto } from "@/lib/imageCompress";
 
 function GarmentDetailContent() {
   const params = useParams();
@@ -113,18 +114,15 @@ function GarmentDetailContent() {
   };
 
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file || !garment) return;
-
-    if (file.size > 400 * 1024) {
-      setPhotoError("Photo must be smaller than 400 KB. Please compress before uploading.");
-      return;
-    }
+    const rawFile = e.target.files?.[0];
+    if (!rawFile || !garment) return;
 
     setUploadingPhoto(true);
     setPhotoError(null);
 
     try {
+      const file = await compressGarmentPhoto(rawFile);
+
       // 1. Presign
       const presign = await photosApi.presign({
         garmentId: garment.id,
@@ -242,17 +240,31 @@ function GarmentDetailContent() {
           <div>
             <div className="flex items-center justify-between eyebrow mb-2">
               <span>Costume Photos ({garment.photos?.length || 0}/8)</span>
-              <label className="flex items-center gap-1 text-[11px] text-plum hover:underline cursor-pointer min-h-8">
-                <Upload className="w-3 h-3" />
-                <span>Upload</span>
-                <input
-                  type="file"
-                  accept="image/webp,image/jpeg"
-                  className="hidden"
-                  onChange={handlePhotoUpload}
-                  disabled={uploadingPhoto}
-                />
-              </label>
+              <div className="flex items-center gap-3">
+                <label className="flex items-center gap-1 text-[11px] text-accent hover:underline cursor-pointer min-h-8">
+                  <Camera className="w-3.5 h-3.5" />
+                  <span>Camera</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    capture="environment"
+                    className="hidden"
+                    onChange={handlePhotoUpload}
+                    disabled={uploadingPhoto}
+                  />
+                </label>
+                <label className="flex items-center gap-1 text-[11px] text-plum hover:underline cursor-pointer min-h-8">
+                  <Upload className="w-3 h-3" />
+                  <span>Upload</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={handlePhotoUpload}
+                    disabled={uploadingPhoto}
+                  />
+                </label>
+              </div>
             </div>
 
             {photoError && (
