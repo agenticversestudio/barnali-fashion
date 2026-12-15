@@ -84,7 +84,7 @@ function NavLink({
           className={cn(
             "w-11 h-11 rounded-xl flex items-center justify-center transition-all relative shrink-0",
             active
-              ? "bg-accent-soft text-accent shadow-2xs ring-1.5 ring-accent/35 scale-105"
+              ? "bg-gradient-to-br from-[#FDF2F5] to-[#FEF8E7] text-[#881337] shadow-xs border border-[#D4AF37]/50 scale-105 [html[data-theme='dark']_&]:bg-none [html[data-theme='dark']_&]:bg-accent-soft [html[data-theme='dark']_&]:text-accent [html[data-theme='dark']_&]:border-accent-border"
               : "text-ink-soft hover:bg-subtle hover:text-ink hover:scale-105"
           )}
         >
@@ -117,12 +117,12 @@ function NavLink({
       className={cn(
         "group relative flex items-center justify-between min-h-10 px-2.5 rounded-full text-[13px] transition-all w-full min-w-0",
         active
-          ? "bg-accent-soft text-accent font-semibold shadow-2xs border border-accent-border [html[data-theme='dark']_&]:bg-gradient-to-r [html[data-theme='dark']_&]:from-[#2563EB] [html[data-theme='dark']_&]:to-[#0EA5E9] [html[data-theme='dark']_&]:text-white [html[data-theme='dark']_&]:border-transparent [html[data-theme='dark']_&]:shadow-[0_6px_20px_rgba(14,165,233,0.3)]"
+          ? "pl-3.5 bg-gradient-to-r from-[#FDF2F5] via-[#FCE7EE] to-[#FEF8E7] text-[#881337] font-semibold shadow-[0_2px_10px_-2px_rgba(136,19,55,0.12)] border border-[#D4AF37]/45 before:content-[''] before:absolute before:left-1.5 before:top-2 before:bottom-2 before:w-1 before:rounded-full before:bg-gradient-to-b before:from-[#881337] before:to-[#D4AF37] [html[data-theme='dark']_&]:pl-2.5 [html[data-theme='dark']_&]:before:hidden [html[data-theme='dark']_&]:bg-gradient-to-r [html[data-theme='dark']_&]:from-[#2563EB] [html[data-theme='dark']_&]:to-[#0EA5E9] [html[data-theme='dark']_&]:text-white [html[data-theme='dark']_&]:border-transparent [html[data-theme='dark']_&]:shadow-[0_6px_20px_rgba(14,165,233,0.3)]"
           : "text-ink-soft font-medium hover:bg-subtle hover:text-ink"
       )}
     >
       <span className="flex items-center gap-2.5 min-w-0 truncate">
-        <span className={cn("w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-transform group-hover:scale-105", active ? "bg-accent text-accent-fg [html[data-theme='dark']_&]:bg-white/20 [html[data-theme='dark']_&]:text-white" : color)}>
+        <span className={cn("w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-transform group-hover:scale-105", active ? "bg-gradient-to-br from-[#881337] to-[#9F1239] text-white shadow-[0_2px_6px_rgba(136,19,55,0.28)] [html[data-theme='dark']_&]:bg-none [html[data-theme='dark']_&]:bg-white/20 [html[data-theme='dark']_&]:text-white [html[data-theme='dark']_&]:shadow-none" : color)}>
           <Icon strokeWidth={2} className="w-3.5 h-3.5" />
         </span>
         <span className="truncate">{label}</span>

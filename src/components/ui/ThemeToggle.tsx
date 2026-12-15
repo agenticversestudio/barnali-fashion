@@ -18,8 +18,8 @@ export function ThemeToggle({ variant = "icon", className }: ThemeToggleProps) {
       <button
         type="button"
         onClick={toggleTheme}
-        aria-label={isDark ? "Switch to Light mode" : "Switch to Warm Dark mode"}
-        title={isDark ? "Switch to Light mode" : "Switch to Warm Dark mode"}
+        aria-label={isDark ? "Switch to Daylight mode" : "Switch to Moonlight mode"}
+        title={isDark ? "Switch to Daylight mode" : "Switch to Moonlight mode"}
         className={cn(
           "flex items-center justify-between gap-2 w-full px-3 py-2 rounded-xl border text-xs font-medium transition-colors cursor-pointer",
           "bg-subtle hover:bg-subtle-hover border-line text-ink-soft",
@@ -30,9 +30,9 @@ export function ThemeToggle({ variant = "icon", className }: ThemeToggleProps) {
           {isDark ? (
             <Sun className="w-3.5 h-3.5 text-[#38BDF8] shrink-0" />
           ) : (
-            <Moon className="w-3.5 h-3.5 text-[#661722] shrink-0" />
+            <Moon className="w-3.5 h-3.5 text-[#881337] shrink-0" />
           )}
-          <span className="truncate">{isDark ? "Warm Dark" : "Light Mode"}</span>
+          <span className="truncate">{isDark ? "Moonlight" : "Daylight"}</span>
         </span>
         <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-surface border border-line text-mute shrink-0">
           Switch
@@ -45,8 +45,8 @@ export function ThemeToggle({ variant = "icon", className }: ThemeToggleProps) {
     <button
       type="button"
       onClick={toggleTheme}
-      aria-label={isDark ? "Switch to Light mode" : "Switch to Warm Dark mode"}
-      title={isDark ? "Switch to Light mode" : "Switch to Warm Dark mode"}
+      aria-label={isDark ? "Switch to Daylight mode" : "Switch to Moonlight mode"}
+      title={isDark ? "Switch to Daylight mode" : "Switch to Moonlight mode"}
       className={cn(
         "w-10 h-10 rounded-full bg-surface hover:bg-subtle border border-line text-ink-soft flex items-center justify-center shadow-xs transition-all cursor-pointer shrink-0",
         className

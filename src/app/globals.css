@@ -46,35 +46,35 @@
 
 @layer base {
   :root {
-    /* L0–L3 Light Mode Surfaces (Royal Maroon + Warm Gold & Ivory) */
-    --bg-canvas: #faf7f4;
-    --bg-chrome: #f5efe9;
+    /* L0–L3 Daylight Mode Surfaces (Warm Cream Canvas + Crisp White Cards + Bridal Maroon & Gold) */
+    --bg-canvas: #f3ede6;
+    --bg-chrome: #faf6f2;
     --bg-surface: #ffffff;
-    --bg-subtle: #f7f3ee;
-    --bg-subtle-hover: #f3e6e8;
+    --bg-subtle: #f6f1eb;
+    --bg-subtle-hover: #f9edf1;
     --sidebar-w: 16rem;
 
-    /* Borders */
-    --border-default: #e6dcd5;
-    --border-soft: #f2eae4;
-    --border-strong: #d4c3b8;
-    --card-shadow: 0 4px 20px -4px rgba(74, 14, 23, 0.06);
+    /* Borders & Elevation */
+    --border-default: #e2d7cd;
+    --border-soft: #ede4dc;
+    --border-strong: #cbb8a8;
+    --card-shadow: 0 2px 10px -2px rgba(74, 14, 23, 0.06), 0 1px 3px rgba(31, 20, 24, 0.04);
 
     /* Text */
     --text-primary: #1f1418;
     --text-secondary: #5c4b51;
     --text-muted: #827077;
 
-    /* L4 Accents & Actions */
-    --accent-primary: #661722;
-    --accent-primary-hover: #4a0e17;
+    /* L4 Accents & Actions (Balanced Bridal Maroon + Warm Gold) */
+    --accent-primary: #881337;
+    --accent-primary-hover: #9f1239;
     --accent-primary-fg: #ffffff;
-    --accent-soft: #fdf2f4;
-    --accent-border: #e5b8c0;
+    --accent-soft: #fdf2f5;
+    --accent-border: #f3c6d2;
 
-    --brand-plum: #661722;
-    --brand-plum-dark: #4a0e17;
-    --brand-plum-soft: #fdf2f4;
+    --brand-plum: #881337;
+    --brand-plum-dark: #70102d;
+    --brand-plum-soft: #fdf2f5;
     --brand-gold: #c59b27;
     --brand-gold-dark: #9e7a18;
     --brand-gold-light: #fef3c7;
@@ -153,8 +153,8 @@
 body {
   background-color: var(--bg-canvas);
   background-image:
-    radial-gradient(at 0% 0%, rgba(102, 23, 34, 0.07) 0px, transparent 52%),
-    radial-gradient(at 100% 0%, rgba(212, 175, 55, 0.09) 0px, transparent 48%);
+    radial-gradient(at 0% 0%, rgba(159, 18, 57, 0.06) 0px, transparent 52%),
+    radial-gradient(at 100% 0%, rgba(212, 175, 55, 0.11) 0px, transparent 48%);
   background-attachment: fixed;
   color: var(--text-primary);
   font-family: var(--font-body);
@@ -249,14 +249,14 @@ html[data-theme="dark"] body {
     background: var(--bg-surface);
     border: 1px solid var(--border-default);
     border-radius: 20px;
-    box-shadow: var(--card-shadow);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), var(--card-shadow);
   }
   .surface-interactive {
     transition: box-shadow 180ms ease, border-color 180ms ease, transform 180ms ease;
   }
   .surface-interactive:hover {
-    border-color: var(--border-strong);
-    box-shadow: 0 8px 28px -6px rgba(30, 20, 45, 0.1);
+    border-color: rgba(136, 19, 55, 0.24);
+    box-shadow: 0 10px 26px -6px rgba(136, 19, 55, 0.1), 0 2px 6px rgba(31, 20, 24, 0.04);
     transform: translateY(-1px);
   }
   html[data-theme="dark"] .surface {
@@ -284,14 +284,14 @@ html[data-theme="dark"] body {
 
   /* Semantic Action Hierarchy (L4) */
   .btn-primary {
-    background: linear-gradient(135deg, #4a0e17 0%, #661722 58%, #7d202f 100%);
+    background: linear-gradient(135deg, #881337 0%, #9f1239 62%, #b52a4c 100%);
     color: var(--accent-primary-fg);
-    border: 1px solid rgba(212, 175, 55, 0.45);
+    border: 1px solid rgba(212, 175, 55, 0.55);
     font-weight: 600;
-    box-shadow: inset 0 1px 0 rgba(253, 230, 138, 0.28), 0 4px 12px -2px rgba(74, 14, 23, 0.32);
+    box-shadow: inset 0 1px 0 rgba(253, 230, 138, 0.38), 0 6px 16px -4px rgba(136, 19, 55, 0.34);
   }
   .btn-primary:hover:not(:disabled) {
-    background: linear-gradient(135deg, #3a0a10 0%, #5c141e 60%, #661722 100%);
+    background: linear-gradient(135deg, #70102d 0%, #881337 60%, #9f1239 100%);
   }
   .btn-secondary {
     background-color: var(--bg-surface);
