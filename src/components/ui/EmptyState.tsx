@@ -15,7 +15,7 @@ export function EmptyState({ title, hint, icon, action, className }: EmptyStateP
   const Icon = icon ?? Sparkles;
   return (
     <div className={cn("surface flex flex-col items-center text-center px-6 py-12 animate-in fade-in", className)}>
-      <div className="relative w-14 h-14 rounded-2xl bg-subtle border border-line [html[data-theme='dark']_&]:bg-[#E08E55]/14 [html[data-theme='dark']_&]:border-[#E08E55]/28 [html[data-theme='dark']_&]:shadow-[0_0_24px_rgba(224,142,85,0.18)] flex items-center justify-center shadow-xs">
+      <div className="relative w-14 h-14 rounded-2xl bg-subtle border border-line [html[data-theme='dark']_&]:bg-[#10B981]/14 [html[data-theme='dark']_&]:border-[#34D399]/30 [html[data-theme='dark']_&]:shadow-[0_0_24px_rgba(16,185,129,0.22)] flex items-center justify-center shadow-xs">
         <Icon className="w-6 h-6 text-accent relative" />
       </div>
       <p className="section-title text-base text-ink mt-4 font-semibold">{title}</p>

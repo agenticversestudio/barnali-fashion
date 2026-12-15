@@ -283,10 +283,10 @@ export default function DashboardPage() {
 
           <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
             {[
-              { label: "Pickups due", n: upcomingPickups.length, icon: PackageCheck, href: "/crm/bookings?filter=today", chip: "bg-[#FFE4E6] text-[#E11D48] [html[data-theme='dark']_&]:bg-[#E08E55]/14 [html[data-theme='dark']_&]:text-[#E69D63]", hot: false },
-              { label: "Overdue returns", n: dueReturns.length, icon: RotateCcw, href: "/crm/bookings?filter=overdue", chip: "bg-[#FFEDD5] text-[#EA580C] [html[data-theme='dark']_&]:bg-[#F43F5E]/14 [html[data-theme='dark']_&]:text-[#FDA4AF]", hot: true },
-              { label: "Deposit refunds", n: refundsPending, icon: Wallet, href: "/crm/bookings", chip: "bg-[#FEF3C7] text-[#D97706] [html[data-theme='dark']_&]:bg-[#E08E55]/14 [html[data-theme='dark']_&]:text-[#E69D63]", hot: false },
-              { label: "Care overdue", n: careOverdue, icon: Scissors, href: "/crm/operations/laundry", chip: "bg-[#E0F2FE] text-[#0284C7] [html[data-theme='dark']_&]:bg-[#60A5FA]/14 [html[data-theme='dark']_&]:text-[#60A5FA]", hot: true },
+              { label: "Pickups due", n: upcomingPickups.length, icon: PackageCheck, href: "/crm/bookings?filter=today", chip: "bg-[#FFE4E6] text-[#E11D48] [html[data-theme='dark']_&]:bg-[#F97316]/16 [html[data-theme='dark']_&]:text-[#FB923C]", hot: false },
+              { label: "Overdue returns", n: dueReturns.length, icon: RotateCcw, href: "/crm/bookings?filter=overdue", chip: "bg-[#FFEDD5] text-[#EA580C] [html[data-theme='dark']_&]:bg-[#F43F5E]/16 [html[data-theme='dark']_&]:text-[#FB7185]", hot: true },
+              { label: "Deposit refunds", n: refundsPending, icon: Wallet, href: "/crm/bookings", chip: "bg-[#FEF3C7] text-[#D97706] [html[data-theme='dark']_&]:bg-[#F59E0B]/16 [html[data-theme='dark']_&]:text-[#FBBF24]", hot: false },
+              { label: "Care overdue", n: careOverdue, icon: Scissors, href: "/crm/operations/laundry", chip: "bg-[#E0F2FE] text-[#0284C7] [html[data-theme='dark']_&]:bg-[#0EA5E9]/16 [html[data-theme='dark']_&]:text-[#38BDF8]", hot: true },
             ].map((x) => (
               <Link
                 key={x.label}
@@ -309,7 +309,7 @@ export default function DashboardPage() {
 
         {/* Right 1/3: Hero Spotlight Card */}
         <section
-          className="rounded-[20px] bg-gradient-to-br from-[#881337] via-[#9F1239] to-[#6D28D9] [html[data-theme='dark']_&]:from-[#58211A] [html[data-theme='dark']_&]:via-[#351815] [html[data-theme='dark']_&]:to-[#1C1614] [html[data-theme='dark']_&]:border [html[data-theme='dark']_&]:border-[#DB9561]/20 text-white p-5 flex flex-col justify-between shadow-[0_12px_30px_-6px_rgba(136,19,55,0.4)] relative overflow-hidden"
+          className="rounded-[20px] bg-gradient-to-br from-[#881337] via-[#9F1239] to-[#6D28D9] [html[data-theme='dark']_&]:from-[#0E3A2F] [html[data-theme='dark']_&]:via-[#0B2326] [html[data-theme='dark']_&]:to-[#0C1316] [html[data-theme='dark']_&]:border [html[data-theme='dark']_&]:border-[#34D399]/25 [html[data-theme='dark']_&]:shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_12px_30px_rgba(0,0,0,0.45)] text-white p-5 flex flex-col justify-between shadow-[0_12px_30px_-6px_rgba(136,19,55,0.4)] relative overflow-hidden"
           aria-label="Studio spotlight"
         >
           <div className="flex items-start justify-between gap-3">
@@ -335,7 +335,7 @@ export default function DashboardPage() {
             </div>
             <div className="h-2 w-full rounded-full bg-white/20 overflow-hidden">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-[#34D399] to-[#FDE68A] [html[data-theme='dark']_&]:from-[#A8744C] [html[data-theme='dark']_&]:to-[#DB9561] [html[data-theme='dark']_&]:shadow-none shadow-[0_0_12px_rgba(52,211,153,0.7)]"
+                className="h-full rounded-full bg-gradient-to-r from-[#34D399] to-[#FDE68A] [html[data-theme='dark']_&]:from-[#34D399] [html[data-theme='dark']_&]:to-[#38BDF8] shadow-[0_0_12px_rgba(52,211,153,0.7)]"
                 style={{ width: `${totalStock > 0 ? Math.round((counts.AVAILABLE / totalStock) * 100) : 0}%` }}
               />
             </div>

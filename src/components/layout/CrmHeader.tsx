@@ -490,7 +490,7 @@ export function CrmHeader() {
                         onClick={() => setShowMobileDrawer(false)}
                         className={`flex items-center gap-3 px-3 min-h-10 rounded-full font-medium transition-colors ${
                           isActive
-                            ? "bg-accent-soft text-accent font-semibold border border-accent-border [html[data-theme='dark']_&]:bg-gradient-to-r [html[data-theme='dark']_&]:from-[#6366F1] [html[data-theme='dark']_&]:to-[#4F46E5] [html[data-theme='dark']_&]:text-white [html[data-theme='dark']_&]:border-transparent"
+                            ? "bg-accent-soft text-accent font-semibold border border-accent-border [html[data-theme='dark']_&]:bg-gradient-to-r [html[data-theme='dark']_&]:from-[#34D399] [html[data-theme='dark']_&]:to-[#10B981] [html[data-theme='dark']_&]:text-[#041610] [html[data-theme='dark']_&]:border-transparent"
                             : "text-ink-soft hover:bg-subtle hover:text-ink"
                         }`}
                       >
