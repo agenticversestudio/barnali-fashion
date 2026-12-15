@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Barnali Fashion CRM — Bridal & Occasion Studio",
     short_name: "Barnali CRM",
     description: "Rental operations, counter bookings, and godown rack management for Barnali Fashion, Bargarh.",
-    start_url: "/crm/login?source=pwa",
+    start_url: "/crm/login",
     scope: "/",
     display: "standalone",
     display_override: ["window-controls-overlay", "standalone", "minimal-ui"],
@@ -15,25 +15,19 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: "#881337",
     icons: [
       {
-        src: "/icons/icon-192.png",
+        src: "/icons/icon-192.png?v=3",
         sizes: "192x192",
         type: "image/png",
         purpose: "any",
       },
       {
-        src: "/icons/icon-192.png",
-        sizes: "192x192",
-        type: "image/png",
-        purpose: "maskable",
-      },
-      {
-        src: "/icons/icon-512.png",
+        src: "/icons/icon-512.png?v=3",
         sizes: "512x512",
         type: "image/png",
         purpose: "any",
       },
       {
-        src: "/icons/icon-512.png",
+        src: "/icons/icon-512.png?v=3",
         sizes: "512x512",
         type: "image/png",
         purpose: "maskable",

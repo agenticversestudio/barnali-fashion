@@ -23,6 +23,14 @@ export const metadata: Metadata = {
   description:
     "Bridal & Sider Lehengas, Engagement, Pre-Wedding & Maternity Gowns, Gents Blazers, Tuxedos & Jodhpuri, Couple Pairs, Haldi-Mehendi Outfits and Jewellery — rental studio CRM for Barnali Fashion, Bargarh, Odisha.",
   manifest: "/manifest.webmanifest",
+  icons: {
+    icon: [
+      { url: "/icon.png?v=3", type: "image/png", sizes: "64x64" },
+      { url: "/icons/icon-192.png?v=3", type: "image/png", sizes: "192x192" },
+    ],
+    shortcut: [{ url: "/favicon.ico?v=3" }],
+    apple: [{ url: "/apple-icon.png?v=3", type: "image/png", sizes: "180x180" }],
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",

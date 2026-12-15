@@ -24,7 +24,6 @@ import {
   Plus,
 } from "lucide-react";
 import { BrandMark } from "@/components/ui/BrandMark";
-import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/context/AuthContext";
 import { useSidebar } from "@/context/SidebarContext";
@@ -117,7 +116,7 @@ function NavLink({
       className={cn(
         "group relative flex items-center justify-between min-h-10 px-2.5 rounded-full text-[13px] transition-all w-full min-w-0",
         active
-          ? "pl-3.5 bg-gradient-to-r from-[#FDF2F5] via-[#FCE7EE] to-[#FEF8E7] text-[#881337] font-semibold shadow-[0_2px_10px_-2px_rgba(136,19,55,0.12)] border border-[#D4AF37]/45 before:content-[''] before:absolute before:left-1.5 before:top-2 before:bottom-2 before:w-1 before:rounded-full before:bg-gradient-to-b before:from-[#881337] before:to-[#D4AF37] [html[data-theme='dark']_&]:bg-none [html[data-theme='dark']_&]:bg-[#162238] [html[data-theme='dark']_&]:text-[#E2E8F0] [html[data-theme='dark']_&]:border-[#3B82F6]/45 [html[data-theme='dark']_&]:shadow-none [html[data-theme='dark']_&]:before:from-[#3B82F6] [html[data-theme='dark']_&]:before:to-[#38BDF8]"
+          ? "pl-3.5 bg-gradient-to-r from-[#FBE4EC] via-[#F9D8E4] to-[#FEF3D1] text-[#881337] font-semibold shadow-[0_2px_10px_-2px_rgba(136,19,55,0.16)] border border-[#C59B27]/55 before:content-[''] before:absolute before:left-1.5 before:top-2 before:bottom-2 before:w-1 before:rounded-full before:bg-gradient-to-b before:from-[#881337] before:to-[#D4AF37] [html[data-theme='dark']_&]:bg-none [html[data-theme='dark']_&]:bg-[#1E3A68]/75 [html[data-theme='dark']_&]:text-white [html[data-theme='dark']_&]:border-[#3B82F6]/60 [html[data-theme='dark']_&]:shadow-none [html[data-theme='dark']_&]:before:from-[#3B82F6] [html[data-theme='dark']_&]:before:to-[#38BDF8]"
           : "text-ink-soft font-medium hover:bg-subtle hover:text-ink"
       )}
     >
@@ -334,7 +333,6 @@ export function CrmSidebar() {
           isCollapsed ? "p-2 space-y-2 flex flex-col items-center" : "p-3 space-y-2"
         )}
       >
-        <ThemeToggle variant={isCollapsed ? "icon" : "pill"} className={isCollapsed ? "w-9 h-9" : ""} />
         {user ? (
           isCollapsed ? (
             <div className="flex flex-col items-center gap-2 w-full min-w-0">
