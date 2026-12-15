@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { storage } from "@/server/storage";
+import { storage, verifyCloudinaryUploadToken } from "@/server/storage";
 
 const saved = { ...process.env };
 beforeAll(() => {
@@ -27,6 +27,38 @@ describe("R2 driver presigning (offline, no network)", () => {
   });
   it("missing env → clear 500, not a crash", () => {
     delete process.env.R2_BUCKET;
+    expect(() => storage()).toThrow(/not configured/);
+  });
+});
+
+describe("Cloudinary driver (offline, no network)", () => {
+  it("presignPut signs a same-origin upload URL and presignGet returns CDN URL", async () => {
+    process.env.STORAGE_DRIVER = "cloudinary";
+    Object.assign(process.env, {
+      CLOUDINARY_CLOUD_NAME: "demo-cloud",
+      CLOUDINARY_API_KEY: "12345",
+      CLOUDINARY_API_SECRET: "super-secret",
+    });
+
+    const put = await storage().presignPut("garments/BF-001/abc.webp", "image/webp", 300);
+    const u = new URL(put, "https://barnalifashion-crm.vercel.app");
+    expect(u.pathname).toBe("/api/v1/photos/upload");
+    expect(
+      verifyCloudinaryUploadToken(
+        u.searchParams.get("key")!,
+        u.searchParams.get("ct")!,
+        u.searchParams.get("exp")!,
+        u.searchParams.get("sig")!
+      )
+    ).toBe(true);
+
+    const getUrl = await storage().presignGet("garments/BF-001/abc.webp", 3600);
+    expect(getUrl).toBe("https://res.cloudinary.com/demo-cloud/image/upload/barnali/garments/BF-001/abc.webp");
+  });
+
+  it("missing Cloudinary env throws clear error", () => {
+    process.env.STORAGE_DRIVER = "cloudinary";
+    delete process.env.CLOUDINARY_API_SECRET;
     expect(() => storage()).toThrow(/not configured/);
   });
 });
