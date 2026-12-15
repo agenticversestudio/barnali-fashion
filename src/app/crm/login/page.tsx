@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, Suspense } from "react";
-import { Cormorant_Garamond } from "next/font/google";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
@@ -26,12 +25,6 @@ import { useAuth } from "@/context/AuthContext";
 import { cn } from "@/lib/utils";
 import { BrandMark } from "@/components/ui/BrandMark";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
-
-const cormorant = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  display: "swap",
-});
 
 function LoginContent() {
   const router = useRouter();
@@ -87,10 +80,12 @@ function LoginContent() {
         <div className="flex items-center gap-3" aria-label="Barnali Fashion">
           <BrandMark variant="login" size="sm" fetchOnMount={false} />
           <div>
-            <span className={cn(cormorant.className, "font-semibold text-xl sm:text-[22px] text-[#18141E] [html[data-theme='dark']_&]:text-[#F8FAFC] tracking-[0.16em] block leading-none")}>
-              BARNALI FASHION
-            </span>
-            <span className="text-[11px] text-[#B45309] [html[data-theme='dark']_&]:text-[#94A3B8] font-medium tracking-wide mt-1 block leading-snug">
+            <img
+              src="/brand/barnali-wordmark.png"
+              alt="BARNALI FASHION"
+              className="h-5 sm:h-6 w-auto object-contain block [html[data-theme='dark']_&]:brightness-0 [html[data-theme='dark']_&]:invert"
+            />
+            <span className="text-[11px] text-[#B45309] [html[data-theme='dark']_&]:text-[#94A3B8] font-medium tracking-wide mt-1.5 block leading-snug">
               Bridal &amp; Luxury Festive Studio
             </span>
           </div>
@@ -127,9 +122,12 @@ function LoginContent() {
               </div>
 
               <div>
-                <h2 className={cn(cormorant.className, "font-semibold text-[32px] xl:text-[38px] text-white tracking-wide leading-[1.08]")}>
-                  Barnali Fashion
-                </h2>
+                <h2 className="sr-only">Barnali Fashion</h2>
+                <img
+                  src="/brand/barnali-wordmark.png"
+                  alt="Barnali Fashion"
+                  className="h-7 xl:h-8 w-auto object-contain block brightness-0 invert"
+                />
                 <p className="text-xs text-rose-200/80 [html[data-theme='dark']_&]:text-[#7DD3FC] font-medium tracking-wider uppercase mt-1">
                   Bridal &amp; Festive Couture CRM
                 </p>
@@ -202,9 +200,11 @@ function LoginContent() {
               <div className="lg:hidden flex items-center gap-2.5 mb-3">
                 <BrandMark variant="login" size="sm" fetchOnMount={false} />
                 <div>
-                  <span className={cn(cormorant.className, "font-semibold text-base text-[#18141E] [html[data-theme='dark']_&]:text-[#F8FAFC] tracking-[0.14em] block leading-none")}>
-                    BARNALI FASHION
-                  </span>
+                  <img
+                    src="/brand/barnali-wordmark.png"
+                    alt="BARNALI FASHION"
+                    className="h-4 w-auto object-contain block [html[data-theme='dark']_&]:brightness-0 [html[data-theme='dark']_&]:invert"
+                  />
                   <span className="text-[10.5px] text-[#B45309] [html[data-theme='dark']_&]:text-[#94A3B8] block mt-1">Bargarh Studio CRM</span>
                 </div>
               </div>
