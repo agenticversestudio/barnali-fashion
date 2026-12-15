@@ -359,11 +359,11 @@ export default function DashboardPage() {
       <section className="surface p-5" aria-label="Delivery date alerts">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#E0E7FF] text-[#4F46E5] flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-[var(--accent-soft)] text-[var(--brand-plum)] border border-[var(--accent-border)] flex items-center justify-center shrink-0">
               <Clock className="w-5 h-5" />
             </div>
             <div>
-              <span className="eyebrow text-[#4F46E5]">COUNTDOWN TO PICKUP</span>
+              <span className="eyebrow text-[var(--brand-plum)]">COUNTDOWN TO PICKUP</span>
               <h2 className="section-title text-lg text-[#18141E] mt-0.5">Delivery Date Alerts</h2>
             </div>
           </div>
