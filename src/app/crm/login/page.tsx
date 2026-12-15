@@ -210,10 +210,10 @@ function LoginContent() {
               </div>
 
               <h1 className="page-title text-2xl sm:text-[28px] tracking-tight">
-                Staff Sign In
+                Enter the Studio
               </h1>
               <p className="text-xs sm:text-[13px] text-[#5B5566] [html[data-theme='dark']_&]:text-[#94A3B8] mt-1.5 leading-relaxed">
-                Enter your authorized credentials to access your store portal.
+                Step into Barnali Fashion Studio
               </p>
             </div>
 

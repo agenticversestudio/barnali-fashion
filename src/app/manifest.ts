@@ -2,14 +2,17 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
+    id: "/crm",
     name: "Barnali Fashion CRM — Bridal & Occasion Studio",
     short_name: "Barnali CRM",
     description: "Rental operations, counter bookings, and godown rack management for Barnali Fashion, Bargarh.",
-    start_url: "/crm/login",
+    start_url: "/crm/login?source=pwa",
+    scope: "/",
     display: "standalone",
-    orientation: "portrait-primary",
-    background_color: "#FAF5EB",
-    theme_color: "#4B1835",
+    display_override: ["window-controls-overlay", "standalone", "minimal-ui"],
+    orientation: "any",
+    background_color: "#FAF7F4",
+    theme_color: "#881337",
     icons: [
       {
         src: "/icons/icon-192.png",
@@ -18,10 +21,22 @@ export default function manifest(): MetadataRoute.Manifest {
         purpose: "any",
       },
       {
+        src: "/icons/icon-192.png",
+        sizes: "192x192",
+        type: "image/png",
+        purpose: "maskable",
+      },
+      {
         src: "/icons/icon-512.png",
         sizes: "512x512",
         type: "image/png",
         purpose: "any",
+      },
+      {
+        src: "/icons/icon-512.png",
+        sizes: "512x512",
+        type: "image/png",
+        purpose: "maskable",
       },
     ],
   };

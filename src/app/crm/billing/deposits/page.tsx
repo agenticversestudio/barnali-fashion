@@ -129,11 +129,11 @@ export default function DepositsLedgerPage() {
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-[#5B5566] font-semibold">Deposit Status:</span>
+          <span className="text-ink-soft font-semibold">Deposit Status:</span>
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="p-2 bg-ivory border border-line rounded-xl text-xs font-semibold text-[#5B5566]"
+            className="min-h-10 px-3 py-2 bg-subtle border border-line hover:border-line-strong focus:bg-surface focus:border-accent focus:outline-none rounded-xl text-xs font-semibold text-ink transition-all cursor-pointer"
           >
             <option value="ALL">All Statuses</option>
             <option value="HELD">HELD (Active)</option>

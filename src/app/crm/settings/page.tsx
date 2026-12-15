@@ -16,6 +16,11 @@ import {
   Upload,
   RotateCcw,
   Image as ImageIcon,
+  Smartphone,
+  Tablet,
+  Monitor,
+  Download,
+  AppWindow,
 } from "lucide-react";
 import { settingsApi, syncApi } from "@/lib/api";
 import type { SettingsDto, SyncStatus } from "@/types/api";
@@ -90,6 +95,44 @@ export default function SettingsPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [syncing, setSyncing] = useState(false);
+  const [installPrompt, setInstallPrompt] = useState<{ prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> } | null>(null);
+  const [isStandalone, setIsStandalone] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const standaloneMatch =
+      window.matchMedia?.("(display-mode: standalone)").matches ||
+      (window.navigator as unknown as { standalone?: boolean }).standalone === true;
+    setIsStandalone(Boolean(standaloneMatch));
+
+    const onBeforeInstall = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(e as unknown as { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> });
+    };
+    const onInstalled = () => {
+      setInstallPrompt(null);
+      setIsStandalone(true);
+      notify("Barnali Studio App installed! Launch it from your home screen or desktop with zero browser bar.");
+    };
+    window.addEventListener("beforeinstallprompt", onBeforeInstall);
+    window.addEventListener("appinstalled", onInstalled);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", onBeforeInstall);
+      window.removeEventListener("appinstalled", onInstalled);
+    };
+  }, []);
+
+  const handleInstallApp = async () => {
+    if (!installPrompt) {
+      notify("Open browser menu → 'Install Barnali CRM' or 'Add to Home Screen' to launch without a search bar.");
+      return;
+    }
+    await installPrompt.prompt();
+    const choice = await installPrompt.userChoice;
+    if (choice?.outcome === "accepted") {
+      setInstallPrompt(null);
+    }
+  };
 
   // Form State
   const [shopName, setShopName] = useState("");
@@ -494,6 +537,101 @@ export default function SettingsPage() {
             )}
           </div>
         )}
+      </div>
+
+      {/* App Store: Dedicated Studio App (No Browser Search Bar) */}
+      <div className="surface p-6 space-y-4">
+        <div className="font-bold text-ink text-sm pb-2 border-b border-line-soft flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <AppWindow className="w-4 h-4 text-accent" />
+            <span>App Store — Dedicated Studio App</span>
+          </div>
+          <span
+            className={`font-mono text-[10px] font-bold px-2.5 py-0.5 rounded-full border self-start sm:self-auto ${
+              isStandalone
+                ? "bg-emerald-50 text-emerald-800 border-emerald-200 [html[data-theme='dark']_&]:bg-emerald-500/15 [html[data-theme='dark']_&]:text-emerald-300 [html[data-theme='dark']_&]:border-emerald-500/30"
+                : "bg-accent-soft text-accent border-accent-border"
+            }`}
+          >
+            {isStandalone ? "RUNNING IN APP MODE" : "STANDALONE · NO SEARCH BAR"}
+          </span>
+        </div>
+
+        <p className="text-ink-soft leading-relaxed">
+          Install <strong>Barnali CRM</strong> as a dedicated studio app on Mobile, Tablet, or Desktop. It opens in its own full-height window with <strong>no browser address or search bar</strong>.
+        </p>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div className="p-4 bg-subtle rounded-2xl border border-line space-y-2.5 flex flex-col justify-between">
+            <div className="space-y-1.5">
+              <div className="flex items-center gap-2 text-ink font-bold text-xs">
+                <span className="w-8 h-8 rounded-xl bg-accent-soft text-accent border border-accent-border flex items-center justify-center shrink-0">
+                  <Smartphone className="w-4 h-4" />
+                </span>
+                <span>Mobile App</span>
+              </div>
+              <p className="text-[11px] text-ink-soft leading-relaxed">
+                <strong>Android (Chrome):</strong> Tap Install below or <span className="font-semibold text-ink">⋮ → Install app</span>.<br />
+                <strong>iPhone (Safari):</strong> Tap <span className="font-semibold text-ink">Share → Add to Home Screen</span>.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleInstallApp}
+              disabled={isStandalone}
+              className="btn-primary w-full py-2 px-3 rounded-xl text-[11px] flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>{isStandalone ? "Installed on Device" : "Install Mobile App"}</span>
+            </button>
+          </div>
+
+          <div className="p-4 bg-subtle rounded-2xl border border-line space-y-2.5 flex flex-col justify-between">
+            <div className="space-y-1.5">
+              <div className="flex items-center gap-2 text-ink font-bold text-xs">
+                <span className="w-8 h-8 rounded-xl bg-accent-soft text-accent border border-accent-border flex items-center justify-center shrink-0">
+                  <Tablet className="w-4 h-4" />
+                </span>
+                <span>Tablet App</span>
+              </div>
+              <p className="text-[11px] text-ink-soft leading-relaxed">
+                <strong>iPad / Android Tab:</strong> Install to Home Screen for full-screen counter &amp; trial-room mode without browser tabs or URL bar.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleInstallApp}
+              disabled={isStandalone}
+              className="btn-secondary w-full py-2 px-3 rounded-xl text-[11px] flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>{isStandalone ? "Installed on Tablet" : "Install Tablet App"}</span>
+            </button>
+          </div>
+
+          <div className="p-4 bg-subtle rounded-2xl border border-line space-y-2.5 flex flex-col justify-between">
+            <div className="space-y-1.5">
+              <div className="flex items-center gap-2 text-ink font-bold text-xs">
+                <span className="w-8 h-8 rounded-xl bg-accent-soft text-accent border border-accent-border flex items-center justify-center shrink-0">
+                  <Monitor className="w-4 h-4" />
+                </span>
+                <span>Desktop App</span>
+              </div>
+              <p className="text-[11px] text-ink-soft leading-relaxed">
+                <strong>Windows / Mac (Chrome or Edge):</strong> Click Install below or the <span className="font-semibold text-ink">⊕ Install</span> icon in the address bar to pin as a standalone desktop window.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleInstallApp}
+              disabled={isStandalone}
+              className="btn-secondary w-full py-2 px-3 rounded-xl text-[11px] flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>{isStandalone ? "Installed on Desktop" : "Install Desktop App"}</span>
+            </button>
+          </div>
+        </div>
       </div>
 
       {/* Database & Infrastructure Specifications */}

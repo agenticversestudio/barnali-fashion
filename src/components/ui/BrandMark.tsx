@@ -127,11 +127,19 @@ export function BrandMark({
       : "w-9 h-9 rounded-xl";
 
   if (logoSrc && !imgError) {
+    const imgHeightClass =
+      size === "lg"
+        ? "h-16 max-w-[180px]"
+        : size === "md"
+        ? "h-10 max-w-[120px]"
+        : variant === "header"
+        ? "h-8 max-w-[96px]"
+        : "h-9 max-w-[110px]";
     return (
       <div
         className={cn(
-          sizeClass,
-          "bg-white border border-[#E8E2F0] flex items-center justify-center overflow-hidden shadow-xs shrink-0",
+          imgHeightClass,
+          "flex items-center justify-center shrink-0",
           className
         )}
       >
@@ -139,7 +147,7 @@ export function BrandMark({
           src={logoSrc}
           alt="Barnali Fashion logo"
           onError={() => setImgError(true)}
-          className="w-full h-full object-contain p-0.5"
+          className="h-full w-auto max-w-full object-contain"
         />
       </div>
     );
@@ -179,18 +187,12 @@ export function BrandMark({
     <div
       className={cn(
         sizeClass,
-        "bg-gradient-to-br from-[#BE123C] to-[#7C3AED] flex items-center justify-center shadow-xs p-0.5 shrink-0",
+        "bg-gradient-to-br from-[#BE123C] to-[#881337] text-amber-200 flex items-center justify-center font-serif font-bold tracking-wider shadow-xs shrink-0",
+        textSize,
         className
       )}
     >
-      <div
-        className={cn(
-          "w-full h-full rounded-[10px] border border-white/25 flex items-center justify-center font-serif font-bold text-white tracking-wider",
-          textSize
-        )}
-      >
-        BF
-      </div>
+      BF
     </div>
   );
 }

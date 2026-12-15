@@ -194,11 +194,11 @@ export default function ExpensesPage() {
         </div>
 
         <div className="flex items-center gap-2">
-          <Filter className="w-4 h-4 text-[#8C8499]" />
+          <Filter className="w-4 h-4 text-mute" />
           <select
             value={filterCategory}
             onChange={(e) => setFilterCategory(e.target.value)}
-            className="p-2 bg-ivory border border-line rounded-xl text-xs font-semibold text-[#5B5566]"
+            className="min-h-10 px-3 py-2 bg-subtle border border-line hover:border-line-strong focus:bg-surface focus:border-accent focus:outline-none rounded-xl text-xs font-semibold text-ink transition-all cursor-pointer"
           >
             <option value="ALL">All Categories</option>
             {CATEGORIES.map((c) => (
