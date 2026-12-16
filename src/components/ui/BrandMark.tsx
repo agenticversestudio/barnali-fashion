@@ -153,22 +153,18 @@ export function BrandMark({
     );
   }
 
-  const fallbackHeight =
-    size === "lg"
-      ? "h-12 max-w-[200px]"
-      : size === "md"
-      ? "h-6 max-w-[140px]"
-      : variant === "header"
-      ? "h-4 max-w-[115px]"
-      : "h-5 max-w-[130px]";
+  const textSize = size === "lg" ? "text-2xl" : size === "md" ? "text-xs" : "text-sm";
 
   return (
-    <div className={cn(fallbackHeight, "flex items-center justify-center shrink-0", className)}>
-      <img
-        src="/brand/barnali-wordmark.png"
-        alt="Barnali Fashion"
-        className="h-full w-auto max-w-full object-contain [html[data-theme='dark']_&]:brightness-0 [html[data-theme='dark']_&]:invert"
-      />
+    <div
+      className={cn(
+        sizeClass,
+        "bg-gradient-to-br from-[#9F1239] to-[#4A0E17] text-[#FDE68A] border border-[#D4AF37]/45 flex items-center justify-center font-serif font-bold tracking-wider shadow-xs shrink-0",
+        textSize,
+        className
+      )}
+    >
+      BF
     </div>
   );
 }
