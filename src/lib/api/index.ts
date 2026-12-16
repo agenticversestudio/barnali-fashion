@@ -1,4 +1,39 @@
 import { api, ApiError } from "./client";
+
+// Lightweight client-side TTL cache + in-flight request deduplication for layout-wide reads
+const CACHE_TTL_MS = 30_000;
+const responseCache = new Map<string, { value: unknown; expiresAt: number }>();
+const inflightRequests = new Map<string, Promise<unknown>>();
+
+function cachedGet<T>(key: string, fetcher: () => Promise<T>, ttlMs = CACHE_TTL_MS): Promise<T> {
+  if (typeof window === "undefined") return fetcher();
+  const now = Date.now();
+  const hit = responseCache.get(key);
+  if (hit && hit.expiresAt > now) {
+    return Promise.resolve(hit.value as T);
+  }
+  const existing = inflightRequests.get(key);
+  if (existing) return existing as Promise<T>;
+
+  const req = fetcher()
+    .then((val) => {
+      responseCache.set(key, { value: val, expiresAt: Date.now() + ttlMs });
+      return val;
+    })
+    .finally(() => {
+      inflightRequests.delete(key);
+    });
+  inflightRequests.set(key, req);
+  return req;
+}
+
+export function invalidateClientCache(key?: string) {
+  if (key) {
+    responseCache.delete(key);
+  } else {
+    responseCache.clear();
+  }
+}
 import type {
   SessionUser,
   LoginRequest,
@@ -72,7 +107,10 @@ async function unwrap<T>(p: Promise<any>, key: string): Promise<T> {
 // ======================== AUTH ========================
 export const authApi = {
   login: (data: LoginRequest) => api.post<LoginResponse>("/auth/login", data),
-  logout: () => api.post<{ ok: boolean }>("/auth/logout"),
+  logout: () => {
+    invalidateClientCache();
+    return api.post<{ ok: boolean }>("/auth/logout");
+  },
   getMe: () => api.get<MeResponse>("/auth/me"),
 };
 
@@ -211,7 +249,7 @@ export const careApi = {
 
 // ======================== ALERTS ========================
 export const alertsApi = {
-  list: () => api.get<{ alerts: AlertDto[] }>("/alerts"),
+  list: () => cachedGet("alerts", () => api.get<{ alerts: AlertDto[] }>("/alerts"), 20_000),
 };
 
 // ======================== EXPENSES ========================
@@ -280,7 +318,11 @@ export const syncApi = {
 
 // ======================== SETTINGS ========================
 export const settingsApi = {
-  get: () => unwrap<SettingsDto>(api.get("/settings"), "settings"),
+  get: () => cachedGet("settings", () => unwrap<SettingsDto>(api.get("/settings"), "settings")),
 
-  update: (data: Partial<SettingsDto>) => unwrap<SettingsDto>(api.patch("/settings", data), "settings"),
+  update: async (data: Partial<SettingsDto>) => {
+    const res = await unwrap<SettingsDto>(api.patch("/settings", data), "settings");
+    invalidateClientCache("settings");
+    return res;
+  },
 };
