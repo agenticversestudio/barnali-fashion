@@ -27,9 +27,13 @@ function cachedGet<T>(key: string, fetcher: () => Promise<T>, ttlMs = CACHE_TTL_
   return req;
 }
 
-export function invalidateClientCache(key?: string) {
-  if (key) {
-    responseCache.delete(key);
+export function invalidateClientCache(prefix?: string) {
+  if (prefix) {
+    for (const k of responseCache.keys()) {
+      if (k === prefix || k.startsWith(`${prefix}:`)) {
+        responseCache.delete(k);
+      }
+    }
   } else {
     responseCache.clear();
   }
@@ -125,14 +129,17 @@ export const usersApi = {
 
 // ======================== GARMENTS ========================
 export const garmentsApi = {
-  list: async (query: GarmentListQuery = {}) => {
-    const res = await api.get<{ garments?: GarmentDto[]; items?: GarmentDto[]; nextCursor?: string }>(
-      `/garments${toQueryString(query)}`
-    );
-    return {
-      items: res.items ?? res.garments ?? [],
-      nextCursor: res.nextCursor,
-    };
+  list: (query: GarmentListQuery = {}) => {
+    const qs = toQueryString(query);
+    return cachedGet(`garments:${qs}`, async () => {
+      const res = await api.get<{ garments?: GarmentDto[]; items?: GarmentDto[]; nextCursor?: string }>(
+        `/garments${qs}`
+      );
+      return {
+        items: res.items ?? res.garments ?? [],
+        nextCursor: res.nextCursor,
+      };
+    }, 15_000);
   },
 
   /** Every matching garment: follows the server's cursor so a stock larger than one page is never silently cut off. */
@@ -150,15 +157,29 @@ export const garmentsApi = {
 
   getById: (id: string) => unwrap<GarmentDetailDto>(api.get(`/garments/${id}`), "garment"),
 
-  create: (data: CreateGarmentRequest) => unwrap<GarmentDto>(api.post("/garments", data), "garment"),
+  create: async (data: CreateGarmentRequest) => {
+    const res = await unwrap<GarmentDto>(api.post("/garments", data), "garment");
+    invalidateClientCache("garments");
+    return res;
+  },
 
-  update: (id: string, data: UpdateGarmentRequest) => unwrap<GarmentDto>(api.patch(`/garments/${id}`, data), "garment"),
+  update: async (id: string, data: UpdateGarmentRequest) => {
+    const res = await unwrap<GarmentDto>(api.patch(`/garments/${id}`, data), "garment");
+    invalidateClientCache("garments");
+    return res;
+  },
 
-  updateLocation: (id: string, data: UpdateLocationRequest) =>
-    unwrap<GarmentDto>(api.patch(`/garments/${id}/location`, data), "garment"),
+  updateLocation: async (id: string, data: UpdateLocationRequest) => {
+    const res = await unwrap<GarmentDto>(api.patch(`/garments/${id}/location`, data), "garment");
+    invalidateClientCache("garments");
+    return res;
+  },
 
-  updateStatus: (id: string, data: UpdateStatusRequest) =>
-    unwrap<GarmentDto>(api.patch(`/garments/${id}/status`, data), "garment"),
+  updateStatus: async (id: string, data: UpdateStatusRequest) => {
+    const res = await unwrap<GarmentDto>(api.patch(`/garments/${id}/status`, data), "garment");
+    invalidateClientCache("garments");
+    return res;
+  },
 
   getAvailability: async (from: string, to: string, category?: string) => {
     const res = await api.get<{ rows?: AvailabilityRow[]; items?: AvailabilityRow[] }>(
@@ -170,36 +191,56 @@ export const garmentsApi = {
 
 // ======================== CUSTOMERS ========================
 export const customersApi = {
-  list: async (q?: string, limit?: number) => {
-    const res = await api.get<{ customers?: CustomerDto[]; items?: CustomerDto[] }>(
-      `/customers${toQueryString({ q, limit })}`
-    );
-    return {
-      items: res.items ?? res.customers ?? [],
-    };
+  list: (q?: string, limit?: number) => {
+    const qs = toQueryString({ q, limit });
+    return cachedGet(`customers:${qs}`, async () => {
+      const res = await api.get<{ customers?: CustomerDto[]; items?: CustomerDto[] }>(
+        `/customers${qs}`
+      );
+      return {
+        items: res.items ?? res.customers ?? [],
+      };
+    }, 15_000);
   },
 
   getById: (id: string) => unwrap<CustomerDto>(api.get(`/customers/${id}`), "customer"),
 
-  createOrUpdate: (data: CustomerInput) => unwrap<CustomerDto>(api.post("/customers", data), "customer"),
+  createOrUpdate: async (data: CustomerInput) => {
+    const res = await unwrap<CustomerDto>(api.post("/customers", data), "customer");
+    invalidateClientCache("customers");
+    return res;
+  },
 
-  update: (id: string, data: Partial<CustomerInput>) => unwrap<CustomerDto>(api.patch(`/customers/${id}`, data), "customer"),
+  update: async (id: string, data: Partial<CustomerInput>) => {
+    const res = await unwrap<CustomerDto>(api.patch(`/customers/${id}`, data), "customer");
+    invalidateClientCache("customers");
+    return res;
+  },
 };
 
 // ======================== BOOKINGS ========================
 export const bookingsApi = {
   quote: (data: QuoteRequest) => api.post<QuoteResponse>("/bookings/quote", data),
 
-  create: (data: CreateBookingRequest) => unwrap<BookingDto>(api.post("/bookings", data), "booking"),
+  create: async (data: CreateBookingRequest) => {
+    const res = await unwrap<BookingDto>(api.post("/bookings", data), "booking");
+    invalidateClientCache("bookings");
+    invalidateClientCache("garments");
+    invalidateClientCache("alerts");
+    return res;
+  },
 
-  list: async (query: BookingListQuery = {}) => {
-    const res = await api.get<{ bookings?: BookingDto[]; items?: BookingDto[]; nextCursor?: string }>(
-      `/bookings${toQueryString(query)}`
-    );
-    return {
-      items: res.items ?? res.bookings ?? [],
-      nextCursor: res.nextCursor,
-    };
+  list: (query: BookingListQuery = {}) => {
+    const qs = toQueryString(query);
+    return cachedGet(`bookings:${qs}`, async () => {
+      const res = await api.get<{ bookings?: BookingDto[]; items?: BookingDto[]; nextCursor?: string }>(
+        `/bookings${qs}`
+      );
+      return {
+        items: res.items ?? res.bookings ?? [],
+        nextCursor: res.nextCursor,
+      };
+    }, 15_000);
   },
 
   /** Every booking matching the filter (follows the cursor), so old open bookings are never cut off by a page limit. */
@@ -217,18 +258,48 @@ export const bookingsApi = {
 
   getById: (id: string) => unwrap<BookingDto>(api.get(`/bookings/${id}`), "booking"),
 
-  update: (id: string, data: UpdateBookingRequest) => unwrap<BookingDto>(api.patch(`/bookings/${id}`, data), "booking"),
+  update: async (id: string, data: UpdateBookingRequest) => {
+    const res = await unwrap<BookingDto>(api.patch(`/bookings/${id}`, data), "booking");
+    invalidateClientCache("bookings");
+    return res;
+  },
 
-  pickup: (id: string, data: PickupRequest) => unwrap<BookingDto>(api.post(`/bookings/${id}/pickup`, data), "booking"),
+  pickup: async (id: string, data: PickupRequest) => {
+    const res = await unwrap<BookingDto>(api.post(`/bookings/${id}/pickup`, data), "booking");
+    invalidateClientCache("bookings");
+    invalidateClientCache("garments");
+    invalidateClientCache("alerts");
+    return res;
+  },
 
-  return: (id: string, data: ReturnRequest) => api.post<ReturnResponse>(`/bookings/${id}/return`, data),
+  return: async (id: string, data: ReturnRequest) => {
+    const res = await api.post<ReturnResponse>(`/bookings/${id}/return`, data);
+    invalidateClientCache("bookings");
+    invalidateClientCache("garments");
+    invalidateClientCache("alerts");
+    return res;
+  },
 
-  addPayment: (id: string, data: AddPaymentRequest) => unwrap<BookingDto>(api.post(`/bookings/${id}/payments`, data), "booking"),
+  addPayment: async (id: string, data: AddPaymentRequest) => {
+    const res = await unwrap<BookingDto>(api.post(`/bookings/${id}/payments`, data), "booking");
+    invalidateClientCache("bookings");
+    return res;
+  },
 
-  cancel: (id: string, data: CancelRequest) => unwrap<BookingDto>(api.post(`/bookings/${id}/cancel`, data), "booking"),
+  cancel: async (id: string, data: CancelRequest) => {
+    const res = await unwrap<BookingDto>(api.post(`/bookings/${id}/cancel`, data), "booking");
+    invalidateClientCache("bookings");
+    invalidateClientCache("garments");
+    invalidateClientCache("alerts");
+    return res;
+  },
 
-  reschedule: (id: string, data: RescheduleRequest) =>
-    unwrap<BookingDto>(api.post(`/bookings/${id}/reschedule`, data), "booking"),
+  reschedule: async (id: string, data: RescheduleRequest) => {
+    const res = await unwrap<BookingDto>(api.post(`/bookings/${id}/reschedule`, data), "booking");
+    invalidateClientCache("bookings");
+    invalidateClientCache("alerts");
+    return res;
+  },
 };
 
 // ======================== CARE ========================
@@ -304,16 +375,28 @@ export const photosApi = {
     }
   },
 
-  register: (data: RegisterPhotoRequest) => api.post<{ photo: PhotoDto }>("/photos", data),
+  register: async (data: RegisterPhotoRequest) => {
+    const res = await api.post<{ photo: PhotoDto }>("/photos", data);
+    invalidateClientCache("garments");
+    return res;
+  },
 
-  delete: (id: string) => api.del<{ ok: boolean }>(`/photos/${id}`),
+  delete: async (id: string) => {
+    const res = await api.del<{ ok: boolean }>(`/photos/${id}`);
+    invalidateClientCache("garments");
+    return res;
+  },
 };
 
 // ======================== SYNC ========================
 export const syncApi = {
-  getStatus: () => api.get<SyncStatus>("/sync/status"),
+  getStatus: () => cachedGet("syncStatus", () => api.get<SyncStatus>("/sync/status"), 20_000),
 
-  syncNow: () => api.post<{ ok: boolean; tabs: number; rows: number; startedAt: string; finishedAt: string }>("/sync/sheets"),
+  syncNow: async () => {
+    const res = await api.post<{ ok: boolean; tabs: number; rows: number; startedAt: string; finishedAt: string }>("/sync/sheets");
+    invalidateClientCache("syncStatus");
+    return res;
+  },
 };
 
 // ======================== SETTINGS ========================

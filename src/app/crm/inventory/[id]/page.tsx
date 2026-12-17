@@ -281,25 +281,37 @@ function GarmentDetailContent() {
               </div>
             )}
 
-            <div className="grid grid-cols-4 gap-2">
-              {garment.photos?.map((p) => (
-                <div
-                  key={p.id}
-                  className="h-16 rounded-lg overflow-hidden border border-stone-200 relative group bg-stone-50"
-                >
-                  <img src={p.url} alt={p.kind} className="w-full h-full object-cover" />
-                  {isAdmin && (
-                    <button
-                      onClick={() => handleDeletePhoto(p.id)}
-                      className="absolute inset-0 bg-black/60 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
-                      title="Delete photo"
+            {garment.photos && garment.photos.length > 0 && (
+              <div className="space-y-2.5">
+                <div className="grid grid-cols-4 gap-2">
+                  {garment.photos.map((p) => (
+                    <div
+                      key={p.id}
+                      className="h-16 rounded-lg overflow-hidden border border-line relative bg-subtle"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  )}
+                      <img src={p.url} alt={p.kind} className="w-full h-full object-cover" />
+                      <button
+                        type="button"
+                        onClick={() => handleDeletePhoto(p.id)}
+                        className="absolute top-1 right-1 w-6 h-6 rounded-full bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center shadow-sm cursor-pointer"
+                        title="Remove photo"
+                        aria-label="Remove photo"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                      </button>
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
+                <button
+                  type="button"
+                  onClick={() => handleDeletePhoto(garment.photos![0].id)}
+                  className="w-full py-2 px-3 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 [html[data-theme='dark']_&]:bg-rose-500/15 [html[data-theme='dark']_&]:border-rose-500/30 [html[data-theme='dark']_&]:text-rose-300 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>Remove Main Photo</span>
+                </button>
+              </div>
+            )}
           </div>
 
           {/* Location & Godown Rack info */}

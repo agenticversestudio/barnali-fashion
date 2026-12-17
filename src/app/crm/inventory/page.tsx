@@ -203,8 +203,11 @@ function InventoryContent() {
       if (photoPreview) URL.revokeObjectURL(photoPreview);
       setPhotoPreview("");
       await loadGarments();
+      notify(`Outfit ${createdId} added to live stock!`);
     } catch (err: any) {
-      setAddError(err?.message || "Failed to create garment. SKU might already exist.");
+      const msg = err?.message || "Failed to create garment. SKU might already exist.";
+      setAddError(msg);
+      notify(msg);
     } finally {
       setCreating(false);
     }
@@ -274,7 +277,10 @@ function InventoryContent() {
         <div className="flex items-center justify-between md:justify-end gap-2.5 pt-1 md:pt-0 shrink-0">
           <button
             onClick={() => {
-              setCostumeId(`LF-${String(garments.length + 1).padStart(3, "0")}`);
+              const existing = new Set(garments.map((g) => g.id.toUpperCase()));
+              let n = garments.length + 1;
+              while (existing.has(`LF-${String(n).padStart(3, "0")}`)) n++;
+              setCostumeId(`LF-${String(n).padStart(3, "0")}`);
               setAddError(null);
               setShowAddModal(true);
             }}
@@ -836,14 +842,14 @@ function InventoryContent() {
         </div>
       )}
 
-      {/* Add New Costume Modal (Admin Only) */}
+      {/* Add New Costume Modal */}
       {showAddModal && (
         <div className="fixed inset-0 bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 border border-line shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-3 border-b border-stone-100">
+          <div className="bg-surface rounded-3xl max-w-lg w-full p-5 sm:p-6 border border-line shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-3 border-b border-line-soft">
               <div>
                 <h3 className="font-display font-semibold text-ink text-base">Add New Rental Costume</h3>
-                <p className="text-[11px] text-stone-500">Fill in the details below. Photos can be added from the outfit page after saving.</p>
+                <p className="text-[11px] text-ink-soft">Fill in the details below and optionally snap or upload an outfit photo.</p>
               </div>
               <button
                 onClick={() => {
@@ -851,18 +857,11 @@ function InventoryContent() {
                   setAddError(null);
                 }}
                 aria-label="Close"
-                className="w-10 h-10 -mr-2 rounded-lg flex items-center justify-center text-mute hover:text-ink hover:bg-ivory cursor-pointer"
+                className="w-10 h-10 -mr-2 rounded-lg flex items-center justify-center text-mute hover:text-ink hover:bg-subtle cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
-
-            {addError && (
-              <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-red-800 text-xs flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
-                <span>{addError}</span>
-              </div>
-            )}
 
             <form onSubmit={handleCreateGarment} className="space-y-3.5 text-xs">
               <div className="grid grid-cols-2 gap-3">
@@ -873,9 +872,9 @@ function InventoryContent() {
                   <input
                     type="text"
                     value={costumeId}
-                    onChange={(e) => setCostumeId(e.target.value)}
+                    onChange={(e) => setCostumeId(e.target.value.toUpperCase().replace(/[\s_/]+/g, "-").replace(/[^A-Z0-9-]/g, ""))}
                     placeholder="e.g. LF-041"
-                    className="w-full p-2.5 bg-ivory border border-line rounded-xl num font-bold text-stone-800"
+                    className="w-full p-2.5 bg-ivory border border-line rounded-xl num font-bold text-ink"
                     required
                   />
                 </div>
@@ -1105,21 +1104,28 @@ function InventoryContent() {
                 />
               </div>
 
-              <div className="flex items-center gap-3 pt-3 border-t border-stone-100">
+              {addError && (
+                <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-800 [html[data-theme='dark']_&]:bg-rose-500/15 [html[data-theme='dark']_&]:border-rose-500/30 [html[data-theme='dark']_&]:text-rose-300 text-xs flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  <span>{addError}</span>
+                </div>
+              )}
+
+              <div className="flex items-center gap-3 pt-3 border-t border-line-soft">
                 <button
                   type="button"
                   onClick={() => {
                     setShowAddModal(false);
                     setAddError(null);
                   }}
-                  className="flex-1 min-h-11 rounded-xl border border-stone-200 text-stone-700 font-semibold cursor-pointer"
+                  className="btn-secondary flex-1 min-h-11 rounded-xl cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={creating}
-                  className="flex-1 min-h-11 bg-plum hover:bg-plum-dark text-white rounded-xl font-semibold shadow-xs flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="btn-primary flex-1 min-h-11 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   {creating ? (
                     <>
