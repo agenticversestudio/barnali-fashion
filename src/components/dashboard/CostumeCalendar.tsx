@@ -149,7 +149,7 @@ export function CostumeCalendar({ week, loading }: { week: CalendarDay[]; loadin
       </ul>
 
       {!hasAny && !loading && (
-        <p className="text-[11px] text-[#8C8499] mt-3">No pickups or returns scheduled this week.</p>
+        <p className="text-[11px] text-mute mt-3">No pickups or returns scheduled this week.</p>
       )}
     </section>
   );

@@ -64,14 +64,14 @@ function LoginContent() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8F6FA] [html[data-theme='dark']_&]:bg-[#070B12] flex flex-col justify-between relative overflow-hidden select-none">
-      {/* Ambient background glows for luxury boutique aura */}
+    <div className="min-h-screen bg-[#F5F7FA] [html[data-theme='dark']_&]:bg-[#070B12] flex flex-col justify-between relative overflow-hidden select-none">
+      {/* Ambient background glows */}
       <div
-        className="absolute -top-32 -left-32 w-[550px] h-[550px] rounded-full bg-gradient-to-br from-rose-200/40 via-rose-100/20 to-transparent [html[data-theme='dark']_&]:from-[#2563EB]/16 [html[data-theme='dark']_&]:via-[#0EA5E9]/10 blur-3xl pointer-events-none"
+        className="absolute -top-32 -left-32 w-[550px] h-[550px] rounded-full bg-gradient-to-br from-blue-200/35 via-sky-100/20 to-transparent [html[data-theme='dark']_&]:from-[#2563EB]/16 [html[data-theme='dark']_&]:via-[#0EA5E9]/10 blur-3xl pointer-events-none"
         aria-hidden="true"
       />
       <div
-        className="absolute -bottom-32 -right-32 w-[600px] h-[600px] rounded-full bg-gradient-to-tl from-amber-200/30 via-violet-100/20 to-transparent [html[data-theme='dark']_&]:from-[#0EA5E9]/12 [html[data-theme='dark']_&]:via-[#6366F1]/10 blur-3xl pointer-events-none"
+        className="absolute -bottom-32 -right-32 w-[600px] h-[600px] rounded-full bg-gradient-to-tl from-sky-200/25 via-indigo-100/20 to-transparent [html[data-theme='dark']_&]:from-[#0EA5E9]/12 [html[data-theme='dark']_&]:via-[#6366F1]/10 blur-3xl pointer-events-none"
         aria-hidden="true"
       />
 
@@ -85,7 +85,7 @@ function LoginContent() {
               alt="BARNALI FASHION"
               className="h-5 sm:h-6 w-auto object-contain block [html[data-theme='dark']_&]:brightness-0 [html[data-theme='dark']_&]:invert"
             />
-            <span className="text-[11px] text-[#B45309] [html[data-theme='dark']_&]:text-[#94A3B8] font-medium tracking-wide mt-1.5 block leading-snug">
+            <span className="text-[11px] text-[#5C6370] [html[data-theme='dark']_&]:text-[#94A3B8] font-medium tracking-wide mt-1.5 block leading-snug">
               Bridal &amp; Luxury Festive Studio
             </span>
           </div>
@@ -98,26 +98,26 @@ function LoginContent() {
 
       {/* Main Container: Centered on mobile/tablet, 2-Column Split on Desktop */}
       <main className="flex-1 flex items-center justify-center px-4 py-6 sm:py-8 md:py-10 relative z-10">
-        <div className="w-full max-w-md lg:max-w-4xl xl:max-w-[980px] bg-white/95 [html[data-theme='dark']_&]:bg-[#0F172A]/92 backdrop-blur-2xl rounded-3xl border border-[#E8E2F0] [html[data-theme='dark']_&]:border-[#38BDF8]/20 shadow-[0_24px_70px_-15px_rgba(24,20,30,0.10),0_0_1px_rgba(24,20,30,0.08)] [html[data-theme='dark']_&]:shadow-[0_24px_60px_-12px_rgba(0,0,0,0.75)] overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+        <div className="w-full max-w-md lg:max-w-4xl xl:max-w-[980px] bg-white/95 [html[data-theme='dark']_&]:bg-[#0F172A]/92 backdrop-blur-2xl rounded-3xl border border-[#E4E7EC] [html[data-theme='dark']_&]:border-[#38BDF8]/20 shadow-[0_24px_70px_-15px_rgba(14,23,38,0.12),0_0_1px_rgba(14,23,38,0.08)] [html[data-theme='dark']_&]:shadow-[0_24px_60px_-12px_rgba(0,0,0,0.75)] overflow-hidden grid grid-cols-1 lg:grid-cols-12">
           
           {/* =========================================================================
              LEFT PANEL (Desktop Only, lg:col-span-5): Boutique Brand Showcase
              ========================================================================= */}
-          <div className="hidden lg:flex lg:col-span-5 bg-gradient-to-br from-[#4A0E17] via-[#6B1D2F] to-[#1F0A10] [html[data-theme='dark']_&]:from-[#162747] [html[data-theme='dark']_&]:via-[#0F1D36] [html[data-theme='dark']_&]:to-[#0B1324] [html[data-theme='dark']_&]:border-r [html[data-theme='dark']_&]:border-[#38BDF8]/15 text-white p-8 xl:p-10 flex-col justify-between relative overflow-hidden">
+          <div className="hidden lg:flex lg:col-span-5 bg-gradient-to-br from-[#0845BF] via-[#0B5CFF] to-[#062C7A] [html[data-theme='dark']_&]:from-[#162747] [html[data-theme='dark']_&]:via-[#0F1D36] [html[data-theme='dark']_&]:to-[#0B1324] [html[data-theme='dark']_&]:border-r [html[data-theme='dark']_&]:border-[#38BDF8]/15 text-white p-8 xl:p-10 flex-col justify-between relative overflow-hidden">
             {/* Interior Ambient Glows */}
             <div
-              className="absolute -top-20 -left-20 w-64 h-64 rounded-full bg-[#BE123C]/30 [html[data-theme='dark']_&]:bg-[#2563EB]/25 blur-2xl pointer-events-none"
+              className="absolute -top-20 -left-20 w-64 h-64 rounded-full bg-[#38BDF8]/20 [html[data-theme='dark']_&]:bg-[#2563EB]/25 blur-2xl pointer-events-none"
               aria-hidden="true"
             />
             <div
-              className="absolute -bottom-20 -right-20 w-64 h-64 rounded-full bg-amber-500/20 [html[data-theme='dark']_&]:bg-[#0EA5E9]/15 blur-2xl pointer-events-none"
+              className="absolute -bottom-20 -right-20 w-64 h-64 rounded-full bg-[#60A5FA]/20 [html[data-theme='dark']_&]:bg-[#0EA5E9]/15 blur-2xl pointer-events-none"
               aria-hidden="true"
             />
 
             {/* Top Brand Identity */}
             <div className="relative z-10 space-y-4">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-amber-200 [html[data-theme='dark']_&]:text-[#BAE6FD] [html[data-theme='dark']_&]:border-[#38BDF8]/25 text-[11px] font-semibold tracking-wide">
-                <Crown className="w-3.5 h-3.5 text-amber-300 [html[data-theme='dark']_&]:text-[#38BDF8]" />
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-white [html[data-theme='dark']_&]:text-[#BAE6FD] [html[data-theme='dark']_&]:border-[#38BDF8]/25 text-[11px] font-semibold tracking-wide">
+                <Crown className="w-3.5 h-3.5 text-sky-200 [html[data-theme='dark']_&]:text-[#38BDF8]" />
                 <span>Executive Boutique Portal</span>
               </div>
 
@@ -128,47 +128,47 @@ function LoginContent() {
                   alt="Barnali Fashion"
                   className="h-7 xl:h-8 w-auto object-contain block brightness-0 invert"
                 />
-                <p className="text-xs text-rose-200/80 [html[data-theme='dark']_&]:text-[#7DD3FC] font-medium tracking-wider uppercase mt-1">
+                <p className="text-xs text-blue-100/90 [html[data-theme='dark']_&]:text-[#7DD3FC] font-medium tracking-wider uppercase mt-1">
                   Bridal &amp; Festive Couture CRM
                 </p>
-                <p className="text-xs text-rose-100/75 [html[data-theme='dark']_&]:text-[#CBD5E1] mt-3 leading-relaxed">
+                <p className="text-xs text-blue-50/85 [html[data-theme='dark']_&]:text-[#CBD5E1] mt-3 leading-relaxed">
                   Unified operations console for designer inventory management, godown racks, client trials, and security deposit ledgers.
                 </p>
               </div>
 
               {/* Value Pillars */}
-              <div className="pt-4 space-y-3 border-t border-white/10">
+              <div className="pt-4 space-y-3 border-t border-white/15">
                 <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-white/10 border border-white/15 flex items-center justify-center shrink-0 mt-0.5">
-                    <Layers className="w-4 h-4 text-amber-300 [html[data-theme='dark']_&]:text-[#38BDF8]" />
+                  <div className="w-8 h-8 rounded-lg bg-white/15 border border-white/20 flex items-center justify-center shrink-0 mt-0.5">
+                    <Layers className="w-4 h-4 text-sky-200 [html[data-theme='dark']_&]:text-[#38BDF8]" />
                   </div>
                   <div>
                     <div className="text-xs font-semibold text-white">Couture Inventory &amp; Racks</div>
-                    <div className="text-[11px] text-rose-200/75 [html[data-theme='dark']_&]:text-[#94A3B8] leading-snug mt-0.5">
+                    <div className="text-[11px] text-blue-100/80 [html[data-theme='dark']_&]:text-[#94A3B8] leading-snug mt-0.5">
                       Live tracking across lehengas, sherwanis, sarees &amp; jewellery.
                     </div>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-white/10 border border-white/15 flex items-center justify-center shrink-0 mt-0.5">
-                    <Calendar className="w-4 h-4 text-amber-300 [html[data-theme='dark']_&]:text-[#38BDF8]" />
+                  <div className="w-8 h-8 rounded-lg bg-white/15 border border-white/20 flex items-center justify-center shrink-0 mt-0.5">
+                    <Calendar className="w-4 h-4 text-sky-200 [html[data-theme='dark']_&]:text-[#38BDF8]" />
                   </div>
                   <div>
                     <div className="text-xs font-semibold text-white">Smart Buffer &amp; Fittings</div>
-                    <div className="text-[11px] text-rose-200/75 [html[data-theme='dark']_&]:text-[#94A3B8] leading-snug mt-0.5">
+                    <div className="text-[11px] text-blue-100/80 [html[data-theme='dark']_&]:text-[#94A3B8] leading-snug mt-0.5">
                       1-day sanitation buffer and automated countdown alerts.
                     </div>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-white/10 border border-white/15 flex items-center justify-center shrink-0 mt-0.5">
-                    <ShieldCheck className="w-4 h-4 text-emerald-400" />
+                  <div className="w-8 h-8 rounded-lg bg-white/15 border border-white/20 flex items-center justify-center shrink-0 mt-0.5">
+                    <ShieldCheck className="w-4 h-4 text-emerald-300" />
                   </div>
                   <div>
                     <div className="text-xs font-semibold text-white">Transparent Ledgers</div>
-                    <div className="text-[11px] text-rose-200/75 [html[data-theme='dark']_&]:text-[#94A3B8] leading-snug mt-0.5">
+                    <div className="text-[11px] text-blue-100/80 [html[data-theme='dark']_&]:text-[#94A3B8] leading-snug mt-0.5">
                       Instant WhatsApp slips, deposit refunds, and cash closing.
                     </div>
                   </div>
@@ -177,13 +177,13 @@ function LoginContent() {
             </div>
 
             {/* Bottom Physical Studio Details */}
-            <div className="relative z-10 pt-6 border-t border-white/10 space-y-2 text-[11px] text-rose-200/80 [html[data-theme='dark']_&]:text-[#94A3B8]">
+            <div className="relative z-10 pt-6 border-t border-white/15 space-y-2 text-[11px] text-blue-100/85 [html[data-theme='dark']_&]:text-[#94A3B8]">
               <div className="flex items-center gap-2">
-                <MapPin className="w-3.5 h-3.5 text-amber-300 [html[data-theme='dark']_&]:text-[#38BDF8] shrink-0" />
+                <MapPin className="w-3.5 h-3.5 text-sky-200 [html[data-theme='dark']_&]:text-[#38BDF8] shrink-0" />
                 <span className="truncate">LIC Office Road, Bargarh, Odisha</span>
               </div>
               <div className="flex items-center gap-2">
-                <Phone className="w-3.5 h-3.5 text-amber-300 [html[data-theme='dark']_&]:text-[#38BDF8] shrink-0" />
+                <Phone className="w-3.5 h-3.5 text-sky-200 [html[data-theme='dark']_&]:text-[#38BDF8] shrink-0" />
                 <span>Helpline: +91 79782 56488</span>
               </div>
             </div>
@@ -205,14 +205,14 @@ function LoginContent() {
                     alt="BARNALI FASHION"
                     className="h-4 w-auto object-contain block [html[data-theme='dark']_&]:brightness-0 [html[data-theme='dark']_&]:invert"
                   />
-                  <span className="text-[10.5px] text-[#B45309] [html[data-theme='dark']_&]:text-[#94A3B8] block mt-1">Bargarh Studio CRM</span>
+                  <span className="text-[10.5px] text-[#5C6370] [html[data-theme='dark']_&]:text-[#94A3B8] block mt-1">Bargarh Studio CRM</span>
                 </div>
               </div>
 
               <h1 className="page-title text-2xl sm:text-[28px] tracking-tight">
                 Enter the Studio
               </h1>
-              <p className="text-xs sm:text-[13px] text-[#5B5566] [html[data-theme='dark']_&]:text-[#94A3B8] mt-1.5 leading-relaxed">
+              <p className="text-xs sm:text-[13px] text-[#5C6370] [html[data-theme='dark']_&]:text-[#94A3B8] mt-1.5 leading-relaxed">
                 Step into Barnali Fashion Studio
               </p>
             </div>
@@ -234,7 +234,7 @@ function LoginContent() {
               <div className="space-y-1.5">
                 <label
                   htmlFor="username"
-                  className="block text-[11px] font-bold text-[#5B5566] [html[data-theme='dark']_&]:text-[#CBD5E1] uppercase tracking-wider"
+                  className="block text-[11px] font-bold text-[#5C6370] [html[data-theme='dark']_&]:text-[#CBD5E1] uppercase tracking-wider"
                 >
                   Username
                 </label>
@@ -248,9 +248,9 @@ function LoginContent() {
                     onChange={(e) => setUsername(e.target.value)}
                     placeholder="Enter your username"
                     required
-                    className="w-full min-h-[48px] px-3.5 pl-10 bg-[#F8F6FA] border border-[#E8E2F0] rounded-xl text-xs sm:text-sm font-semibold text-[#18141E] placeholder:text-[#8C8499] placeholder:font-normal focus:outline-none focus:border-[#BE123C] focus:bg-white focus:ring-4 focus:ring-[#BE123C]/10 [html[data-theme='dark']_&]:bg-[#0B1220] [html[data-theme='dark']_&]:border-[#334155] [html[data-theme='dark']_&]:text-[#F8FAFC] [html[data-theme='dark']_&]:placeholder:text-[#64748B] [html[data-theme='dark']_&]:focus:border-[#38BDF8] [html[data-theme='dark']_&]:focus:bg-[#0F172A] [html[data-theme='dark']_&]:focus:ring-[#38BDF8]/15 transition-all"
+                    className="w-full min-h-[48px] px-3.5 pl-10 bg-[#F2F5FA] border border-[#E4E7EC] rounded-xl text-xs sm:text-sm font-semibold text-[#232333] placeholder:text-[#626976] placeholder:font-normal focus:outline-none focus:border-[#0B5CFF] focus:bg-white focus:ring-4 focus:ring-[#0B5CFF]/15 [html[data-theme='dark']_&]:bg-[#0B1220] [html[data-theme='dark']_&]:border-[#334155] [html[data-theme='dark']_&]:text-[#F8FAFC] [html[data-theme='dark']_&]:placeholder:text-[#64748B] [html[data-theme='dark']_&]:focus:border-[#38BDF8] [html[data-theme='dark']_&]:focus:bg-[#0F172A] [html[data-theme='dark']_&]:focus:ring-[#38BDF8]/15 transition-all"
                   />
-                  <User className="w-4 h-4 text-[#8C8499] [html[data-theme='dark']_&]:text-[#64748B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <User className="w-4 h-4 text-[#626976] [html[data-theme='dark']_&]:text-[#64748B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 </div>
               </div>
 
@@ -259,7 +259,7 @@ function LoginContent() {
                 <div className="flex items-center justify-between">
                   <label
                     htmlFor="password"
-                    className="block text-[11px] font-bold text-[#5B5566] [html[data-theme='dark']_&]:text-[#CBD5E1] uppercase tracking-wider"
+                    className="block text-[11px] font-bold text-[#5C6370] [html[data-theme='dark']_&]:text-[#CBD5E1] uppercase tracking-wider"
                   >
                     Password
                   </label>
@@ -274,13 +274,13 @@ function LoginContent() {
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Enter your password"
                     required
-                    className="w-full min-h-[48px] px-3.5 pl-10 pr-11 bg-[#F8F6FA] border border-[#E8E2F0] rounded-xl text-xs sm:text-sm font-semibold text-[#18141E] placeholder:text-[#8C8499] placeholder:font-normal focus:outline-none focus:border-[#BE123C] focus:bg-white focus:ring-4 focus:ring-[#BE123C]/10 [html[data-theme='dark']_&]:bg-[#0B1220] [html[data-theme='dark']_&]:border-[#334155] [html[data-theme='dark']_&]:text-[#F8FAFC] [html[data-theme='dark']_&]:placeholder:text-[#64748B] [html[data-theme='dark']_&]:focus:border-[#38BDF8] [html[data-theme='dark']_&]:focus:bg-[#0F172A] [html[data-theme='dark']_&]:focus:ring-[#38BDF8]/15 transition-all"
+                    className="w-full min-h-[48px] px-3.5 pl-10 pr-11 bg-[#F2F5FA] border border-[#E4E7EC] rounded-xl text-xs sm:text-sm font-semibold text-[#232333] placeholder:text-[#626976] placeholder:font-normal focus:outline-none focus:border-[#0B5CFF] focus:bg-white focus:ring-4 focus:ring-[#0B5CFF]/15 [html[data-theme='dark']_&]:bg-[#0B1220] [html[data-theme='dark']_&]:border-[#334155] [html[data-theme='dark']_&]:text-[#F8FAFC] [html[data-theme='dark']_&]:placeholder:text-[#64748B] [html[data-theme='dark']_&]:focus:border-[#38BDF8] [html[data-theme='dark']_&]:focus:bg-[#0F172A] [html[data-theme='dark']_&]:focus:ring-[#38BDF8]/15 transition-all"
                   />
-                  <Lock className="w-4 h-4 text-[#8C8499] [html[data-theme='dark']_&]:text-[#64748B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Lock className="w-4 h-4 text-[#626976] [html[data-theme='dark']_&]:text-[#64748B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center text-[#8C8499] hover:text-[#18141E] [html[data-theme='dark']_&]:text-[#64748B] [html[data-theme='dark']_&]:hover:text-[#F8FAFC] rounded-lg transition-colors cursor-pointer"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center text-[#626976] hover:text-[#232333] [html[data-theme='dark']_&]:text-[#64748B] [html[data-theme='dark']_&]:hover:text-[#F8FAFC] rounded-lg transition-colors cursor-pointer"
                     aria-label={showPassword ? "Hide password" : "Show password"}
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -297,13 +297,13 @@ function LoginContent() {
                 >
                   {loading ? (
                     <>
-                      <Loader2 className="w-4 h-4 animate-spin text-amber-200 [html[data-theme='dark']_&]:text-[#BAE6FD]" />
+                      <Loader2 className="w-4 h-4 animate-spin text-white/90 [html[data-theme='dark']_&]:text-[#BAE6FD]" />
                       <span>Authenticating...</span>
                     </>
                   ) : (
                     <>
                       <span>Sign In to CRM</span>
-                      <ArrowRight className="w-4 h-4 text-amber-200 [html[data-theme='dark']_&]:text-[#BAE6FD]" />
+                      <ArrowRight className="w-4 h-4 text-white/90 [html[data-theme='dark']_&]:text-[#BAE6FD]" />
                     </>
                   )}
                 </button>
@@ -311,7 +311,7 @@ function LoginContent() {
             </form>
 
             {/* Mobile / Tablet Studio Location Info */}
-            <div className="lg:hidden pt-2 text-center text-[10.5px] text-[#8C8499] [html[data-theme='dark']_&]:text-[#94A3B8]">
+            <div className="lg:hidden pt-2 text-center text-[10.5px] text-[#626976] [html[data-theme='dark']_&]:text-[#94A3B8]">
               In front of LIC Office, near Keshariya Restaurant, Bargarh, Odisha
             </div>
           </div>
@@ -319,8 +319,8 @@ function LoginContent() {
       </main>
 
       {/* Global Minimal Footer */}
-      <footer className="w-full max-w-6xl mx-auto px-4 py-3 text-center text-[11px] text-[#8C8499] [html[data-theme='dark']_&]:text-[#94A3B8] relative z-10">
-        <p className="text-[10.5px] text-[#8C8499]/90 [html[data-theme='dark']_&]:text-[#94A3B8]">
+      <footer className="w-full max-w-6xl mx-auto px-4 py-3 text-center text-[11px] text-[#626976] [html[data-theme='dark']_&]:text-[#94A3B8] relative z-10">
+        <p className="text-[10.5px] text-[#626976]/90 [html[data-theme='dark']_&]:text-[#94A3B8]">
           © {new Date().getFullYear()} Barnali Fashion • Bargarh Bridal &amp; Festive Couture Studio CRM v2.4
         </p>
       </footer>
@@ -332,8 +332,8 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#F8F6FA] flex items-center justify-center text-xs text-[#8C8499]">
-          <Loader2 className="w-6 h-6 animate-spin text-[#BE123C]" />
+        <div className="min-h-screen bg-[#F5F7FA] flex items-center justify-center text-xs text-[#626976]">
+          <Loader2 className="w-6 h-6 animate-spin text-[#0B5CFF]" />
         </div>
       }
     >

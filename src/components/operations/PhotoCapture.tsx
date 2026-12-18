@@ -130,12 +130,12 @@ export function PhotoCapture({
     <div className="space-y-2">
       <div className="flex items-center justify-between">
         <div>
-          <label className="block text-[11px] font-bold text-[#18141E] uppercase tracking-wide">
+          <label className="block text-[11px] font-bold text-ink uppercase tracking-wide">
             {label}
           </label>
-          <p className="text-[10px] text-[#5B5566]">{sublabel}</p>
+          <p className="text-[10px] text-ink-soft">{sublabel}</p>
         </div>
-        <span className="text-[10px] font-mono font-bold text-[#8C8499]">
+        <span className="text-[10px] font-mono font-bold text-mute">
           {photoIds.length} / {maxPhotos}
         </span>
       </div>
@@ -152,7 +152,7 @@ export function PhotoCapture({
         {photos.map((item) => (
           <div
             key={item.id}
-            className="relative group w-20 h-20 rounded-xl overflow-hidden border border-[#E8E2F0] bg-[#F5F2F8] shadow-xs"
+            className="relative group w-20 h-20 rounded-xl overflow-hidden border border-line bg-subtle shadow-xs"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -179,7 +179,7 @@ export function PhotoCapture({
         {/* Camera + gallery */}
         {photoIds.length < maxPhotos && (
           uploading ? (
-            <div className="min-h-20 px-3 rounded-xl border-2 border-dashed border-gold/50 bg-gold-soft/60 flex items-center gap-2 text-[11px] font-semibold text-[#5B5566]">
+            <div className="min-h-20 px-3 rounded-xl border-2 border-dashed border-accent-border bg-accent-soft/60 flex items-center gap-2 text-[11px] font-semibold text-ink-soft">
               <Loader2 className="w-5 h-5 animate-spin text-gold-dark shrink-0" />
               <span>{uploadProgressText || "Uploading..."}</span>
             </div>
