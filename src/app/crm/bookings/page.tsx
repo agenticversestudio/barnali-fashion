@@ -312,6 +312,27 @@ function BookingsContent() {
     }
   };
 
+  // Undo a handover done by mistake (Admin Only)
+  const [undoBusy, setUndoBusy] = useState(false);
+  const submitUndoPickup = async (b: BookingDto) => {
+    if (undoBusy) return;
+    const ok = await askConfirm(
+      `Undo handover of ${b.id}? The outfits go back to Available and the order returns to Confirmed. Money already collected stays on the order.`,
+    );
+    if (!ok) return;
+    setUndoBusy(true);
+    try {
+      await bookingsApi.undoPickup(b.id, { reason: "Handover done by mistake" });
+      closeDetails();
+      await loadBookings();
+      notify("Handover undone. The order is Confirmed again.", "ok");
+    } catch (err: any) {
+      notify(err?.message || "Could not undo the handover.");
+    } finally {
+      setUndoBusy(false);
+    }
+  };
+
   // Cancel Booking (Admin Only): the owner decides how much of the advance goes back to the customer.
   const openCancel = (b: BookingDto) => {
     setCancelOrder(b);
@@ -1143,6 +1164,16 @@ function BookingsContent() {
                     <Calendar className="w-3.5 h-3.5" />
                     <span>Reschedule</span>
                   </button>
+                  {selectedOrder.status === "OUT_ON_RENT" && (
+                    <button
+                      onClick={() => submitUndoPickup(selectedOrder)}
+                      disabled={undoBusy}
+                      className="px-3 min-h-11 bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold rounded-xl text-xs flex items-center gap-1.5 disabled:opacity-60"
+                    >
+                      <Ban className="w-3.5 h-3.5" />
+                      <span>{undoBusy ? "Undoing..." : "Undo Handover"}</span>
+                    </button>
+                  )}
                   {selectedOrder.status === "CONFIRMED" && (
                     <button
                       onClick={() => openCancel(selectedOrder)}

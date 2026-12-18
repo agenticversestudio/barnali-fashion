@@ -36,3 +36,9 @@ Audit date 2026-12-19 (server time). Evidence: V = verified live, C = verified i
 
 ## Test data to clean at the end
 garments `ZT-QA-A1`, `ZT-QA-A2`; booking `BF-BK-2026-002` (+ items, payments, customer `ZT QA Tester`); user `zt_qa_staff` (+ sessions); audit rows for these.
+
+## Status (2026-12-19)
+- B1-B5, B6 (settings 90 KB -> 203 B, verified live), B9, B10: fixed and deployed (commit 0f2ec8b).
+- B11: "Undo Handover" added (admin only; Out on Rent -> Confirmed, outfits Available, collected money untouched, audited).
+- Open: B7 (one-off 600 s stall, not reproducible), B8 (photo upload 4-5 s), B12-B15 are notes.
+- Old Vercel project `barnali-erp` deleted; test data removed from the live DB.

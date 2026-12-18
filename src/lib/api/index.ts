@@ -295,6 +295,15 @@ export const bookingsApi = {
     return res;
   },
 
+  /** Admin: reverse a handover done by mistake (Out on Rent -> Confirmed). */
+  undoPickup: async (id: string, data: { reason: string }) => {
+    const res = await unwrap<BookingDto>(api.post(`/bookings/${id}/undo-pickup`, data), "booking");
+    invalidateClientCache("bookings");
+    invalidateClientCache("garments");
+    invalidateClientCache("alerts");
+    return res;
+  },
+
   reschedule: async (id: string, data: RescheduleRequest) => {
     const res = await unwrap<BookingDto>(api.post(`/bookings/${id}/reschedule`, data), "booking");
     invalidateClientCache("bookings");

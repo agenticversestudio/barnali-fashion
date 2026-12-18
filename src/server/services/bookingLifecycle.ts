@@ -205,6 +205,33 @@ export async function returnBooking(user: SessionUser, id: string, b: Record<str
   return { booking: await getBookingDto(id), settlement };
 }
 
+// ---------------------------------------------------------------- undo handover (admin)
+/**
+ * Reverse a handover done by mistake: OUT_ON_RENT -> CONFIRMED, outfits back to AVAILABLE.
+ * Money already collected stays on the booking (nothing is refunded here; use the normal flows for that).
+ * Only while the outfits are still marked out on rent for THIS booking (nothing returned / sent to care since).
+ */
+export async function undoPickup(admin: SessionUser, id: string, b: Record<string, unknown>): Promise<BookingDto> {
+  const reason = str(b, "reason", { max: 300 })!;
+  await tx(async (x) => {
+    const row = await getBookingRow(id, x);
+    if (row.status !== "OUT_ON_RENT") fail("RULE", `Only a booking that is out on rent can be un-handed-over (this one is ${row.status})`);
+    const garments = await bookingGarments(x, id);
+    const odd = garments.filter((g) => g.status !== "OUT_ON_RENT");
+    if (odd.length) fail("RULE", `Cannot undo: ${odd.map((g) => `${g.name} (${g.id}) is ${g.status}`).join(", ")}`);
+    await x.execute({
+      sql: "UPDATE bookings SET status='CONFIRMED', issued_by=NULL, handover_condition=NULL, updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?",
+      args: [id],
+    });
+    await x.execute({
+      sql: `UPDATE garments SET status='AVAILABLE', updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id IN (${garments.map(() => "?").join(",")})`,
+      args: garments.map((g) => g.id),
+    });
+    await audit(x, admin.id, "booking.undo_pickup", "booking", id, { status: "OUT_ON_RENT", issuedBy: row.issued_by }, { status: "CONFIRMED", reason });
+  });
+  return getBookingDto(id);
+}
+
 // ---------------------------------------------------------------- cancel (admin)
 export async function cancelBooking(admin: SessionUser, id: string, b: Record<string, unknown>): Promise<BookingDto> {
   const reason = str(b, "reason", { optional: true, max: 300 });

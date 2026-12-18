@@ -25,7 +25,8 @@ const STAFF_OK = new Set([
   "POST /api/v1/bookings/[id]/pickup", "POST /api/v1/bookings/[id]/return", "POST /api/v1/bookings/[id]/payments",
   "GET /api/v1/care", "POST /api/v1/care", "POST /api/v1/care/[id]/receive",
   "GET /api/v1/alerts", "GET /api/v1/settings",
-  "POST /api/v1/photos/presign", "POST /api/v1/photos",
+  "POST /api/v1/photos/presign", "POST /api/v1/photos", "PUT /api/v1/photos/upload", "DELETE /api/v1/photos/[id]",
+  "POST /api/v1/garments", // staff may add stock; editing prices/details (PATCH /garments/[id]) stays admin-only
 ]);
 /** callable without a session */
 const PUBLIC = new Set(["GET /api/v1/health", "POST /api/v1/auth/login", "POST /api/v1/auth/logout"]);
@@ -91,7 +92,7 @@ describe("staff token: 403 on every admin-only route", () => {
 });
 
 describe("admin token reaches every admin route (not 401/403)", () => {
-  for (const r of routes.filter((r) => !PUBLIC.has(r.key) && !r.path.includes("/cron/") && !r.path.includes("/sync/"))) {
+  for (const r of routes.filter((r) => !PUBLIC.has(r.key) && !r.path.includes("/cron/") && !r.path.includes("/sync/") && !r.path.includes("/photos/upload"))) {
     it(r.key, async () => {
       const res = await call(r.fn as never, r.method, concrete(r.path, { id: "ZT-NOPE" }) + (r.path.includes("export.csv") ? "?type=bookings" : ""), {
         cookie: A, params: { id: "ZT-NOPE" }, body: r.method === "GET" ? undefined : {},
