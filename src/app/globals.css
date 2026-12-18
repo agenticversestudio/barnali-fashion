@@ -37,7 +37,7 @@
   --color-plum-dark: var(--brand-plum-dark);
   --color-plum-soft: var(--brand-plum-soft);
   --color-crimson: #be123c;
-  --color-wine: #881337;
+  --color-wine: #0b5cff;
   --color-gold: var(--brand-gold);
   --color-gold-dark: var(--brand-gold-dark);
   --color-gold-light: var(--brand-gold-light);
@@ -46,39 +46,39 @@
 
 @layer base {
   :root {
-    /* L0–L3 Daylight Mode Surfaces (Warm Cream Canvas + Crisp White Cards + Bridal Maroon & Gold) */
-    --bg-canvas: #f3ede6;
-    --bg-chrome: #faf6f2;
+    /* L0–L3 Daylight Mode Surfaces (Zoom Blue + Cool Slate/White) */
+    --bg-canvas: #f5f7fa;
+    --bg-chrome: #ffffff;
     --bg-surface: #ffffff;
-    --bg-subtle: #f6f1eb;
-    --bg-subtle-hover: #f9edf1;
+    --bg-subtle: #f2f5fa;
+    --bg-subtle-hover: #eaf1ff;
     --sidebar-w: 16rem;
 
     /* Borders & Elevation */
-    --border-default: #e2d7cd;
-    --border-soft: #ede4dc;
-    --border-strong: #cbb8a8;
-    --card-shadow: 0 2px 10px -2px rgba(74, 14, 23, 0.06), 0 1px 3px rgba(31, 20, 24, 0.04);
+    --border-default: #e4e7ec;
+    --border-soft: #eef0f4;
+    --border-strong: #cbd2dc;
+    --card-shadow: 0 2px 10px -2px rgba(14, 23, 38, 0.08), 0 1px 3px rgba(14, 23, 38, 0.05);
 
     /* Text */
-    --text-primary: #1f1418;
-    --text-secondary: #5c4b51;
-    --text-muted: #827077;
+    --text-primary: #232333;
+    --text-secondary: #5c6370;
+    --text-muted: #626976;
 
-    /* L4 Accents & Actions (Balanced Bridal Maroon + Warm Gold) */
-    --accent-primary: #881337;
-    --accent-primary-hover: #9f1239;
+    /* L4 Accents & Actions (Zoom Blue) */
+    --accent-primary: #0b5cff;
+    --accent-primary-hover: #0845bf;
     --accent-primary-fg: #ffffff;
-    --accent-soft: #fdf2f5;
-    --accent-border: #f3c6d2;
+    --accent-soft: #eaf1ff;
+    --accent-border: #b9d0ff;
 
-    --brand-plum: #881337;
-    --brand-plum-dark: #70102d;
-    --brand-plum-soft: #fdf2f5;
-    --brand-gold: #c59b27;
-    --brand-gold-dark: #9e7a18;
-    --brand-gold-light: #fef3c7;
-    --brand-gold-soft: #fffbeb;
+    --brand-plum: #0b5cff;
+    --brand-plum-dark: #0845bf;
+    --brand-plum-soft: #eaf1ff;
+    --brand-gold: #0b5cff;
+    --brand-gold-dark: #0845bf;
+    --brand-gold-light: #eaf1ff;
+    --brand-gold-soft: #f5f8ff;
 
     --danger-bg: #fff1f2;
     --danger-fg: #be123c;
@@ -153,8 +153,8 @@
 body {
   background-color: var(--bg-canvas);
   background-image:
-    radial-gradient(at 0% 0%, rgba(159, 18, 57, 0.06) 0px, transparent 52%),
-    radial-gradient(at 100% 0%, rgba(212, 175, 55, 0.11) 0px, transparent 48%);
+    radial-gradient(at 0% 0%, rgba(11, 92, 255, 0.05) 0px, transparent 52%),
+    radial-gradient(at 100% 0%, rgba(11, 92, 255, 0.04) 0px, transparent 48%);
   background-attachment: fixed;
   color: var(--text-primary);
   font-family: var(--font-body);
@@ -179,12 +179,12 @@ select:hover:not(:disabled) {
 select:focus {
   background-color: var(--bg-surface);
   border-color: var(--accent-primary);
-  box-shadow: 0 0 0 3px rgba(136, 19, 55, 0.12);
+  box-shadow: 0 0 0 3px rgba(11, 92, 255, 0.14);
   outline: none;
 }
 select option {
   background-color: #ffffff;
-  color: #1f1418;
+  color: #232333;
 }
 
 html[data-theme="dark"] body {
@@ -277,8 +277,8 @@ html[data-theme="dark"] body {
     transition: box-shadow 180ms ease, border-color 180ms ease, transform 180ms ease;
   }
   .surface-interactive:hover {
-    border-color: rgba(136, 19, 55, 0.24);
-    box-shadow: 0 10px 26px -6px rgba(136, 19, 55, 0.1), 0 2px 6px rgba(31, 20, 24, 0.04);
+    border-color: rgba(11, 92, 255, 0.28);
+    box-shadow: 0 10px 26px -6px rgba(11, 92, 255, 0.12), 0 2px 6px rgba(14, 23, 38, 0.05);
     transform: translateY(-1px);
   }
   html[data-theme="dark"] .surface {
@@ -306,14 +306,14 @@ html[data-theme="dark"] body {
 
   /* Semantic Action Hierarchy (L4) */
   .btn-primary {
-    background: linear-gradient(135deg, #881337 0%, #9f1239 62%, #b52a4c 100%);
+    background-color: var(--accent-primary);
     color: var(--accent-primary-fg);
-    border: 1px solid rgba(212, 175, 55, 0.55);
+    border: 1px solid transparent;
     font-weight: 600;
-    box-shadow: inset 0 1px 0 rgba(253, 230, 138, 0.38), 0 6px 16px -4px rgba(136, 19, 55, 0.34);
+    box-shadow: 0 4px 12px -2px rgba(11, 92, 255, 0.28);
   }
   .btn-primary:hover:not(:disabled) {
-    background: linear-gradient(135deg, #70102d 0%, #881337 60%, #9f1239 100%);
+    background-color: var(--accent-primary-hover);
   }
   .btn-secondary {
     background-color: var(--bg-surface);
