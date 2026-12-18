@@ -4,7 +4,9 @@ import { getSettings, updateSettings } from "@/server/services/settings";
 
 export const GET = route(async (req: Request) => {
   await requireUser(req);
-  return json({ settings: await getSettings() });
+  // The logo is a ~90 KB data URI: only send it to the screens that draw it (?logo=1), not on every settings read.
+  const withLogo = new URL(req.url).searchParams.get("logo") === "1";
+  return json({ settings: await getSettings(withLogo) });
 });
 
 export const PATCH = route(async (req: Request) => {

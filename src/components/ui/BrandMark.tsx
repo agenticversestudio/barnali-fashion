@@ -40,7 +40,7 @@ function readLogoCache(): string {
 async function fetchShopLogo(): Promise<string> {
   if (!inflightLogoFetch) {
     inflightLogoFetch = settingsApi
-      .get()
+      .get(true)
       .then((s) => {
         const logo = s.shopLogo || "";
         writeLogoCache(logo);

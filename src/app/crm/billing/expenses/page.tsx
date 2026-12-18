@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
-import {
+import { Lock,
   Coins,
   Plus,
   Search,
@@ -128,6 +128,17 @@ export default function ExpensesPage() {
   const upiExpense = filteredExpenses
     .filter((e) => e.mode !== "CASH")
     .reduce((acc, exp) => acc + exp.amount, 0);
+
+  // The expenses API is owner-only; staff who open this URL directly get a clear message instead of a broken empty page.
+  if (!isAdmin && !loading) {
+    return (
+      <div className="bg-white rounded-2xl border border-line p-12 text-center">
+        <Lock className="w-6 h-6 text-stone-400 mx-auto mb-2" />
+        <div className="text-sm font-semibold text-stone-800">Owner access only</div>
+        <div className="text-xs text-stone-500 mt-1">Shop expenses can only be viewed by an admin account.</div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">

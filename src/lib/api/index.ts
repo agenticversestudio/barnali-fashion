@@ -225,6 +225,7 @@ export const bookingsApi = {
   create: async (data: CreateBookingRequest) => {
     const res = await unwrap<BookingDto>(api.post("/bookings", data), "booking");
     invalidateClientCache("bookings");
+    invalidateClientCache("customers");
     invalidateClientCache("garments");
     invalidateClientCache("alerts");
     return res;
@@ -401,7 +402,9 @@ export const syncApi = {
 
 // ======================== SETTINGS ========================
 export const settingsApi = {
-  get: () => cachedGet("settings", () => unwrap<SettingsDto>(api.get("/settings"), "settings")),
+  /** `withLogo` adds the (large) shop logo data URI; only BrandMark and the Settings screen need it. */
+  get: (withLogo = false) =>
+    cachedGet(withLogo ? "settings:logo" : "settings", () => unwrap<SettingsDto>(api.get(`/settings${withLogo ? "?logo=1" : ""}`), "settings")),
 
   update: async (data: Partial<SettingsDto>) => {
     const res = await unwrap<SettingsDto>(api.patch("/settings", data), "settings");

@@ -150,7 +150,7 @@ export default function SettingsPage() {
     setLoading(true);
     try {
       const [stg, sync] = await Promise.all([
-        settingsApi.get(),
+        settingsApi.get(true),
         syncApi.getStatus().catch(() => null),
       ]);
       setSettings(stg);

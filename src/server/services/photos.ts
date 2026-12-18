@@ -37,7 +37,21 @@ export async function presign(_user: SessionUser, body: unknown): Promise<Presig
   return { uploadUrl: await storage().presignPut(objectKey, contentType, PUT_TTL), objectKey };
 }
 
+/**
+ * Signed/CDN URL for a stored object, or undefined if storage cannot produce one (misconfigured or down).
+ * A storage problem must never take down inventory / booking lists; the photo just does not show.
+ */
+export async function safeGetUrl(objectKey: string): Promise<string | undefined> {
+  try {
+    return await storage().presignGet(objectKey, GET_TTL);
+  } catch (e) {
+    console.error("[photos] could not build photo URL", e);
+    return undefined;
+  }
+}
+
 export async function photoDto(r: { id: unknown; kind: unknown; object_key: unknown; note?: unknown }): Promise<PhotoDto> {
+  // Upload route (registerPhoto) needs a real URL back; list readers use signPhotos which skips unsigned rows.
   const dto: PhotoDto = { id: String(r.id), kind: String(r.kind), url: await storage().presignGet(String(r.object_key), GET_TTL) };
   if (r.note) dto.note = String(r.note);
   return dto;
@@ -83,36 +97,51 @@ export async function deletePhoto(user: SessionUser, id: string): Promise<void> 
   if (!r) return fail("NOT_FOUND", "Photo not found");
   await db().execute({ sql: "DELETE FROM photos WHERE id=?", args: [id] });
   await audit(db(), user.id, "PHOTO_DELETE", "photo", id, { garmentId: r.garment_id, kind: r.kind });
-  await storage().remove(String(r.object_key)).catch(() => undefined);
+  // storage() itself may throw (not configured), so it must run inside the promise chain for the .catch to see it
+  await Promise.resolve()
+    .then(() => storage().remove(String(r.object_key)))
+    .catch((e) => console.error("[photos] object delete failed (row already removed)", e));
 }
 
 export const garmentPhotosStmt = (garmentId: string): InStatement => ({
   sql: "SELECT id,kind,object_key,note FROM photos WHERE garment_id=? ORDER BY (kind='MAIN') DESC, sort, created_at",
   args: [garmentId],
 });
-export const signPhotos = (rows: Row[]): Promise<PhotoDto[]> => Promise.all(rows.map((r) => photoDto({ id: r.id, kind: r.kind, object_key: r.object_key, note: r.note })));
+export const signPhotos = async (rows: Row[]): Promise<PhotoDto[]> => {
+  const out: PhotoDto[] = [];
+  for (const r of rows) {
+    const url = await safeGetUrl(String(r.object_key));
+    if (!url) continue;
+    const dto: PhotoDto = { id: String(r.id), kind: String(r.kind), url };
+    if (r.note) dto.note = String(r.note);
+    out.push(dto);
+  }
+  return out;
+};
 export async function garmentPhotos(garmentId: string): Promise<PhotoDto[]> {
   return signPhotos((await db().execute(garmentPhotosStmt(garmentId))).rows);
 }
 
 /** garmentId → signed URL of its MAIN (else FRONT) photo, newest wins. One query for a whole list. */
 export const mainPhotosStmt = (garmentIds: string[]): InStatement => ({
-  sql: `SELECT garment_id, object_key FROM photos WHERE garment_id IN (${garmentIds.map(() => "?").join(",")}) AND kind IN ('MAIN','FRONT')
-        ORDER BY (kind='MAIN') DESC, created_at DESC`,
+  sql: `SELECT garment_id, object_key FROM photos WHERE garment_id IN (${garmentIds.map(() => "?").join(",")}) AND kind IN ('MAIN','FRONT','BACK','DETAIL')
+        ORDER BY CASE kind WHEN 'MAIN' THEN 0 WHEN 'FRONT' THEN 1 ELSE 2 END, created_at DESC`,
   args: garmentIds,
 });
 /** Same, for every garment on the given bookings (subquery, so no prior round trip is needed). */
 export const mainPhotosForBookingsStmt = (bookingIds: string[]): InStatement => ({
-  sql: `SELECT garment_id, object_key FROM photos WHERE kind IN ('MAIN','FRONT')
+  sql: `SELECT garment_id, object_key FROM photos WHERE kind IN ('MAIN','FRONT','BACK','DETAIL')
         AND garment_id IN (SELECT garment_id FROM booking_items WHERE booking_id IN (${bookingIds.map(() => "?").join(",")}))
-        ORDER BY (kind='MAIN') DESC, created_at DESC`,
+        ORDER BY CASE kind WHEN 'MAIN' THEN 0 WHEN 'FRONT' THEN 1 ELSE 2 END, created_at DESC`,
   args: bookingIds,
 });
 export async function signMains(rows: Row[]): Promise<Map<string, string>> {
   const out = new Map<string, string>();
   for (const r of rows) {
     const g = String(r.garment_id);
-    if (!out.has(g)) out.set(g, await storage().presignGet(String(r.object_key), GET_TTL));
+    if (out.has(g)) continue;
+    const url = await safeGetUrl(String(r.object_key));
+    if (url) out.set(g, url);
   }
   return out;
 }

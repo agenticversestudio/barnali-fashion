@@ -152,7 +152,7 @@ export async function getGarmentDetail(id: string, role: Role): Promise<GarmentD
   const base = garmentDto(row, role);
   const nb = nbs.get(id);
   if (nb) base.nextBooking = nb;
-  const main = photos.find((p) => p.kind === "MAIN" || p.kind === "FRONT");
+  const main = photos.find((p) => p.kind === "MAIN") ?? photos.find((p) => p.kind === "FRONT") ?? photos[0];
   if (main) base.mainPhotoUrl = main.url;
   const detail: GarmentDetailDto = {
     ...base,

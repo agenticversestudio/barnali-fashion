@@ -51,6 +51,8 @@ function NewBookingWizardContent() {
   const [garments, setGarments] = useState<GarmentDto[]>([]);
   const garmentCache = useRef<Map<string, GarmentDto>>(new Map());
   const [loadingGarments, setLoadingGarments] = useState(false);
+  const [garmentsError, setGarmentsError] = useState<string | null>(null);
+  const [garmentsReload, setGarmentsReload] = useState(0);
   const [stepError, setStepError] = useState<string | null>(null);
   const [quoteError, setQuoteError] = useState<string | null>(null);
   const [garmentSearch, setGarmentSearch] = useState("");
@@ -166,6 +168,7 @@ function NewBookingWizardContent() {
     if (!pickupDate || !returnDueDate || returnDueDate < pickupDate) return;
     let alive = true;
     setLoadingGarments(true);
+    setGarmentsError(null);
     garmentsApi
       .listAll({ availableFrom: pickupDate, availableTo: returnDueDate })
       .then((res) => {
@@ -183,12 +186,16 @@ function NewBookingWizardContent() {
           return Array.from(map.values());
         });
       })
-      .catch(() => alive && setGarments([]))
+      .catch((e) => {
+        if (!alive) return;
+        setGarments([]);
+        setGarmentsError(e instanceof Error && e.message ? e.message : "Could not load outfits.");
+      })
       .finally(() => alive && setLoadingGarments(false));
     return () => {
       alive = false;
     };
-  }, [pickupDate, returnDueDate]);
+  }, [pickupDate, returnDueDate, garmentsReload]);
 
   // Handle selecting an existing customer
   const handleSelectCustomer = (c: CustomerDto) => {
@@ -650,7 +657,14 @@ function NewBookingWizardContent() {
             })}
           </div>
 
-          {!loadingGarments && filteredGarments.length === 0 && (
+          {!loadingGarments && garmentsError && (
+            <div role="alert" className="p-4 mb-3 rounded-2xl border border-rose-200 bg-rose-50 text-rose-700 text-xs flex items-center justify-between gap-3">
+              <span>{garmentsError} The list below may be incomplete.</span>
+              <button type="button" onClick={() => setGarmentsReload((n) => n + 1)} className="min-h-10 px-4 rounded-xl bg-rose-600 text-white font-bold cursor-pointer">Try again</button>
+            </div>
+          )}
+
+          {!loadingGarments && !garmentsError && filteredGarments.length === 0 && (
             <div className="p-8 text-center text-xs text-mute border border-dashed border-line rounded-2xl bg-ivory">
               No costume found matching your search. Try adjusting the search term or category filter.
             </div>

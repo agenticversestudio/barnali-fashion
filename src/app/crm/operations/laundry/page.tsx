@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadError, loadErrorMessage } from "@/components/ui/LoadError";
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
 import {
@@ -32,6 +33,7 @@ export default function StitchingAndDryCleanPage() {
   const [outJobsAll, setOutJobsAll] = useState<CareJobDto[]>([]);
   const [garments, setGarments] = useState<GarmentDto[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   // Selected Care Job for details bottom sheet
   const [selectedCareJob, setSelectedCareJob] = useState<CareJobDto | null>(null);
@@ -76,6 +78,7 @@ export default function StitchingAndDryCleanPage() {
 
   const loadData = useCallback(async () => {
     setLoading(true);
+    setLoadError(null);
     try {
       const [careRes, outRes, gRes] = await Promise.all([
         careApi.list(statusFilter),
@@ -88,6 +91,7 @@ export default function StitchingAndDryCleanPage() {
       setCreateGarmentId((cur) => cur || gRes.items?.[0]?.id || "");
     } catch (err) {
       console.error("Failed to load care jobs:", err);
+      setLoadError(loadErrorMessage(err, "Could not load care jobs."));
     } finally {
       setLoading(false);
     }
@@ -290,7 +294,9 @@ export default function StitchingAndDryCleanPage() {
       )}
 
       {/* Vendor dispatch cards */}
-      {loading ? (
+      {loadError && !loading ? (
+        <LoadError message={loadError} onRetry={loadData} />
+      ) : loading ? (
         <div className="surface p-12 text-center">
           <Loader2 className="w-6 h-6 animate-spin text-plum mx-auto mb-2" />
           <div className="text-xs text-mute">Loading vendor care jobs...</div>

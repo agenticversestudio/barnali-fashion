@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadError, loadErrorMessage } from "@/components/ui/LoadError";
 import React, { useState, useEffect, useCallback, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -43,6 +44,7 @@ function BookingsContent() {
 
   const [bookings, setBookings] = useState<BookingDto[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
 
@@ -89,6 +91,7 @@ function BookingsContent() {
 
   const loadBookings = useCallback(async () => {
     setLoading(true);
+    setLoadError(null);
     try {
       const filter = {
         status: statusFilter !== "ALL" ? (statusFilter as BookingStatus) : undefined,
@@ -102,6 +105,7 @@ function BookingsContent() {
       setBookings(res.items || []);
     } catch (err) {
       console.error("Failed to load bookings:", err);
+      setLoadError(loadErrorMessage(err, "Could not load orders."));
     } finally {
       setLoading(false);
     }
@@ -510,7 +514,9 @@ function BookingsContent() {
       </div>
 
       {/* Bookings display */}
-      {loading ? (
+      {loadError && !loading ? (
+        <LoadError message={loadError} onRetry={loadBookings} />
+      ) : loading ? (
         <div className="surface p-12 text-center">
           <Loader2 className="w-6 h-6 animate-spin text-plum mx-auto mb-2" />
           <div className="text-xs text-mute">Loading booking records...</div>

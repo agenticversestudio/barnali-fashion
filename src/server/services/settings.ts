@@ -26,8 +26,10 @@ const load = async (): Promise<Map<string, string>> =>
   new Map((await db().execute("SELECT key, value FROM settings")).rows.map((r) => [String(r.key), String(r.value)]));
 
 /** Readable by staff and admin: nothing in here is secret, and the UI needs shop details for receipts / WhatsApp text. */
-export async function getSettings(): Promise<SettingsDto> {
-  return toDto(await load());
+export async function getSettings(withLogo = true): Promise<SettingsDto> {
+  const dto = toDto(await load());
+  if (!withLogo) dto.shopLogo = "";
+  return dto;
 }
 
 /** Admin only. Every change is audited (the late-fee percentage changes what customers are charged). */

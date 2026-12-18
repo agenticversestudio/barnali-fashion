@@ -81,8 +81,8 @@ describe("garments: search, filter, paging", () => {
 });
 
 describe("garments: admin writes", () => {
-  it("staff cannot create or edit", async () => {
-    expect((await H("POST", createG, "/api/v1/garments", { cookie: S, body: {} })).status).toBe(403);
+  it("staff may add stock (create reaches validation) but cannot edit prices/details", async () => {
+    expect((await H("POST", createG, "/api/v1/garments", { cookie: S, body: {} })).status).toBe(400);
     expect((await H("PATCH", patchG, "/api/v1/garments/ZT-GA", { cookie: S, params: { id: "ZT-GA" }, body: { rentalPrice: 1 } })).status).toBe(403);
   });
   it("duplicate id → 422; bad id / negative price → 400", async () => {

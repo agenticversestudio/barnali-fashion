@@ -112,18 +112,47 @@ describe("embedding in DTOs", () => {
   });
 });
 
-describe("delete (admin only)", () => {
-  it("staff 403; admin deletes row and object; second delete 404", async () => {
+describe("delete (staff and admin)", () => {
+  it("staff can remove a photo (row and object); second delete 404", async () => {
     const r = await upload(A, "FRONT", "ZT-PG2");
     const id = r.data.photo.id;
     const key = String((await db().execute({ sql: "SELECT object_key FROM photos WHERE id=?", args: [id] })).rows[0].object_key);
-    expect((await call(del as never, "DELETE", `/api/v1/photos/${id}`, { cookie: S, params: { id } })).status).toBe(403);
-    expect((await call(del as never, "DELETE", `/api/v1/photos/${id}`, { cookie: A, params: { id } })).status).toBe(200);
+    expect((await call(del as never, "DELETE", `/api/v1/photos/${id}`, { cookie: S, params: { id } })).status).toBe(200);
     expect(fakeStorage.has(key)).toBe(false);
     expect((await db().execute({ sql: "SELECT 1 FROM photos WHERE id=?", args: [id] })).rows.length).toBe(0);
     expect((await call(del as never, "DELETE", `/api/v1/photos/${id}`, { cookie: A, params: { id } })).status).toBe(404);
   });
   it("no session → 401", async () => {
     expect((await call(presign as never, "POST", "/api/v1/photos/presign", { body: {} })).status).toBe(401);
+  });
+});
+
+describe("resilience (client-reported: photo remove / lists failing)", () => {
+  it("an outfit with only DETAIL photos still gets a card thumbnail (after the main photo is removed)", async () => {
+    await db().execute("DELETE FROM photos WHERE garment_id='ZT-PG2'");
+    expect((await upload(S, "DETAIL", "ZT-PG2")).status).toBe(201);
+    const l = await call(listGarments as never, "GET", "/api/v1/garments?q=Photo%20G2", { cookie: S });
+    expect(l.data.garments.find((g: { id: string }) => g.id === "ZT-PG2").mainPhotoUrl).toMatch(/ZT-PG2/);
+    const d = await call(getGarment as never, "GET", "/api/v1/garments/ZT-PG2", { cookie: S, params: { id: "ZT-PG2" } });
+    expect(d.data.garment.mainPhotoUrl).toBe(d.data.garment.photos[0].url);
+  });
+
+  it("storage misconfigured/down: lists still load (200, no photo urls) and delete succeeds instead of 500", async () => {
+    const r = await upload(S, "FRONT", "ZT-PG2");
+    const id = r.data.photo.id;
+    const saved = { ...process.env };
+    process.env.STORAGE_DRIVER = "r2";
+    for (const k of ["R2_ACCOUNT_ID", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY", "R2_BUCKET"]) delete process.env[k];
+    try {
+      const l = await call(listGarments as never, "GET", "/api/v1/garments?q=Photo%20G2", { cookie: S });
+      expect(l.status).toBe(200);
+      expect(l.data.garments.find((g: { id: string }) => g.id === "ZT-PG2").mainPhotoUrl).toBeUndefined();
+      const d = await call(getGarment as never, "GET", "/api/v1/garments/ZT-PG2", { cookie: S, params: { id: "ZT-PG2" } });
+      expect(d.status).toBe(200);
+      expect(d.data.garment.photos).toEqual([]);
+      expect((await call(del as never, "DELETE", `/api/v1/photos/${id}`, { cookie: S, params: { id } })).status).toBe(200);
+    } finally {
+      process.env.STORAGE_DRIVER = saved.STORAGE_DRIVER;
+    }
   });
 });

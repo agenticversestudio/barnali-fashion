@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadError, loadErrorMessage } from "@/components/ui/LoadError";
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import Link from "next/link";
 import {
@@ -57,10 +58,12 @@ export default function DashboardPage() {
   const [syncStatus, setSyncStatus] = useState<SyncStatus | null>(null);
   const [syncing, setSyncing] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [todayStr, setTodayStr] = useState("");
 
   const loadDashboardData = useCallback(async () => {
     setLoading(true);
+    setLoadError(null);
     try {
       // Every open booking (confirmed + out on rent) plus the latest few of any status, so an old overdue booking is never missed.
       const [gRes, confirmed, out, recent, aRes] = await Promise.all([
@@ -81,6 +84,7 @@ export default function DashboardPage() {
       }
     } catch (err) {
       console.error("Dashboard data load error:", err);
+      setLoadError(loadErrorMessage(err, "Could not load the dashboard."));
     } finally {
       setLoading(false);
     }
@@ -452,6 +456,7 @@ export default function DashboardPage() {
       </section>
 
       {/* Costume calendar strip */}
+      {loadError && !loading && <LoadError message={loadError} onRetry={loadDashboardData} />}
       <CostumeCalendar week={week} loading={loading} />
 
       {/* Multi-color Wardrobe Ledger (6-state stock bar) */}

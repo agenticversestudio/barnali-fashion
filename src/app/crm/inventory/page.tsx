@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadError, loadErrorMessage } from "@/components/ui/LoadError";
 import React, { useState, useEffect, useCallback, useRef, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -38,6 +39,7 @@ function InventoryContent() {
 
   const [garments, setGarments] = useState<GarmentDto[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("ALL");
   const [selectedStatus, setSelectedStatus] = useState<string>("ALL");
@@ -82,6 +84,7 @@ function InventoryContent() {
 
   const loadGarments = useCallback(async () => {
     setLoading(true);
+    setLoadError(null);
     try {
       const res = await garmentsApi.listAll({
         q: searchTerm.trim() || undefined,
@@ -91,6 +94,7 @@ function InventoryContent() {
       setGarments(res.items || []);
     } catch (err) {
       console.error("Failed to load garments:", err);
+      setLoadError(loadErrorMessage(err, "Could not load outfits."));
     } finally {
       setLoading(false);
     }
@@ -404,7 +408,9 @@ function InventoryContent() {
       </div>
 
       {/* Main Inventory Display */}
-      {loading ? (
+      {loadError && !loading ? (
+        <LoadError message={loadError} onRetry={loadGarments} />
+      ) : loading ? (
         <div className="surface p-12 text-center">
           <Loader2 className="w-6 h-6 animate-spin text-plum mx-auto mb-2" />
           <div className="text-xs text-mute font-medium">Loading inventory...</div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadError, loadErrorMessage } from "@/components/ui/LoadError";
 import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import {
@@ -27,6 +28,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 export default function AvailabilityCalendarPage() {
   const [rows, setRows] = useState<AvailabilityRow[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<string>("ALL");
 
   // Date range navigation: Month / Year (defaults to current date)
@@ -60,6 +62,7 @@ export default function AvailabilityCalendarPage() {
 
   const loadAvailability = useCallback(async () => {
     setLoading(true);
+    setLoadError(null);
     try {
       const res = await garmentsApi.getAvailability(
         fromDateStr,
@@ -69,6 +72,7 @@ export default function AvailabilityCalendarPage() {
       setRows(res.items || []);
     } catch (err) {
       console.error("Failed to load availability matrix:", err);
+      setLoadError(loadErrorMessage(err, "Could not load the calendar."));
     } finally {
       setLoading(false);
     }
@@ -188,7 +192,9 @@ export default function AvailabilityCalendarPage() {
       </div>
 
       {/* Main Sticky Calendar Matrix */}
-      {loading ? (
+      {loadError && !loading ? (
+        <LoadError message={loadError} onRetry={loadAvailability} />
+      ) : loading ? (
         <div className="surface p-12 text-center">
           <Loader2 className="w-6 h-6 animate-spin text-accent mx-auto mb-2" />
           <div className="text-xs text-mute">Computing 30-day availability matrix from database...</div>
