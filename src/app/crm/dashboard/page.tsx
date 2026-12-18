@@ -44,7 +44,7 @@ const STATE_META = [
   { key: "RETURNED_CLEANING", label: "Cleaning", bar: "bg-[#0284C7]", dot: "bg-[#0284C7]", chip: "bg-[#E0F2FE] text-[#0284C7]", icon: Sparkles },
   { key: "IN_CARE", label: "In care", bar: "bg-[#D97706]", dot: "bg-[#D97706]", chip: "bg-[#FEF3C7] text-[#D97706]", icon: Scissors },
   { key: "DAMAGED_REPAIR", label: "Repair", bar: "bg-[#EA580C]", dot: "bg-[#EA580C]", chip: "bg-[#FFEDD5] text-[#EA580C]", icon: Wrench },
-  { key: "UNAVAILABLE", label: "Unavailable", bar: "bg-[#8C8499]", dot: "bg-[#8C8499]", chip: "bg-[#F3F0F7] text-[#5B5566]", icon: Archive },
+  { key: "UNAVAILABLE", label: "Unavailable", bar: "bg-mute", dot: "bg-mute", chip: "bg-subtle text-ink-soft", icon: Archive },
 ] as const;
 
 type Milestone = { booking: BookingDto; days: number };
@@ -191,12 +191,12 @@ export default function DashboardPage() {
       {/* Welcome */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <span className="eyebrow text-[#7C3AED]">BARNALI FASHION STUDIO · BARGARH</span>
-          <h1 className="text-[26px] md:text-[30px] font-semibold tracking-[-0.02em] text-[#18141E] mt-1">
+          <span className="eyebrow text-[#0B5CFF]">BARNALI FASHION STUDIO · BARGARH</span>
+          <h1 className="text-[26px] md:text-[30px] font-semibold tracking-[-0.02em] text-ink mt-1">
             Today&apos;s Studio
           </h1>
-          <p className="text-xs text-[#5B5566] mt-1.5">
-            Welcome back, <span className="font-semibold text-[#18141E]">{user?.name || "Operator"}</span>.{" "}
+          <p className="text-xs text-ink-soft mt-1.5">
+            Welcome back, <span className="font-semibold text-ink">{user?.name || "Operator"}</span>.{" "}
             {pendingTotal > 0 ? (
               <span>
                 You have <span className="font-semibold text-[#E11D48]">{plural(pendingTotal, "pending action")}</span> and{" "}
@@ -207,7 +207,7 @@ export default function DashboardPage() {
                 All workflows clear — <span className="font-semibold text-[#059669]">{counts.AVAILABLE} costumes ready</span> on racks.
               </span>
             )}{" "}
-            {todayStr && <span className="num text-[#8C8499] ml-1">({formatDate(todayStr)})</span>}
+            {todayStr && <span className="num text-mute ml-1">({formatDate(todayStr)})</span>}
           </p>
         </div>
         <Link
@@ -269,8 +269,8 @@ export default function DashboardPage() {
                 <Bell className="w-5 h-5" />
               </div>
               <div>
-                <h2 className="section-title text-base text-[#18141E]">Today&apos;s Pending Actions</h2>
-                <p className="text-[11px] text-[#5B5566]">Counter priorities requiring attention</p>
+                <h2 className="section-title text-base text-ink">Today&apos;s Pending Actions</h2>
+                <p className="text-[11px] text-ink-soft">Counter priorities requiring attention</p>
               </div>
             </div>
             <span
@@ -313,7 +313,7 @@ export default function DashboardPage() {
 
         {/* Right 1/3: Hero Spotlight Card */}
         <section
-          className="rounded-[20px] bg-gradient-to-br from-[#881337] via-[#9F1239] to-[#6D28D9] [html[data-theme='dark']_&]:from-[#1E3A8A] [html[data-theme='dark']_&]:via-[#0F294A] [html[data-theme='dark']_&]:to-[#0B111D] [html[data-theme='dark']_&]:border [html[data-theme='dark']_&]:border-[#38BDF8]/25 [html[data-theme='dark']_&]:shadow-[inset_0_1px_0_rgba(224,242,254,0.18),0_12px_32px_rgba(0,0,0,0.48)] text-white p-5 flex flex-col justify-between shadow-[0_12px_30px_-6px_rgba(136,19,55,0.4)] relative overflow-hidden"
+          className="rounded-[20px] bg-gradient-to-br from-[#0B5CFF] via-[#1D4ED8] to-[#0845BF] [html[data-theme='dark']_&]:from-[#1E3A8A] [html[data-theme='dark']_&]:via-[#0F294A] [html[data-theme='dark']_&]:to-[#0B111D] [html[data-theme='dark']_&]:border [html[data-theme='dark']_&]:border-[#38BDF8]/25 [html[data-theme='dark']_&]:shadow-[inset_0_1px_0_rgba(224,242,254,0.18),0_12px_32px_rgba(0,0,0,0.48)] text-white p-5 flex flex-col justify-between shadow-[0_12px_30px_-6px_rgba(11,92,255,0.34)] relative overflow-hidden"
           aria-label="Studio spotlight"
         >
           <div className="flex items-start justify-between gap-3">
@@ -339,7 +339,7 @@ export default function DashboardPage() {
             </div>
             <div className="h-2 w-full rounded-full bg-white/20 overflow-hidden">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-[#34D399] to-[#FDE68A] [html[data-theme='dark']_&]:from-[#2563EB] [html[data-theme='dark']_&]:to-[#22D3EE] [html[data-theme='dark']_&]:shadow-[0_0_12px_rgba(34,211,238,0.6)] shadow-[0_0_12px_rgba(52,211,153,0.7)]"
+                className="h-full rounded-full bg-gradient-to-r from-[#34D399] to-[#DBEAFE] [html[data-theme='dark']_&]:from-[#2563EB] [html[data-theme='dark']_&]:to-[#22D3EE] [html[data-theme='dark']_&]:shadow-[0_0_12px_rgba(34,211,238,0.6)] shadow-[0_0_12px_rgba(52,211,153,0.7)]"
                 style={{ width: `${totalStock > 0 ? Math.round((counts.AVAILABLE / totalStock) * 100) : 0}%` }}
               />
             </div>
@@ -351,7 +351,7 @@ export default function DashboardPage() {
 
           <div className="mt-4 flex items-center justify-between text-xs">
             <span className="text-white/80">Next 4D/3D deliveries</span>
-            <Link href="/crm/calendar" className="font-semibold text-[#FDE68A] hover:underline flex items-center gap-1">
+            <Link href="/crm/calendar" className="font-semibold text-[#DBEAFE] hover:underline flex items-center gap-1">
               <span>View Calendar</span>
               <ChevronRight className="w-3.5 h-3.5" />
             </Link>
@@ -368,10 +368,10 @@ export default function DashboardPage() {
             </div>
             <div>
               <span className="eyebrow text-[var(--brand-plum)]">COUNTDOWN TO PICKUP</span>
-              <h2 className="section-title text-lg text-[#18141E] mt-0.5">Delivery Date Alerts</h2>
+              <h2 className="section-title text-lg text-ink mt-0.5">Delivery Date Alerts</h2>
             </div>
           </div>
-          <span className="num text-xs font-semibold text-[#5B5566] bg-[#F5F2F8] px-3 py-1 rounded-full border border-[#E8E2F0]">
+          <span className="num text-xs font-semibold text-ink-soft bg-subtle px-3 py-1 rounded-full border border-line">
             {plural(milestones.length, "booking")}
           </span>
         </div>
@@ -393,7 +393,7 @@ export default function DashboardPage() {
                 ? formatTrialReminderWhatsApp(b.customer.name, garmentNames, b.pickupDate)
                 : formatPackingReadyWhatsApp(b.customer.name, garmentNames, b.pickupDate);
               return (
-                <article key={b.id} className="bg-[#F8F6FA] border border-[#E8E2F0] rounded-2xl p-4 flex flex-col gap-3 surface-interactive">
+                <article key={b.id} className="bg-subtle border border-line rounded-2xl p-4 flex flex-col gap-3 surface-interactive">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <span
@@ -404,20 +404,20 @@ export default function DashboardPage() {
                       >
                         {days}D · {trial ? "Trial due" : "Packing ready"}
                       </span>
-                      <h3 className="font-semibold text-[#18141E] text-base mt-2 truncate">{b.customer.name}</h3>
-                      <p className="text-[11px] text-[#5B5566] truncate">
-                        {b.eventName} · <span className="num font-semibold text-[#18141E]">{b.id}</span>
+                      <h3 className="font-semibold text-ink text-base mt-2 truncate">{b.customer.name}</h3>
+                      <p className="text-[11px] text-ink-soft truncate">
+                        {b.eventName} · <span className="num font-semibold text-ink">{b.id}</span>
                       </p>
                     </div>
                     <div className="text-right shrink-0">
-                      <div className="num text-xs font-semibold text-[#18141E]">{formatDate(b.pickupDate)}</div>
-                      <div className="text-[10px] text-[#8C8499]">{relativeDays(todayStr, b.pickupDate)}</div>
+                      <div className="num text-xs font-semibold text-ink">{formatDate(b.pickupDate)}</div>
+                      <div className="text-[10px] text-mute">{relativeDays(todayStr, b.pickupDate)}</div>
                     </div>
                   </div>
 
                   <div className="flex flex-wrap gap-1.5">
                     {b.items.map((it) => (
-                      <span key={it.garmentId} className="num text-[10px] font-semibold bg-white border border-[#E8E2F0] text-[#5B5566] px-2.5 py-0.5 rounded-full shadow-2xs">
+                      <span key={it.garmentId} className="num text-[10px] font-semibold bg-surface border border-line text-ink-soft px-2.5 py-0.5 rounded-full shadow-2xs">
                         {it.garmentId}
                       </span>
                     ))}
@@ -435,7 +435,7 @@ export default function DashboardPage() {
                     </a>
                     <a
                       href={`tel:${b.customer.phone}`}
-                      className="min-h-10 flex items-center justify-center gap-1.5 rounded-full bg-white hover:bg-[#F5F2F8] border border-[#E8E2F0] text-[#5B5566] text-[11px] font-semibold transition-colors"
+                      className="min-h-10 flex items-center justify-center gap-1.5 rounded-full bg-surface hover:bg-subtle border border-line text-ink-soft text-[11px] font-semibold transition-colors"
                     >
                       <Phone className="w-3.5 h-3.5" />
                       <span>Call</span>
@@ -464,18 +464,18 @@ export default function DashboardPage() {
         <div className="flex items-center justify-between gap-3">
           <div>
             <span className="eyebrow text-[#059669]">WARDROBE LEDGER</span>
-            <h2 className="section-title text-lg text-[#18141E] mt-0.5">
-              Stock by State <span className="num text-sm text-[#5B5566] font-normal">({totalStock} pieces)</span>
+            <h2 className="section-title text-lg text-ink mt-0.5">
+              Stock by State <span className="num text-sm text-ink-soft font-normal">({totalStock} pieces)</span>
             </h2>
           </div>
-          <Link href="/crm/inventory" className="text-xs font-semibold text-[#BE123C] hover:underline flex items-center gap-1 min-h-10">
+          <Link href="/crm/inventory" className="text-xs font-semibold text-[#0B5CFF] hover:underline flex items-center gap-1 min-h-10">
             <span>View all</span>
             <ChevronRight className="w-3.5 h-3.5" />
           </Link>
         </div>
 
         {totalStock > 0 ? (
-          <div className="mt-3 flex h-3 w-full overflow-hidden rounded-full bg-[#F5F2F8] border border-[#E8E2F0]" role="img" aria-label="Proportion of costumes in each state">
+          <div className="mt-3 flex h-3 w-full overflow-hidden rounded-full bg-subtle border border-line" role="img" aria-label="Proportion of costumes in each state">
             {STATE_META.map((m) =>
               counts[m.key] > 0 ? (
                 <div
@@ -495,14 +495,14 @@ export default function DashboardPage() {
           {STATE_META.map((m) => {
             const StateIcon = m.icon;
             return (
-              <div key={m.key} className="rounded-2xl border border-[#E8E2F0] bg-[#F8F6FA] p-3 flex flex-col gap-2">
+              <div key={m.key} className="rounded-2xl border border-line bg-subtle p-3 flex flex-col gap-2">
                 <div className="flex items-center justify-between gap-1.5">
                   <span className={cn("w-7 h-7 rounded-lg flex items-center justify-center shrink-0", m.chip)}>
                     <StateIcon className="w-3.5 h-3.5" />
                   </span>
-                  <span className="num font-bold text-xl text-[#18141E] leading-none">{counts[m.key]}</span>
+                  <span className="num font-bold text-xl text-ink leading-none">{counts[m.key]}</span>
                 </div>
-                <span className="text-[11px] font-semibold text-[#5B5566] truncate">{m.label}</span>
+                <span className="text-[11px] font-semibold text-ink-soft truncate">{m.label}</span>
               </div>
             );
           })}
