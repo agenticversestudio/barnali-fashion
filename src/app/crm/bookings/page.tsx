@@ -563,7 +563,7 @@ function BookingsContent() {
             {bookings.map((b) => {
               const cleanPhone = b.customer.phone.replace(/\D/g, "").slice(-10);
               return (
-                <article key={b.id} className={`surface p-4 space-y-3 ${b.status === "CANCELLED" ? "opacity-60 bg-[#F8F6FA]" : ""}`}>
+                <article key={b.id} className={`surface p-4 space-y-3 ${b.status === "CANCELLED" ? "opacity-60 bg-subtle" : ""}`}>
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <span className="num text-[11px] font-bold text-plum">{b.id}</span>
@@ -1380,7 +1380,7 @@ function BookingsContent() {
 
 export default function BookingsPage() {
   return (
-    <Suspense fallback={<div className="p-8 text-center text-xs text-[#8C8499]">Loading bookings...</div>}>
+    <Suspense fallback={<div className="p-8 text-center text-xs text-mute">Loading bookings...</div>}>
       <BookingsContent />
     </Suspense>
   );

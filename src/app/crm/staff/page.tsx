@@ -164,7 +164,7 @@ export default function StaffPage() {
             <span>Role-Based Access Control (RBAC)</span>
           </div>
           <h1 className="text-2xl page-title">Staff &amp; Operator Accounts</h1>
-          <p className="text-xs text-[#5B5566] mt-0.5">
+          <p className="text-xs text-ink-soft mt-0.5">
             Manage authenticated user access, assign Admin vs Staff roles, and govern counter permissions.
           </p>
         </div>
@@ -182,7 +182,7 @@ export default function StaffPage() {
 
       {/* Staff Roster Cards */}
       {loading ? (
-        <div className="bg-white rounded-2xl border border-line-soft p-12 text-center text-xs text-[#5B5566]">
+        <div className="bg-white rounded-2xl border border-line-soft p-12 text-center text-xs text-ink-soft">
           <Loader2 className="w-6 h-6 animate-spin text-plum mx-auto mb-2" />
           Loading user accounts...
         </div>
@@ -197,7 +197,7 @@ export default function StaffPage() {
             >
               <div className="flex justify-between items-start">
                 <div>
-                  <h3 className="font-bold text-[#18141E] text-sm">{u.name}</h3>
+                  <h3 className="font-bold text-ink text-sm">{u.name}</h3>
                   <div className="flex items-center gap-2 mt-1">
                     <span
                       className={`font-mono font-bold text-[10px] px-2 py-0.5 rounded uppercase ${
@@ -217,14 +217,14 @@ export default function StaffPage() {
                     </span>
                   </div>
                 </div>
-                <span className="font-mono text-[#8C8499] text-[10px]">@{u.username}</span>
+                <span className="font-mono text-mute text-[10px]">@{u.username}</span>
               </div>
 
-              <div className="text-[#5B5566] font-mono text-[11px]">
+              <div className="text-ink-soft font-mono text-[11px]">
                 {u.phone || "No phone registered"}
               </div>
 
-              <div className="text-[10px] text-[#8C8499]">
+              <div className="text-[10px] text-mute">
                 Created: {formatDate(u.createdAt)}
               </div>
 
@@ -244,7 +244,7 @@ export default function StaffPage() {
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => handleLogoutSessions(u)}
-                      className="text-[#8C8499] hover:text-[#5B5566] p-1"
+                      className="text-mute hover:text-ink-soft p-1"
                       title="Log out from all devices"
                     >
                       <LogOut className="w-3.5 h-3.5" />
@@ -270,7 +270,7 @@ export default function StaffPage() {
 
       {/* Role & Permissions Explanation */}
       <div className="bg-white rounded-2xl border border-line-soft p-5 shadow-xs space-y-3">
-        <div className="font-bold text-[#18141E] text-sm pb-2 border-b border-line-soft">
+        <div className="font-bold text-ink text-sm pb-2 border-b border-line-soft">
           Role Permissions Matrix
         </div>
 
@@ -285,44 +285,44 @@ export default function StaffPage() {
             </thead>
             <tbody className="divide-y divide-line-soft">
               <tr>
-                <td className="py-2.5 px-4 font-semibold text-[#18141E]">New Booking &amp; Quote Calculation</td>
+                <td className="py-2.5 px-4 font-semibold text-ink">New Booking &amp; Quote Calculation</td>
                 <td className="py-2.5 px-4 text-center"><CheckCircle2 className="w-4 h-4 text-emerald-600 mx-auto" /></td>
                 <td className="py-2.5 px-4 text-center"><CheckCircle2 className="w-4 h-4 text-emerald-600 mx-auto" /></td>
               </tr>
               <tr>
-                <td className="py-2.5 px-4 font-semibold text-[#18141E]">Garment Handover &amp; Return Check-in</td>
+                <td className="py-2.5 px-4 font-semibold text-ink">Garment Handover &amp; Return Check-in</td>
                 <td className="py-2.5 px-4 text-center"><CheckCircle2 className="w-4 h-4 text-emerald-600 mx-auto" /></td>
                 <td className="py-2.5 px-4 text-center"><CheckCircle2 className="w-4 h-4 text-emerald-600 mx-auto" /></td>
               </tr>
               <tr>
-                <td className="py-2.5 px-4 font-semibold text-[#18141E]">Rack &amp; Shelf Location Management</td>
+                <td className="py-2.5 px-4 font-semibold text-ink">Rack &amp; Shelf Location Management</td>
                 <td className="py-2.5 px-4 text-center"><CheckCircle2 className="w-4 h-4 text-emerald-600 mx-auto" /></td>
                 <td className="py-2.5 px-4 text-center"><CheckCircle2 className="w-4 h-4 text-emerald-600 mx-auto" /></td>
               </tr>
               <tr>
-                <td className="py-2.5 px-4 font-semibold text-[#18141E]">Daily Cash Drawer Closing Count</td>
+                <td className="py-2.5 px-4 font-semibold text-ink">Daily Cash Drawer Closing Count</td>
                 <td className="py-2.5 px-4 text-center"><CheckCircle2 className="w-4 h-4 text-emerald-600 mx-auto" /></td>
                 <td className="py-2.5 px-4 text-center"><CheckCircle2 className="w-4 h-4 text-emerald-600 mx-auto" /></td>
               </tr>
               <tr>
-                <td className="py-2.5 px-4 font-semibold text-[#18141E]">Garment Purchase Cost &amp; Profit Visibility</td>
+                <td className="py-2.5 px-4 font-semibold text-ink">Garment Purchase Cost &amp; Profit Visibility</td>
                 <td className="py-2.5 px-4 text-center"><CheckCircle2 className="w-4 h-4 text-emerald-600 mx-auto" /></td>
-                <td className="py-2.5 px-4 text-center"><XCircle className="w-4 h-4 text-[#8C8499] mx-auto" /></td>
+                <td className="py-2.5 px-4 text-center"><XCircle className="w-4 h-4 text-mute mx-auto" /></td>
               </tr>
               <tr>
-                <td className="py-2.5 px-4 font-semibold text-[#18141E]">Turnover &amp; Financial Analytics Reports</td>
+                <td className="py-2.5 px-4 font-semibold text-ink">Turnover &amp; Financial Analytics Reports</td>
                 <td className="py-2.5 px-4 text-center"><CheckCircle2 className="w-4 h-4 text-emerald-600 mx-auto" /></td>
-                <td className="py-2.5 px-4 text-center"><XCircle className="w-4 h-4 text-[#8C8499] mx-auto" /></td>
+                <td className="py-2.5 px-4 text-center"><XCircle className="w-4 h-4 text-mute mx-auto" /></td>
               </tr>
               <tr>
-                <td className="py-2.5 px-4 font-semibold text-[#18141E]">User Creation &amp; Password Reset</td>
+                <td className="py-2.5 px-4 font-semibold text-ink">User Creation &amp; Password Reset</td>
                 <td className="py-2.5 px-4 text-center"><CheckCircle2 className="w-4 h-4 text-emerald-600 mx-auto" /></td>
-                <td className="py-2.5 px-4 text-center"><XCircle className="w-4 h-4 text-[#8C8499] mx-auto" /></td>
+                <td className="py-2.5 px-4 text-center"><XCircle className="w-4 h-4 text-mute mx-auto" /></td>
               </tr>
               <tr>
-                <td className="py-2.5 px-4 font-semibold text-[#18141E]">Google Sheets Sync &amp; Database Backups</td>
+                <td className="py-2.5 px-4 font-semibold text-ink">Google Sheets Sync &amp; Database Backups</td>
                 <td className="py-2.5 px-4 text-center"><CheckCircle2 className="w-4 h-4 text-emerald-600 mx-auto" /></td>
-                <td className="py-2.5 px-4 text-center"><XCircle className="w-4 h-4 text-[#8C8499] mx-auto" /></td>
+                <td className="py-2.5 px-4 text-center"><XCircle className="w-4 h-4 text-mute mx-auto" /></td>
               </tr>
             </tbody>
           </table>
@@ -340,7 +340,7 @@ export default function StaffPage() {
               </div>
               <button
                 onClick={() => setShowCreateModal(false)}
-                className="text-[#8C8499] hover:text-[#5B5566] cursor-pointer"
+                className="text-mute hover:text-ink-soft cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -348,7 +348,7 @@ export default function StaffPage() {
 
             <form onSubmit={handleCreateUser} className="mt-4 space-y-3">
               <div>
-                <label className="block text-[11px] font-bold text-[#5B5566] uppercase mb-1">
+                <label className="block text-[11px] font-bold text-ink-soft uppercase mb-1">
                   Full Name *
                 </label>
                 <input
@@ -363,7 +363,7 @@ export default function StaffPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold text-[#5B5566] uppercase mb-1">
+                  <label className="block text-[11px] font-bold text-ink-soft uppercase mb-1">
                     Username *
                   </label>
                   <input
@@ -378,7 +378,7 @@ export default function StaffPage() {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-[#5B5566] uppercase mb-1">
+                  <label className="block text-[11px] font-bold text-ink-soft uppercase mb-1">
                     Role *
                   </label>
                   <select
@@ -393,7 +393,7 @@ export default function StaffPage() {
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-[#5B5566] uppercase mb-1">
+                <label className="block text-[11px] font-bold text-ink-soft uppercase mb-1">
                   Password *
                 </label>
                 <input
@@ -409,7 +409,7 @@ export default function StaffPage() {
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-[#5B5566] uppercase mb-1">
+                <label className="block text-[11px] font-bold text-ink-soft uppercase mb-1">
                   Phone (Optional)
                 </label>
                 <input
@@ -425,7 +425,7 @@ export default function StaffPage() {
                 <button
                   type="button"
                   onClick={() => setShowCreateModal(false)}
-                  className="px-4 py-2 border border-[#E8E2F0] rounded-xl font-semibold text-[#5B5566] cursor-pointer"
+                  className="px-4 py-2 border border-line rounded-xl font-semibold text-ink-soft cursor-pointer"
                 >
                   Cancel
                 </button>

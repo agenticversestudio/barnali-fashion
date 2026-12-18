@@ -266,14 +266,14 @@ function InventoryContent() {
         <div className="min-w-0 flex-1">
           <span className="eyebrow text-[#059669]">BRIDAL, GENTS &amp; MATERNITY COUTURE</span>
           <div className="flex items-center gap-2.5 sm:gap-3 mt-1 flex-wrap">
-            <h1 className="text-2xl sm:text-[28px] md:text-[30px] font-semibold tracking-[-0.02em] text-[#18141E]">
+            <h1 className="text-2xl sm:text-[28px] md:text-[30px] font-semibold tracking-[-0.02em] text-ink">
               Studio Couture &amp; Rentals
             </h1>
             <span className="num text-[11px] font-semibold bg-[#D1FAE5] text-[#059669] border border-[#A7F3D0] px-3 py-0.5 rounded-full">
               {plural(garments.length, "outfit")}
             </span>
           </div>
-          <p className="text-xs text-[#5B5566] mt-1">
+          <p className="text-xs text-ink-soft mt-1">
             Bridal &amp; Sider Lehengas, Engagement, Pre-Wedding &amp; Maternity Gowns, Gents Blazers/Tuxedos/Jodhpuri, Couple Pairs, Haldi-Mehendi &amp; Jewellery.
           </p>
         </div>
@@ -1156,7 +1156,7 @@ function InventoryContent() {
 
 export default function InventoryPage() {
   return (
-    <Suspense fallback={<div className="p-8 text-center text-xs text-[#8C8499]">Loading inventory...</div>}>
+    <Suspense fallback={<div className="p-8 text-center text-xs text-mute">Loading inventory...</div>}>
       <InventoryContent />
     </Suspense>
   );

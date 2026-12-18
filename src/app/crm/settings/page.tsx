@@ -266,7 +266,7 @@ export default function SettingsPage() {
 
   if (loading) {
     return (
-      <div className="bg-white rounded-2xl border border-line-soft p-12 text-center text-xs text-[#5B5566]">
+      <div className="bg-white rounded-2xl border border-line-soft p-12 text-center text-xs text-ink-soft">
         <Loader2 className="w-6 h-6 animate-spin text-plum mx-auto mb-2" />
         Loading system configuration &amp; sync status...
       </div>
@@ -362,14 +362,14 @@ export default function SettingsPage() {
 
         {/* Store Location Profile */}
         <div className="surface p-6 space-y-4">
-          <div className="font-bold text-[#18141E] text-sm pb-2 border-b border-line-soft flex items-center gap-2">
+          <div className="font-bold text-ink text-sm pb-2 border-b border-line-soft flex items-center gap-2">
             <Building2 className="w-4 h-4 text-gold" />
             <span>Store Profile &amp; Invoice Header</span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-[11px] font-bold text-[#5B5566] uppercase mb-1">
+              <label className="block text-[11px] font-bold text-ink-soft uppercase mb-1">
                 Store Trade Name *
               </label>
               <input
@@ -382,7 +382,7 @@ export default function SettingsPage() {
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold text-[#5B5566] uppercase mb-1">
+              <label className="block text-[11px] font-bold text-ink-soft uppercase mb-1">
                 Official Phone / WhatsApp *
               </label>
               <input
@@ -396,7 +396,7 @@ export default function SettingsPage() {
           </div>
 
           <div>
-            <label className="block text-[11px] font-bold text-[#5B5566] uppercase mb-1">
+            <label className="block text-[11px] font-bold text-ink-soft uppercase mb-1">
               Store Physical Address *
             </label>
             <input
@@ -411,14 +411,14 @@ export default function SettingsPage() {
 
         {/* Rental Business Policy Parameters */}
         <div className="bg-white rounded-2xl border border-line-soft p-6 shadow-xs space-y-4">
-          <div className="font-bold text-[#18141E] text-sm pb-2 border-b border-line-soft flex items-center gap-2">
+          <div className="font-bold text-ink text-sm pb-2 border-b border-line-soft flex items-center gap-2">
             <Clock className="w-4 h-4 text-gold" />
             <span>Rental Policies &amp; Cleaning Quarantine Buffers</span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label className="block text-[11px] font-bold text-[#5B5566] uppercase mb-1">
+              <label className="block text-[11px] font-bold text-ink-soft uppercase mb-1">
                 Post-Return Cleaning Buffer
               </label>
               <div className="flex items-center gap-2">
@@ -430,13 +430,13 @@ export default function SettingsPage() {
                   onChange={(e) => setBufferDays(e.target.value)}
                   className="w-full p-2.5 bg-ivory border border-line rounded-xl font-bold font-mono"
                 />
-                <span className="text-[#5B5566] font-semibold">Days</span>
+                <span className="text-ink-soft font-semibold">Days</span>
               </div>
-              <div className="text-[10px] text-[#8C8499] mt-1">Automatic conflict protection window</div>
+              <div className="text-[10px] text-mute mt-1">Automatic conflict protection window</div>
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold text-[#5B5566] uppercase mb-1">
+              <label className="block text-[11px] font-bold text-ink-soft uppercase mb-1">
                 Late Fee Rate (% / day)
               </label>
               <div className="flex items-center gap-2">
@@ -448,13 +448,13 @@ export default function SettingsPage() {
                   onChange={(e) => setLateFeePercent(e.target.value)}
                   className="w-full p-2.5 bg-ivory border border-line rounded-xl font-bold font-mono text-rose-700"
                 />
-                <span className="text-[#5B5566] font-semibold">%</span>
+                <span className="text-ink-soft font-semibold">%</span>
               </div>
-              <div className="text-[10px] text-[#8C8499] mt-1">% of rental tariff charged per overdue day</div>
+              <div className="text-[10px] text-mute mt-1">% of rental tariff charged per overdue day</div>
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold text-[#5B5566] uppercase mb-1">
+              <label className="block text-[11px] font-bold text-ink-soft uppercase mb-1">
                 Default Care Vendor
               </label>
               <input
@@ -464,7 +464,7 @@ export default function SettingsPage() {
                 placeholder="e.g. Royal Dry Cleaners"
                 className="w-full p-2.5 bg-ivory border border-line rounded-xl font-medium"
               />
-              <div className="text-[10px] text-[#8C8499] mt-1">Primary dry cleaning partner</div>
+              <div className="text-[10px] text-mute mt-1">Primary dry cleaning partner</div>
             </div>
           </div>
 
@@ -505,18 +505,18 @@ export default function SettingsPage() {
           </span>
         </div>
 
-        <p className="text-[#5B5566] leading-relaxed">
+        <p className="text-ink-soft leading-relaxed">
           The CRM automatically maintains an off-site readable replica of all business records in Google Sheets across 6 dedicated tabs (Garments, Customers, Bookings, Care, Cash, Expenses).
         </p>
 
         {syncStatus && (
           <div className="p-3 bg-gold-soft rounded-xl border border-line flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <div className="text-[11px] text-[#5B5566]">
+              <div className="text-[11px] text-ink-soft">
                 Last Sync: <strong>{syncStatus.lastSyncAt ? formatDate(syncStatus.lastSyncAt) : "Never"}</strong>
               </div>
               {syncStatus.lastMessage && (
-                <div className="text-[10px] text-[#5B5566] mt-0.5">{syncStatus.lastMessage}</div>
+                <div className="text-[10px] text-ink-soft mt-0.5">{syncStatus.lastMessage}</div>
               )}
             </div>
 
