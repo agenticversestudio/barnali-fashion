@@ -213,12 +213,12 @@ export default function StitchingAndDryCleanPage() {
         <div>
           <span className="eyebrow text-[#0284C7]">VENDOR DISPATCH</span>
           <div className="flex items-center gap-3 mt-1 flex-wrap">
-            <h1 className="text-[26px] md:text-[30px] font-semibold tracking-[-0.02em] text-[#18141E]">Care &amp; Laundry</h1>
+            <h1 className="text-[26px] md:text-[30px] font-semibold tracking-[-0.02em] text-ink">Care &amp; Laundry</h1>
             <span className="num text-[11px] font-semibold bg-[#E0F2FE] text-[#0284C7] border border-[#BAE6FD] px-3 py-0.5 rounded-full">
               {plural(filteredJobs.length, "job")}
             </span>
           </div>
-          <p className="text-xs text-[#5B5566] mt-1.5">Dry cleaning, tailoring alterations and repair turnaround at outside vendors.</p>
+          <p className="text-xs text-ink-soft mt-1.5">Dry cleaning, tailoring alterations and repair turnaround at outside vendors.</p>
         </div>
 
         <button

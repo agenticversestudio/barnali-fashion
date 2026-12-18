@@ -189,7 +189,7 @@ function MaintenanceContent() {
             <span>Tailoring &amp; Embellishment Repairs</span>
           </div>
           <h1 className="text-2xl page-title">Maintenance &amp; Alterations</h1>
-          <p className="text-xs text-[#5B5566] mt-0.5">
+          <p className="text-xs text-ink-soft mt-0.5">
             Manage master tailor alterations, zari re-stitching, zipper replacements, and stone bead setting.
           </p>
         </div>
@@ -232,13 +232,13 @@ function MaintenanceContent() {
       )}
 
       <div className="bg-white rounded-2xl border border-line-soft p-5 shadow-xs space-y-4">
-        <div className="font-bold text-[#18141E] text-sm pb-2 border-b border-line-soft flex justify-between">
+        <div className="font-bold text-ink text-sm pb-2 border-b border-line-soft flex justify-between">
           <span>Active &amp; Completed Tailor Jobs ({jobs.length})</span>
-          <span className="text-xs text-[#8C8499] font-normal">Tailor Desk</span>
+          <span className="text-xs text-mute font-normal">Tailor Desk</span>
         </div>
 
         {loading ? (
-          <div className="py-12 text-center text-xs text-[#5B5566]">
+          <div className="py-12 text-center text-xs text-ink-soft">
             <Loader2 className="w-6 h-6 animate-spin text-plum mx-auto mb-2" />
             Loading tailoring &amp; alteration jobs...
           </div>
@@ -254,13 +254,13 @@ function MaintenanceContent() {
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="font-mono font-bold text-plum">{job.id}</span>
-                    <span className="font-bold text-[#18141E]">{job.garmentName}</span>
-                    <span className="font-mono text-[#8C8499] text-[11px]">({job.garmentId})</span>
+                    <span className="font-bold text-ink">{job.garmentName}</span>
+                    <span className="font-mono text-mute text-[11px]">({job.garmentId})</span>
                   </div>
-                  <div className="text-[#5B5566] mt-0.5">
+                  <div className="text-ink-soft mt-0.5">
                     Service: <strong>{job.subType || "Alteration"}</strong> • Assigned: {job.vendorName}
                   </div>
-                  <div className="text-[#8C8499] text-[11px] mt-0.5">
+                  <div className="text-mute text-[11px] mt-0.5">
                     Dispatched: {formatDate(job.outDate)}{" "}
                     {job.expectedDate ? `• Expected: ${formatDate(job.expectedDate)}` : ""}
                   </div>
@@ -268,7 +268,7 @@ function MaintenanceContent() {
 
                 <div className="flex items-center gap-3">
                   <div className="text-right">
-                    <span className="font-mono font-bold text-[#18141E]">{formatINR(job.cost)}</span>
+                    <span className="font-mono font-bold text-ink">{formatINR(job.cost)}</span>
                     <div className="text-[10px]">
                       <span
                         className={`px-1.5 py-0.5 rounded font-bold ${
@@ -309,7 +309,7 @@ function MaintenanceContent() {
               <button
                 onClick={closeAddModal}
                 aria-label="Close"
-                className="w-10 h-10 -mr-2 rounded-lg flex items-center justify-center text-[#8C8499] hover:text-[#5B5566] cursor-pointer"
+                className="w-10 h-10 -mr-2 rounded-lg flex items-center justify-center text-mute hover:text-ink-soft cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -317,7 +317,7 @@ function MaintenanceContent() {
 
             <form onSubmit={handleCreateJob} className="mt-4 space-y-3">
               <div>
-                <label className="block text-[11px] font-bold text-[#5B5566] uppercase mb-1">
+                <label className="block text-[11px] font-bold text-ink-soft uppercase mb-1">
                   Select Garment Unit *
                 </label>
                 <select
@@ -334,7 +334,7 @@ function MaintenanceContent() {
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-[#5B5566] uppercase mb-1">
+                <label className="block text-[11px] font-bold text-ink-soft uppercase mb-1">
                   Alteration / Repair Type *
                 </label>
                 <select
@@ -351,7 +351,7 @@ function MaintenanceContent() {
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-[#5B5566] uppercase mb-1">
+                <label className="block text-[11px] font-bold text-ink-soft uppercase mb-1">
                   Tailor / Vendor *
                 </label>
                 <input
@@ -364,7 +364,7 @@ function MaintenanceContent() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold text-[#5B5566] uppercase mb-1">
+                  <label className="block text-[11px] font-bold text-ink-soft uppercase mb-1">
                     Cost (₹) *
                   </label>
                   <input
@@ -377,7 +377,7 @@ function MaintenanceContent() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-[#5B5566] uppercase mb-1">
+                  <label className="block text-[11px] font-bold text-ink-soft uppercase mb-1">
                     Expected Ready Date
                   </label>
                   <input
@@ -391,7 +391,7 @@ function MaintenanceContent() {
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-[#5B5566] uppercase mb-1">
+                <label className="block text-[11px] font-bold text-ink-soft uppercase mb-1">
                   Specific Tailoring Instructions
                 </label>
                 <textarea
@@ -414,7 +414,7 @@ function MaintenanceContent() {
                 <button
                   type="button"
                   onClick={closeAddModal}
-                  className="px-4 min-h-10 border border-[#E8E2F0] rounded-xl font-semibold text-[#5B5566] cursor-pointer"
+                  className="px-4 min-h-10 border border-line rounded-xl font-semibold text-ink-soft cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -445,16 +445,16 @@ function MaintenanceContent() {
                 type="button"
                 onClick={() => setReceiveJob(null)}
                 aria-label="Close"
-                className="w-10 h-10 -mr-2 rounded-lg flex items-center justify-center text-[#8C8499] hover:text-[#5B5566] cursor-pointer"
+                className="w-10 h-10 -mr-2 rounded-lg flex items-center justify-center text-mute hover:text-ink-soft cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="text-[#5B5566]">
+            <div className="text-ink-soft">
               {receiveJob.garmentName} <span className="font-mono">({receiveJob.garmentId})</span> · {receiveJob.subType || "Alteration"}
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-[#5B5566] uppercase mb-1">Final Cost (₹)</label>
+              <label className="block text-[11px] font-bold text-ink-soft uppercase mb-1">Final Cost (₹)</label>
               <input
                 type="number"
                 min={0}
@@ -465,7 +465,7 @@ function MaintenanceContent() {
               />
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-[#5B5566] uppercase mb-1">Garment is now</label>
+              <label className="block text-[11px] font-bold text-ink-soft uppercase mb-1">Garment is now</label>
               <select
                 value={rcvNext}
                 onChange={(e) => setRcvNext(e.target.value as ReceiveNext)}
@@ -486,7 +486,7 @@ function MaintenanceContent() {
               <button
                 type="button"
                 onClick={() => setReceiveJob(null)}
-                className="px-4 min-h-10 border border-[#E8E2F0] rounded-xl font-semibold text-[#5B5566] cursor-pointer"
+                className="px-4 min-h-10 border border-line rounded-xl font-semibold text-ink-soft cursor-pointer"
               >
                 Cancel
               </button>
@@ -508,7 +508,7 @@ function MaintenanceContent() {
 
 export default function MaintenancePage() {
   return (
-    <Suspense fallback={<div className="p-8 text-center text-xs text-[#8C8499]">Loading maintenance desk...</div>}>
+    <Suspense fallback={<div className="p-8 text-center text-xs text-mute">Loading maintenance desk...</div>}>
       <MaintenanceContent />
     </Suspense>
   );

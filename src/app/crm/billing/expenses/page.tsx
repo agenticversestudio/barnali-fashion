@@ -150,7 +150,7 @@ export default function ExpensesPage() {
             <span>Operational Outflow &amp; Maintenance Costs</span>
           </div>
           <h1 className="text-2xl page-title">Expense Tracker</h1>
-          <p className="text-xs text-[#5B5566] mt-0.5">
+          <p className="text-xs text-ink-soft mt-0.5">
             Record day-to-day store expenditures including laundry dry cleaning, tailoring, packaging bags, and utilities.
           </p>
         </div>
@@ -194,7 +194,7 @@ export default function ExpensesPage() {
       {/* Filter and Search Bar */}
       <div className="bg-surface rounded-2xl border border-line-soft p-4 shadow-xs flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 text-xs">
         <div className="flex-1 relative">
-          <Search className="w-4 h-4 text-[#8C8499] absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-mute absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             placeholder="Search expense description, category, or receipt #..."
@@ -224,7 +224,7 @@ export default function ExpensesPage() {
       {/* Expense List Table */}
       <div className="bg-white rounded-2xl border border-line-soft shadow-xs overflow-hidden">
         {loading ? (
-          <div className="p-12 text-center text-xs text-[#5B5566]">
+          <div className="p-12 text-center text-xs text-ink-soft">
             <Loader2 className="w-6 h-6 animate-spin text-plum mx-auto mb-2" />
             Loading store expense records...
           </div>
@@ -247,14 +247,14 @@ export default function ExpensesPage() {
               <tbody className="divide-y divide-line-soft">
                 {filteredExpenses.map((exp) => (
                   <tr key={exp.id} className="hover:bg-ivory transition-colors">
-                    <td className="py-3 px-4 font-mono text-[#5B5566]">{formatDate(exp.date)}</td>
-                    <td className="py-3 px-3 font-semibold text-[#18141E]">
+                    <td className="py-3 px-4 font-mono text-ink-soft">{formatDate(exp.date)}</td>
+                    <td className="py-3 px-3 font-semibold text-ink">
                       <span className="bg-gold-soft text-gold-dark px-2 py-0.5 rounded text-[11px] border border-line">
                         {exp.category}
                       </span>
                     </td>
-                    <td className="py-3 px-3 text-[#5B5566] font-medium">{exp.description}</td>
-                    <td className="py-3 px-3 font-mono font-semibold text-[#5B5566]">
+                    <td className="py-3 px-3 text-ink-soft font-medium">{exp.description}</td>
+                    <td className="py-3 px-3 font-mono font-semibold text-ink-soft">
                       <span
                         className={`px-2 py-0.5 rounded text-[10px] font-bold ${
                           exp.mode === "CASH"
@@ -267,7 +267,7 @@ export default function ExpensesPage() {
                         {exp.mode}
                       </span>
                     </td>
-                    <td className="py-3 px-3 font-mono text-[#5B5566] text-[11px]">
+                    <td className="py-3 px-3 font-mono text-ink-soft text-[11px]">
                       {exp.receiptNo || "—"}
                     </td>
                     <td className="py-3 px-4 text-right font-mono font-bold text-rose-700">
@@ -277,7 +277,7 @@ export default function ExpensesPage() {
                       <td className="py-3 px-4 text-right">
                         <button
                           onClick={() => handleDeleteExpense(exp.id)}
-                          className="text-[#8C8499] hover:text-rose-600 p-1 rounded-md transition-colors cursor-pointer"
+                          className="text-mute hover:text-rose-600 p-1 rounded-md transition-colors cursor-pointer"
                           title="Delete expense"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -303,7 +303,7 @@ export default function ExpensesPage() {
               </div>
               <button
                 onClick={() => setShowAddModal(false)}
-                className="text-[#8C8499] hover:text-[#5B5566] cursor-pointer"
+                className="text-mute hover:text-ink-soft cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -311,7 +311,7 @@ export default function ExpensesPage() {
 
             <form onSubmit={handleAddExpense} className="mt-4 space-y-3">
               <div>
-                <label className="block text-[11px] font-bold text-[#5B5566] uppercase mb-1">
+                <label className="block text-[11px] font-bold text-ink-soft uppercase mb-1">
                   Expense Date *
                 </label>
                 <input
@@ -324,7 +324,7 @@ export default function ExpensesPage() {
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-[#5B5566] uppercase mb-1">
+                <label className="block text-[11px] font-bold text-ink-soft uppercase mb-1">
                   Expense Category *
                 </label>
                 <select
@@ -341,7 +341,7 @@ export default function ExpensesPage() {
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-[#5B5566] uppercase mb-1">
+                <label className="block text-[11px] font-bold text-ink-soft uppercase mb-1">
                   Description / Purpose *
                 </label>
                 <input
@@ -356,7 +356,7 @@ export default function ExpensesPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold text-[#5B5566] uppercase mb-1">
+                  <label className="block text-[11px] font-bold text-ink-soft uppercase mb-1">
                     Amount (₹) *
                   </label>
                   <input
@@ -371,7 +371,7 @@ export default function ExpensesPage() {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-[#5B5566] uppercase mb-1">
+                  <label className="block text-[11px] font-bold text-ink-soft uppercase mb-1">
                     Payment Mode *
                   </label>
                   <select
@@ -387,7 +387,7 @@ export default function ExpensesPage() {
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-[#5B5566] uppercase mb-1">
+                <label className="block text-[11px] font-bold text-ink-soft uppercase mb-1">
                   Voucher / Receipt # (Optional)
                 </label>
                 <input
@@ -403,7 +403,7 @@ export default function ExpensesPage() {
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="px-4 py-2 border border-[#E8E2F0] rounded-xl font-semibold text-[#5B5566] cursor-pointer"
+                  className="px-4 py-2 border border-line rounded-xl font-semibold text-ink-soft cursor-pointer"
                 >
                   Cancel
                 </button>

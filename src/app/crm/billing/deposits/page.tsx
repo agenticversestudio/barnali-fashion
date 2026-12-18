@@ -71,7 +71,7 @@ export default function DepositsLedgerPage() {
           <span>Refundable Deposit Escrow &amp; Reconciliation</span>
         </div>
         <h1 className="text-2xl page-title">Security Deposit Ledger</h1>
-        <p className="text-xs text-[#5B5566] mt-0.5">
+        <p className="text-xs text-ink-soft mt-0.5">
           Strict separation of client security deposits from rental income, tracking active liabilities, damage deductions, and refunds.
         </p>
       </div>
@@ -118,7 +118,7 @@ export default function DepositsLedgerPage() {
       {/* Filter and Search Bar */}
       <div className="bg-surface rounded-2xl border border-line-soft p-4 shadow-xs flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 text-xs">
         <div className="flex-1 relative">
-          <Search className="w-4 h-4 text-[#8C8499] absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-mute absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             placeholder="Search booking ref, customer name or phone..."
@@ -148,7 +148,7 @@ export default function DepositsLedgerPage() {
       {/* Deposit Records Table */}
       <div className="bg-white rounded-2xl border border-line-soft shadow-xs overflow-hidden">
         {loading ? (
-          <div className="p-12 text-center text-xs text-[#5B5566]">
+          <div className="p-12 text-center text-xs text-ink-soft">
             <Loader2 className="w-6 h-6 animate-spin text-plum mx-auto mb-2" />
             Loading deposit escrow entries...
           </div>
@@ -173,10 +173,10 @@ export default function DepositsLedgerPage() {
                   <tr key={b.id} className="hover:bg-ivory transition-colors">
                     <td className="py-3 px-4 font-mono font-bold text-plum">{b.id}</td>
                     <td className="py-3 px-3">
-                      <div className="font-bold text-[#18141E]">{b.customer.name}</div>
-                      <div className="text-[#8C8499] text-[10px]">{b.customer.phone}</div>
+                      <div className="font-bold text-ink">{b.customer.name}</div>
+                      <div className="text-mute text-[10px]">{b.customer.phone}</div>
                     </td>
-                    <td className="py-3 px-3 font-mono text-[#5B5566]">
+                    <td className="py-3 px-3 font-mono text-ink-soft">
                       {formatDate(b.eventDate)}
                     </td>
                     <td className="py-3 px-3 font-mono font-bold text-gold">
@@ -191,7 +191,7 @@ export default function DepositsLedgerPage() {
                             ? "bg-emerald-50 text-emerald-800 border-emerald-200"
                             : b.depositStatus === "PARTIALLY_REFUNDED"
                             ? "bg-blue-50 text-blue-800 border-blue-200"
-                            : "bg-[#F5F2F8] text-[#5B5566] border-[#E8E2F0]"
+                            : "bg-subtle text-ink-soft border-line"
                         }`}
                       >
                         {b.depositStatus === "HELD" && b.status === "CONFIRMED" ? "DUE AT PICKUP" : b.depositStatus}

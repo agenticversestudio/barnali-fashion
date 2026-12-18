@@ -200,7 +200,7 @@ export default function ReportsPage() {
       )}
 
       {loading ? (
-        <div className="bg-white rounded-2xl border border-line-soft p-12 text-center text-xs text-[#5B5566]">
+        <div className="bg-white rounded-2xl border border-line-soft p-12 text-center text-xs text-ink-soft">
           <Loader2 className="w-6 h-6 animate-spin text-plum mx-auto mb-2" />
           Aggregating financial and asset utilization analytics...
         </div>
@@ -293,42 +293,42 @@ export default function ReportsPage() {
           {/* Revenue Breakdown by Head */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="bg-white rounded-2xl border border-line-soft p-5 shadow-xs space-y-3 text-xs">
-              <div className="font-bold text-[#18141E] text-sm pb-2 border-b border-line-soft flex items-center justify-between">
+              <div className="font-bold text-ink text-sm pb-2 border-b border-line-soft flex items-center justify-between">
                 <span>Revenue Breakdown by Stream</span>
                 <span className="font-mono text-plum font-bold">{formatINR(summary.revenue.total)}</span>
               </div>
 
               <div className="space-y-2">
-                <div className="flex justify-between py-1 border-b border-[#E8E2F0]">
-                  <span className="text-[#5B5566]">Base Garment Rental:</span>
-                  <span className="font-mono font-bold text-[#18141E]">{formatINR(summary.revenue.rental)}</span>
+                <div className="flex justify-between py-1 border-b border-line">
+                  <span className="text-ink-soft">Base Garment Rental:</span>
+                  <span className="font-mono font-bold text-ink">{formatINR(summary.revenue.rental)}</span>
                 </div>
-                <div className="flex justify-between py-1 border-b border-[#E8E2F0]">
-                  <span className="text-[#5B5566]">Dry Cleaning Charges:</span>
-                  <span className="font-mono font-bold text-[#18141E]">{formatINR(summary.revenue.dryClean)}</span>
+                <div className="flex justify-between py-1 border-b border-line">
+                  <span className="text-ink-soft">Dry Cleaning Charges:</span>
+                  <span className="font-mono font-bold text-ink">{formatINR(summary.revenue.dryClean)}</span>
                 </div>
-                <div className="flex justify-between py-1 border-b border-[#E8E2F0]">
-                  <span className="text-[#5B5566]">Transit &amp; Delivery:</span>
-                  <span className="font-mono font-bold text-[#18141E]">{formatINR(summary.revenue.transit)}</span>
+                <div className="flex justify-between py-1 border-b border-line">
+                  <span className="text-ink-soft">Transit &amp; Delivery:</span>
+                  <span className="font-mono font-bold text-ink">{formatINR(summary.revenue.transit)}</span>
                 </div>
-                <div className="flex justify-between py-1 border-b border-[#E8E2F0]">
-                  <span className="text-[#5B5566]">Late Fees Collected:</span>
+                <div className="flex justify-between py-1 border-b border-line">
+                  <span className="text-ink-soft">Late Fees Collected:</span>
                   <span className="font-mono font-bold text-amber-700">{formatINR(summary.revenue.lateFees)}</span>
                 </div>
-                <div className="flex justify-between py-1 border-b border-[#E8E2F0]">
-                  <span className="text-[#5B5566]">Damage &amp; Deep-Stain Deductions:</span>
+                <div className="flex justify-between py-1 border-b border-line">
+                  <span className="text-ink-soft">Damage &amp; Deep-Stain Deductions:</span>
                   <span className="font-mono font-bold text-rose-700">{formatINR(summary.revenue.damageAndCleaning)}</span>
                 </div>
                 <div className="flex justify-between py-1">
-                  <span className="text-[#5B5566]">Cancellation Retentions:</span>
-                  <span className="font-mono font-bold text-[#5B5566]">{formatINR(summary.revenue.cancellationIncome)}</span>
+                  <span className="text-ink-soft">Cancellation Retentions:</span>
+                  <span className="font-mono font-bold text-ink-soft">{formatINR(summary.revenue.cancellationIncome)}</span>
                 </div>
               </div>
             </div>
 
             {/* Expenses by Category */}
             <div className="bg-white rounded-2xl border border-line-soft p-5 shadow-xs space-y-3 text-xs">
-              <div className="font-bold text-[#18141E] text-sm pb-2 border-b border-line-soft flex items-center justify-between">
+              <div className="font-bold text-ink text-sm pb-2 border-b border-line-soft flex items-center justify-between">
                 <span>Expenses by Category</span>
                 <span className="font-mono text-rose-700 font-bold">{formatINR(summary.expenses.total)}</span>
               </div>
@@ -338,9 +338,9 @@ export default function ReportsPage() {
               ) : (
                 <div className="space-y-2">
                   {summary.expenses.byCategory.map((cat) => (
-                    <div key={cat.category} className="flex justify-between py-1 border-b border-[#E8E2F0]">
-                      <span className="text-[#5B5566] font-medium">{cat.category}</span>
-                      <span className="font-mono font-bold text-[#18141E]">{formatINR(cat.amount)}</span>
+                    <div key={cat.category} className="flex justify-between py-1 border-b border-line">
+                      <span className="text-ink-soft font-medium">{cat.category}</span>
+                      <span className="font-mono font-bold text-ink">{formatINR(cat.amount)}</span>
                     </div>
                   ))}
                 </div>
@@ -350,12 +350,12 @@ export default function ReportsPage() {
 
           {/* Highest Earning Physical Garments */}
           <div className="bg-white rounded-2xl border border-line-soft p-6 shadow-xs space-y-4 text-xs">
-            <div className="font-bold text-[#18141E] text-sm pb-2 border-b border-line-soft flex items-center justify-between">
+            <div className="font-bold text-ink text-sm pb-2 border-b border-line-soft flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Award className="w-4 h-4 text-gold" />
                 <span>Top Performing Physical Garment Assets</span>
               </div>
-              <span className="text-[#8C8499] text-xs font-normal">Ranked by rental turnover</span>
+              <span className="text-mute text-xs font-normal">Ranked by rental turnover</span>
             </div>
 
             {summary.topGarments.length === 0 ? (
@@ -370,8 +370,8 @@ export default function ReportsPage() {
                         #{idx + 1}
                       </span>
                     </div>
-                    <div className="font-bold text-[#18141E]">{g.name}</div>
-                    <div className="text-[11px] text-[#5B5566]">Rented: {g.timesRented} times</div>
+                    <div className="font-bold text-ink">{g.name}</div>
+                    <div className="text-[11px] text-ink-soft">Rented: {g.timesRented} times</div>
                     <div className="text-emerald-700 font-bold font-mono text-sm pt-1">
                       Turnover: {formatINR(g.revenue)}
                     </div>
