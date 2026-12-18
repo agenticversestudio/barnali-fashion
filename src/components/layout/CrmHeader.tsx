@@ -234,7 +234,7 @@ export function CrmHeader() {
           <div className="flex items-center gap-4 min-w-0">
             <button
               onClick={() => setShowMobileDrawer(true)}
-              className="lg:hidden w-10 h-10 rounded-xl text-[#5B5566] hover:bg-[#F5F2F8] flex items-center justify-center border border-[#E8E2F0] bg-white/90 shrink-0"
+              className="lg:hidden w-10 h-10 rounded-xl text-ink-soft hover:bg-subtle flex items-center justify-center border border-line bg-surface/90 shrink-0"
               aria-label="Open navigation menu"
             >
               <Menu className="w-5 h-5" />

@@ -83,7 +83,7 @@ function NavLink({
           className={cn(
             "w-11 h-11 rounded-xl flex items-center justify-center transition-all relative shrink-0",
             active
-              ? "bg-gradient-to-br from-[#FDF2F5] to-[#FEF8E7] text-[#881337] shadow-xs border border-[#D4AF37]/50 scale-105 [html[data-theme='dark']_&]:bg-none [html[data-theme='dark']_&]:bg-accent-soft [html[data-theme='dark']_&]:text-accent [html[data-theme='dark']_&]:border-accent-border"
+              ? "bg-[#EAF1FF] text-[#0B5CFF] shadow-xs border border-[#B9D0FF] scale-105 [html[data-theme='dark']_&]:bg-none [html[data-theme='dark']_&]:bg-accent-soft [html[data-theme='dark']_&]:text-accent [html[data-theme='dark']_&]:border-accent-border"
               : "text-ink-soft hover:bg-subtle hover:text-ink hover:scale-105"
           )}
         >
@@ -116,12 +116,12 @@ function NavLink({
       className={cn(
         "group relative flex items-center justify-between min-h-10 px-2.5 rounded-full text-[13px] transition-all w-full min-w-0",
         active
-          ? "pl-3.5 bg-gradient-to-r from-[#FBE4EC] via-[#F9D8E4] to-[#FEF3D1] text-[#881337] font-semibold shadow-[0_2px_10px_-2px_rgba(136,19,55,0.16)] border border-[#C59B27]/55 before:content-[''] before:absolute before:left-1.5 before:top-2 before:bottom-2 before:w-1 before:rounded-full before:bg-gradient-to-b before:from-[#881337] before:to-[#D4AF37] [html[data-theme='dark']_&]:bg-none [html[data-theme='dark']_&]:bg-[#1E3A68]/75 [html[data-theme='dark']_&]:text-white [html[data-theme='dark']_&]:border-[#3B82F6]/60 [html[data-theme='dark']_&]:shadow-none [html[data-theme='dark']_&]:before:from-[#3B82F6] [html[data-theme='dark']_&]:before:to-[#38BDF8]"
+          ? "pl-3.5 bg-[#EAF1FF] text-[#0B5CFF] font-semibold shadow-[0_2px_10px_-2px_rgba(11,92,255,0.14)] border border-[#B9D0FF] before:content-[''] before:absolute before:left-1.5 before:top-2 before:bottom-2 before:w-1 before:rounded-full before:bg-[#0B5CFF] [html[data-theme='dark']_&]:bg-none [html[data-theme='dark']_&]:bg-[#1E3A68]/75 [html[data-theme='dark']_&]:text-white [html[data-theme='dark']_&]:border-[#3B82F6]/60 [html[data-theme='dark']_&]:shadow-none [html[data-theme='dark']_&]:before:from-[#3B82F6] [html[data-theme='dark']_&]:before:to-[#38BDF8]"
           : "text-ink-soft font-medium hover:bg-subtle hover:text-ink"
       )}
     >
       <span className="flex items-center gap-2.5 min-w-0 truncate">
-        <span className={cn("w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-transform group-hover:scale-105", active ? "bg-gradient-to-br from-[#881337] to-[#9F1239] text-white shadow-[0_2px_6px_rgba(136,19,55,0.28)] [html[data-theme='dark']_&]:bg-none [html[data-theme='dark']_&]:bg-[#2563EB]/25 [html[data-theme='dark']_&]:text-[#60A5FA] [html[data-theme='dark']_&]:shadow-none" : color)}>
+        <span className={cn("w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-transform group-hover:scale-105", active ? "bg-[#0B5CFF] text-white shadow-[0_2px_6px_rgba(11,92,255,0.28)] [html[data-theme='dark']_&]:bg-none [html[data-theme='dark']_&]:bg-[#2563EB]/25 [html[data-theme='dark']_&]:text-[#60A5FA] [html[data-theme='dark']_&]:shadow-none" : color)}>
           <Icon strokeWidth={2} className="w-3.5 h-3.5" />
         </span>
         <span className="truncate">{label}</span>
@@ -200,7 +200,7 @@ export function CrmSidebar() {
               onClick={toggleSidebar}
               title="Collapse Sidebar (Ctrl+B)"
               aria-label="Collapse Sidebar"
-              className="w-8 h-8 rounded-lg text-[#5B5566] hover:text-[#18141E] hover:bg-[#F5F2F8] border border-transparent hover:border-[#EBE6F0] flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+              className="w-8 h-8 rounded-lg text-ink-soft hover:text-ink hover:bg-subtle border border-transparent hover:border-line flex items-center justify-center transition-colors shrink-0 cursor-pointer"
             >
               <PanelLeftClose className="w-4 h-4" />
             </button>
@@ -216,7 +216,7 @@ export function CrmSidebar() {
             onClick={toggleSidebar}
             title="Expand Sidebar (Ctrl+B)"
             aria-label="Expand Sidebar"
-            className="w-11 h-9 rounded-xl text-[#5B5566] hover:text-[#18141E] bg-[#F5F2F8]/80 hover:bg-[#F5F2F8] border border-[#EBE6F0] flex items-center justify-center shadow-2xs transition-all cursor-pointer"
+            className="w-11 h-9 rounded-xl text-ink-soft hover:text-ink bg-subtle/80 hover:bg-subtle border border-line flex items-center justify-center shadow-2xs transition-all cursor-pointer"
           >
             <PanelLeftOpen className="w-4 h-4" />
           </button>
@@ -257,7 +257,7 @@ export function CrmSidebar() {
         {/* OPERATIONS */}
         <div className="space-y-0.5 min-w-0 w-full">
           {!isCollapsed && (
-            <div className="text-[10px] font-bold tracking-wider uppercase px-3 pb-1 text-[#8C8499] truncate">
+            <div className="text-[10px] font-bold tracking-wider uppercase px-3 pb-1 text-mute truncate">
               OPERATIONS
             </div>
           )}
@@ -276,11 +276,11 @@ export function CrmSidebar() {
         <div
           className={cn(
             "space-y-0.5 min-w-0 w-full",
-            isCollapsed ? "pt-1 border-t border-[#EBE6F0]/80" : "pt-2 border-t border-[#EBE6F0]/70"
+            isCollapsed ? "pt-1 border-t border-line-soft" : "pt-2 border-t border-line-soft"
           )}
         >
           {!isCollapsed && (
-            <div className="text-[10px] font-bold tracking-wider uppercase px-3 pb-1 text-[#8C8499] truncate">
+            <div className="text-[10px] font-bold tracking-wider uppercase px-3 pb-1 text-mute truncate">
               CLIENT BOOK
             </div>
           )}
@@ -293,11 +293,11 @@ export function CrmSidebar() {
         <div
           className={cn(
             "space-y-0.5 min-w-0 w-full",
-            isCollapsed ? "pt-1 border-t border-[#EBE6F0]/80" : "pt-2 border-t border-[#EBE6F0]/70"
+            isCollapsed ? "pt-1 border-t border-line-soft" : "pt-2 border-t border-line-soft"
           )}
         >
           {!isCollapsed && (
-            <div className="text-[10px] font-bold tracking-wider uppercase px-3 pb-1 text-[#8C8499] truncate">
+            <div className="text-[10px] font-bold tracking-wider uppercase px-3 pb-1 text-mute truncate">
               INVENTORY &amp; LEDGER
             </div>
           )}
@@ -311,11 +311,11 @@ export function CrmSidebar() {
           <div
             className={cn(
               "space-y-0.5 min-w-0 w-full",
-              isCollapsed ? "pt-1 border-t border-[#EBE6F0]/80" : "pt-2 border-t border-[#EBE6F0]/70"
+              isCollapsed ? "pt-1 border-t border-line-soft" : "pt-2 border-t border-line-soft"
             )}
           >
             {!isCollapsed && (
-              <div className="text-[10px] font-bold tracking-wider uppercase px-3 pb-1 text-[#8C8499] truncate">
+              <div className="text-[10px] font-bold tracking-wider uppercase px-3 pb-1 text-mute truncate">
                 ADMIN &amp; FINANCIALS
               </div>
             )}
@@ -353,7 +353,7 @@ export function CrmSidebar() {
                 onClick={logout}
                 title="Log out of CRM"
                 aria-label="Log out"
-                className="w-9 h-9 flex items-center justify-center text-[#8C8499] hover:text-[#E11D48] hover:bg-[#FFE4E6] rounded-xl transition-colors cursor-pointer shrink-0"
+                className="w-9 h-9 flex items-center justify-center text-mute hover:text-[#E11D48] hover:bg-[#FFE4E6] rounded-xl transition-colors cursor-pointer shrink-0"
               >
                 <LogOut className="w-4 h-4" />
               </button>

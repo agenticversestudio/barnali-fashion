@@ -30,7 +30,7 @@ export function ThemeToggle({ variant = "icon", className }: ThemeToggleProps) {
           {isDark ? (
             <Sun className="w-3.5 h-3.5 text-[#38BDF8] shrink-0" />
           ) : (
-            <Moon className="w-3.5 h-3.5 text-[#881337] shrink-0" />
+            <Moon className="w-3.5 h-3.5 text-[#0B5CFF] shrink-0" />
           )}
           <span className="truncate">{isDark ? "Moonlight" : "Daylight"}</span>
         </span>

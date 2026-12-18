@@ -21,15 +21,15 @@ export function CrmLayoutShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="min-h-screen bg-transparent flex flex-col font-sans text-ink antialiased selection:bg-[#BC3B31] selection:text-white overflow-x-hidden min-w-0">
+    <div className="min-h-screen bg-transparent flex flex-col font-sans text-ink antialiased selection:bg-[#0B5CFF] selection:text-white overflow-x-hidden min-w-0">
       {/* Desktop Sidebar: Only rendered on authenticated CRM pages at lg: (1024px+) */}
-      <Suspense fallback={<div className="bg-white/85 backdrop-blur-xl fixed inset-y-0 left-0 hidden lg:block w-(--sidebar-w) border-r border-[#EBE6F0]" />}>
+      <Suspense fallback={<div className="bg-surface/85 backdrop-blur-xl fixed inset-y-0 left-0 hidden lg:block w-(--sidebar-w) border-r border-line" />}>
         <CrmSidebar />
       </Suspense>
 
       {/* Content Area: offset = the sidebar's width (shared --sidebar-w), so there is never a gap or overlap */}
       <div className="crm-content flex flex-col flex-1 min-w-0 lg:pl-(--sidebar-w) transition-[padding] duration-200 ease-in-out">
-        <Suspense fallback={<div className="h-16 bg-white/80 backdrop-blur-md border-b border-[#E8E2F0]" />}>
+        <Suspense fallback={<div className="h-16 bg-surface/80 backdrop-blur-md border-b border-line" />}>
           <CrmHeader />
         </Suspense>
 
