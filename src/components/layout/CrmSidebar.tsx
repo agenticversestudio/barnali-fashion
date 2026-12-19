@@ -83,7 +83,7 @@ function NavLink({
           className={cn(
             "w-11 h-11 rounded-xl flex items-center justify-center transition-all relative shrink-0",
             active
-              ? "bg-[#EAF1FF] text-[#0B5CFF] shadow-xs border border-[#B9D0FF] scale-105 [html[data-theme='dark']_&]:bg-none [html[data-theme='dark']_&]:bg-accent-soft [html[data-theme='dark']_&]:text-accent [html[data-theme='dark']_&]:border-accent-border"
+              ? "bg-[#EBF2FF] text-[#0B5CFF] shadow-xs border border-[#BFDBFE] scale-105 [html[data-theme='dark']_&]:bg-none [html[data-theme='dark']_&]:bg-accent-soft [html[data-theme='dark']_&]:text-accent [html[data-theme='dark']_&]:border-accent-border"
               : "text-ink-soft hover:bg-subtle hover:text-ink hover:scale-105"
           )}
         >
@@ -116,7 +116,7 @@ function NavLink({
       className={cn(
         "group relative flex items-center justify-between min-h-10 px-2.5 rounded-full text-[13px] transition-all w-full min-w-0",
         active
-          ? "pl-3.5 bg-[#EAF1FF] text-[#0B5CFF] font-semibold shadow-[0_2px_10px_-2px_rgba(11,92,255,0.14)] border border-[#B9D0FF] before:content-[''] before:absolute before:left-1.5 before:top-2 before:bottom-2 before:w-1 before:rounded-full before:bg-[#0B5CFF] [html[data-theme='dark']_&]:bg-none [html[data-theme='dark']_&]:bg-[#1E3A68]/75 [html[data-theme='dark']_&]:text-white [html[data-theme='dark']_&]:border-[#3B82F6]/60 [html[data-theme='dark']_&]:shadow-none [html[data-theme='dark']_&]:before:from-[#3B82F6] [html[data-theme='dark']_&]:before:to-[#38BDF8]"
+          ? "pl-3.5 bg-[#EBF2FF] text-[#0B5CFF] font-semibold shadow-[0_2px_10px_-2px_rgba(11,92,255,0.14)] border border-[#BFDBFE] before:content-[''] before:absolute before:left-1.5 before:top-2 before:bottom-2 before:w-1 before:rounded-full before:bg-[#0B5CFF] [html[data-theme='dark']_&]:bg-none [html[data-theme='dark']_&]:bg-[#1E3A68]/75 [html[data-theme='dark']_&]:text-white [html[data-theme='dark']_&]:border-[#3B82F6]/60 [html[data-theme='dark']_&]:shadow-none [html[data-theme='dark']_&]:before:from-[#3B82F6] [html[data-theme='dark']_&]:before:to-[#38BDF8]"
           : "text-ink-soft font-medium hover:bg-subtle hover:text-ink"
       )}
     >

@@ -159,7 +159,7 @@ export function BrandMark({
     <div
       className={cn(
         sizeClass,
-        "bg-gradient-to-br from-[#9F1239] to-[#4A0E17] text-[#FDE68A] border border-[#D4AF37]/45 flex items-center justify-center font-serif font-bold tracking-wider shadow-xs shrink-0",
+        "bg-gradient-to-br from-[#0B5CFF] to-[#0047D1] text-white border border-[#BFDBFE]/50 flex items-center justify-center font-serif font-bold tracking-wider shadow-xs shrink-0",
         textSize,
         className
       )}

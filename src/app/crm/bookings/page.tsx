@@ -441,7 +441,7 @@ function BookingsContent() {
 
         <button
           onClick={() => setSelectedOrder(b)}
-          className="px-3 min-h-10 bg-white hover:bg-ivory-deep border border-line text-ink-soft font-semibold rounded-lg text-[11px] transition-colors"
+          className="px-3 min-h-10 bg-surface hover:bg-subtle-hover border border-line text-ink-soft font-semibold rounded-lg text-[11px] transition-colors cursor-pointer"
         >
           Details
         </button>

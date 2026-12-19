@@ -46,39 +46,39 @@
 
 @layer base {
   :root {
-    /* L0–L3 Daylight Mode Surfaces (Zoom Blue + Cool Slate/White) */
-    --bg-canvas: #f5f7fa;
+    /* L0–L3 Daylight Mode Surfaces (Zoom Blue + Crisp White/Slate) */
+    --bg-canvas: #f4f7fc;
     --bg-chrome: #ffffff;
     --bg-surface: #ffffff;
-    --bg-subtle: #f2f5fa;
-    --bg-subtle-hover: #eaf1ff;
+    --bg-subtle: #f8fafc;
+    --bg-subtle-hover: #ebf2ff;
     --sidebar-w: 16rem;
 
     /* Borders & Elevation */
-    --border-default: #e4e7ec;
-    --border-soft: #eef0f4;
-    --border-strong: #cbd2dc;
-    --card-shadow: 0 2px 10px -2px rgba(14, 23, 38, 0.08), 0 1px 3px rgba(14, 23, 38, 0.05);
+    --border-default: #e2e8f0;
+    --border-soft: #eef2f6;
+    --border-strong: #cbd5e1;
+    --card-shadow: 0 2px 10px -2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
 
     /* Text */
-    --text-primary: #232333;
-    --text-secondary: #5c6370;
-    --text-muted: #626976;
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #64748b;
 
-    /* L4 Accents & Actions (Zoom Blue) */
+    /* L4 Accents & Actions (Zoom Signature Blue) */
     --accent-primary: #0b5cff;
-    --accent-primary-hover: #0845bf;
+    --accent-primary-hover: #0047d1;
     --accent-primary-fg: #ffffff;
-    --accent-soft: #eaf1ff;
-    --accent-border: #b9d0ff;
+    --accent-soft: #ebf2ff;
+    --accent-border: #bfdbfe;
 
     --brand-plum: #0b5cff;
-    --brand-plum-dark: #0845bf;
-    --brand-plum-soft: #eaf1ff;
+    --brand-plum-dark: #0047d1;
+    --brand-plum-soft: #ebf2ff;
     --brand-gold: #0b5cff;
-    --brand-gold-dark: #0845bf;
-    --brand-gold-light: #eaf1ff;
-    --brand-gold-soft: #f5f8ff;
+    --brand-gold-dark: #0047d1;
+    --brand-gold-light: #ebf2ff;
+    --brand-gold-soft: #f4f7fc;
 
     --danger-bg: #fff1f2;
     --danger-fg: #be123c;
@@ -179,12 +179,12 @@ select:hover:not(:disabled) {
 select:focus {
   background-color: var(--bg-surface);
   border-color: var(--accent-primary);
-  box-shadow: 0 0 0 3px rgba(11, 92, 255, 0.14);
+  box-shadow: 0 0 0 3px rgba(11, 92, 255, 0.25);
   outline: none;
 }
 select option {
   background-color: #ffffff;
-  color: #232333;
+  color: #0f172a;
 }
 
 html[data-theme="dark"] body {

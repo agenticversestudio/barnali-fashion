@@ -15,31 +15,31 @@ export function StatusBadge({ status, className, showDot = true }: StatusBadgePr
 
   switch (status) {
     case "AVAILABLE":
-    case "COMPLETED":
     case "FULLY_REFUNDED":
     case "PAID":
+    case "CONFIRMED":
+    case "BOOKED":
       colorStyle = "bg-emerald-50/95 text-emerald-700 border-emerald-200 [html[data-theme='dark']_&]:bg-[#2563EB]/16 [html[data-theme='dark']_&]:text-[#60A5FA] [html[data-theme='dark']_&]:border-[#3B82F6]/30 font-semibold";
       dotColor = "bg-emerald-600 [html[data-theme='dark']_&]:bg-[#60A5FA]";
-      displayLabel = status === "AVAILABLE" ? "Available" : status === "COMPLETED" ? "Completed" : status.replace(/_/g, " ");
+      displayLabel = status === "AVAILABLE" ? "Available" : status === "BOOKED" ? "Booked" : status.replace(/_/g, " ");
       break;
 
-    case "BOOKED":
-    case "CONFIRMED":
+    case "COMPLETED":
+      colorStyle = "bg-sky-50/95 text-sky-700 border-sky-200 [html[data-theme='dark']_&]:bg-[#2563EB]/16 [html[data-theme='dark']_&]:text-[#60A5FA] [html[data-theme='dark']_&]:border-[#3B82F6]/30 font-semibold";
+      dotColor = "bg-sky-600 [html[data-theme='dark']_&]:bg-[#60A5FA]";
+      displayLabel = "Completed";
+      break;
+
     case "RESERVED":
     case "PICKUP_PENDING":
     case "TRIAL":
     case "PENDING":
     case "HELD":
-      colorStyle = "bg-amber-50/95 text-amber-800 border-amber-200 [html[data-theme='dark']_&]:bg-[#F59E0B]/14 [html[data-theme='dark']_&]:text-[#FBBF24] [html[data-theme='dark']_&]:border-[#F59E0B]/28 font-semibold";
-      dotColor = "bg-amber-600 [html[data-theme='dark']_&]:bg-[#FBBF24]";
-      displayLabel = status === "BOOKED" ? "Booked" : status === "HELD" ? "Deposit held" : status.replace(/_/g, " ");
-      break;
-
     case "OUT_ON_RENT":
     case "RENTED":
-      colorStyle = "bg-indigo-50/95 text-indigo-700 border-indigo-200 [html[data-theme='dark']_&]:bg-[#0EA5E9]/14 [html[data-theme='dark']_&]:text-[#38BDF8] [html[data-theme='dark']_&]:border-[#0EA5E9]/28 font-semibold";
-      dotColor = "bg-indigo-600 [html[data-theme='dark']_&]:bg-[#38BDF8]";
-      displayLabel = "Out on rent";
+      colorStyle = "bg-amber-50/95 text-amber-800 border-amber-200 [html[data-theme='dark']_&]:bg-[#F59E0B]/14 [html[data-theme='dark']_&]:text-[#FBBF24] [html[data-theme='dark']_&]:border-[#F59E0B]/28 font-semibold";
+      dotColor = "bg-amber-600 [html[data-theme='dark']_&]:bg-[#FBBF24]";
+      displayLabel = status === "OUT_ON_RENT" || status === "RENTED" ? "Out on rent" : status === "HELD" ? "Deposit held" : status.replace(/_/g, " ");
       break;
 
     case "OVERDUE":
