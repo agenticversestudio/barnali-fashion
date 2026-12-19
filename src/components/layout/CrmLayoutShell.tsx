@@ -14,7 +14,7 @@ export function CrmLayoutShell({ children }: { children: React.ReactNode }) {
   // It must NOT inherit the CRM sidebar, header, bottom nav, or the lg:pl left offset.
   if (isLoginPage) {
     return (
-      <div className="min-h-screen bg-ivory font-sans text-ink antialiased selection:bg-[#BC3B31] selection:text-white">
+      <div className="min-h-screen bg-ivory font-sans text-ink antialiased selection:bg-[#0B5CFF] selection:text-white">
         {children}
       </div>
     );
