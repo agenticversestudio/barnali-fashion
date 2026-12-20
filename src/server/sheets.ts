@@ -56,7 +56,14 @@ async function writeAll(f: Fetch, tabs: Dataset[]): Promise<void> {
   const token = await accessToken(f);
   const call = async (url: string, init: RequestInit = {}) => {
     const res = await f(url, { ...init, headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", ...(init.headers ?? {}) } });
-    if (!res.ok) throw new Error(`Google Sheets API ${res.status} for ${init.method ?? "GET"} ${new URL(url).pathname.split("/").slice(-1)[0]}`);
+    if (!res.ok) {
+      // plain-language fix for the two mistakes that actually happen: sheet not shared / wrong sheet id
+      const hint =
+        res.status === 403 ? ` — share the Google Sheet with ${process.env.GOOGLE_SA_EMAIL} as Editor (and make sure the Sheets API is enabled)`
+        : res.status === 404 ? " — sheet not found, check GOOGLE_SHEET_ID"
+        : "";
+      throw new Error(`Google Sheets API ${res.status}${hint} (${init.method ?? "GET"})`);
+    }
     return res.json() as Promise<Record<string, unknown>>;
   };
   const base = `${API}/${encodeURIComponent(sheetId)}`;
