@@ -1,5 +1,5 @@
 // Minimal offline service worker shell for Barnali CRM (PWA)
-const CACHE_NAME = "barnali-crm-v8";
+const CACHE_NAME = "barnali-crm-v9";
 const OFFLINE_URL = "/crm/login";
 
 self.addEventListener("install", (event) => {
