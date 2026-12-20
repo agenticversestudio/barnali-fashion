@@ -28,7 +28,7 @@ import {
 import { bookingsApi, customersApi, garmentsApi } from "@/lib/api";
 import { formatINR, formatDate } from "@/lib/utils";
 import { todayIST, addDaysISO } from "@/lib/dates";
-import { buildWhatsAppLink, getGarmentEmoji } from "@/lib/whatsappReceipt";
+import { buildWhatsAppLink, getGarmentEmoji, noRefundPolicyWhatsAppLines } from "@/lib/whatsappReceipt";
 import { CostumeThumb } from "@/components/ui/CostumeThumb";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import type { CustomerDto, GarmentDto, QuoteResponse, PayMode, ConflictInfo } from "@/types/api";
@@ -1264,8 +1264,8 @@ function NewBookingWizardContent() {
               `• ✅ *Advance Received:* ₹${advanceAmount} (${paymentMode})\n` +
               `• ⚠️ *Balance Due at Handover:* *₹${quote?.balanceDue || 0}*\n` +
               `━━━━━━━━━━━━━━━━━━━━\n\n` +
+              noRefundPolicyWhatsAppLines().join("\n") + `\n\n` +
               `🛡️ *STUDIO POLICY HIGHLIGHTS*\n` +
-              `• Security deposit is 100% refundable upon safe return of outfits.\n` +
               `• Please do not wash or iron delicate bridal embroidery at home.\n\n` +
               `📍 *Studio Address:* LIC Office Road, Bargarh, Odisha\n` +
               `📞 *Helpline:* +91 79782 56488\n\n` +

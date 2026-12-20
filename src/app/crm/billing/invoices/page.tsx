@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import { bookingsApi, settingsApi } from "@/lib/api";
 import { formatINR, formatDate, plural } from "@/lib/utils";
-import { formatWhatsAppReceipt, buildWhatsAppLink } from "@/lib/whatsappReceipt";
+import { formatWhatsAppReceipt, buildWhatsAppLink, NO_REFUND_POLICY_POINTS } from "@/lib/whatsappReceipt";
 import type { BookingDto, SettingsDto } from "@/types/api";
 
 function InvoiceContent() {
@@ -315,7 +315,10 @@ function InvoiceContent() {
               <div className="font-bold text-ink uppercase text-[11px] mb-1">
                 Standard Rental Terms
               </div>
-              <div>• Garment security deposit is 100% refundable upon undamaged return.</div>
+              <div className="font-bold text-ink">NO REFUND POLICY</div>
+              {NO_REFUND_POLICY_POINTS.map((p) => (
+                <div key={p}>• {p}</div>
+              ))}
               <div>• Strict return due deadline applies. Late fee: {latePct}% of rental tariff per day.</div>
               <div>• Do not machine wash or iron directly on metallic zari or stone embroidery.</div>
               <div>• Minor food stains are covered by standard dry clean; heavy rips or burns attract deduction.</div>

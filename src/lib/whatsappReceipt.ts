@@ -8,6 +8,21 @@ interface ReceiptOptions {
   shopAddress?: string;
 }
 
+/**
+ * No-refund policy shown on every WhatsApp receipt, the booking slip and the printed invoice.
+ * Single source of the wording: change it here and all three update.
+ */
+export const NO_REFUND_POLICY_POINTS = [
+  "Advance and rental charges, once paid, are NON-REFUNDABLE (including on cancellation or if the outfit is not used).",
+  "Only the security deposit is returned, after safe return and inspection, less any damage / cleaning / late charges.",
+] as const;
+
+/** WhatsApp-formatted policy block (bold heading + bullets), ready to embed in any message. */
+export const noRefundPolicyWhatsAppLines = (): string[] => [
+  `🚫 *NO REFUND POLICY*`,
+  ...NO_REFUND_POLICY_POINTS.map((p) => `• ${p}`),
+];
+
 const DEFAULT_SHOP_NAME = "Barnali Fashion";
 const DEFAULT_SHOP_PHONE = "+91 79782 56488";
 const DEFAULT_SHOP_ADDRESS = "LIC Office Road, Bargarh, Odisha";
@@ -143,8 +158,9 @@ export function formatWhatsAppReceipt(booking: BookingDto, options: ReceiptOptio
   lines.push("");
 
   // 8. BOUTIQUE CARE POLICIES
+  lines.push(...noRefundPolicyWhatsAppLines());
+  lines.push("");
   lines.push(`🛡️ *STUDIO POLICY HIGHLIGHTS*`);
-  lines.push(`• Security deposit is 100% refundable upon safe return of outfits.`);
   lines.push(`• Kindly return the outfit by 7:00 PM on the due date.`);
   lines.push(`• ⚠️ Please do not wash or iron heavy zardozi/bridal embroidery at home.`);
   lines.push("");
