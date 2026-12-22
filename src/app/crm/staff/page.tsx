@@ -172,7 +172,7 @@ export default function StaffPage() {
         {isAdmin && (
           <button
             onClick={() => setShowCreateModal(true)}
-            className="bg-plum hover:bg-plum-dark text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-xs flex items-center gap-2 transition-all self-start sm:self-auto cursor-pointer"
+            className="bg-plum hover:bg-plum-dark text-white text-xs font-bold px-4 min-h-11 rounded-xl shadow-xs flex items-center gap-2 transition-all self-start sm:self-auto cursor-pointer"
           >
             <Plus className="w-4 h-4 text-gold-light" />
             <span>Create Staff Account</span>
@@ -235,7 +235,7 @@ export default function StaffPage() {
                       setSelectedUser(u);
                       setShowResetModal(true);
                     }}
-                    className="flex items-center gap-1 text-plum hover:underline font-bold text-[11px] cursor-pointer"
+                    className="flex items-center gap-1 text-plum hover:underline font-bold text-[11px] cursor-pointer min-h-11 px-2"
                   >
                     <KeyRound className="w-3.5 h-3.5" />
                     <span>Reset Pass</span>
@@ -244,7 +244,7 @@ export default function StaffPage() {
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => handleLogoutSessions(u)}
-                      className="text-mute hover:text-ink-soft p-1"
+                      className="text-mute hover:text-ink-soft min-h-11 min-w-11 inline-flex items-center justify-center"
                       title="Log out from all devices"
                     >
                       <LogOut className="w-3.5 h-3.5" />
@@ -252,7 +252,7 @@ export default function StaffPage() {
 
                     <button
                       onClick={() => handleToggleActive(u)}
-                      className={`text-[11px] font-bold px-2 py-1 rounded-md cursor-pointer ${
+                      className={`text-[11px] font-bold px-3 min-h-11 rounded-md cursor-pointer ${
                         u.active
                           ? "text-rose-700 hover:bg-rose-50"
                           : "text-emerald-700 hover:bg-emerald-50"

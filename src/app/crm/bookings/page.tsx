@@ -27,7 +27,7 @@ import {
 } from "lucide-react";
 import { bookingsApi, settingsApi } from "@/lib/api";
 import { formatINR, formatDate, plural } from "@/lib/utils";
-import { todayIST } from "@/lib/dates";
+import { todayIST, daysBetween } from "@/lib/dates";
 import { formatWhatsAppReceipt, buildWhatsAppLink } from "@/lib/whatsappReceipt";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -1055,6 +1055,16 @@ function BookingsContent() {
                 <div>Client: <strong className="text-stone-900">{selectedOrder.customer.name}</strong></div>
                 <div>Phone: <strong className="num">+91 {selectedOrder.customer.phone}</strong></div>
                 <div>Status: <StatusBadge status={selectedOrder.status} className="ml-2" /></div>
+                {selectedOrder.eventName && (
+                  <div>Event: <strong className="text-stone-900">{selectedOrder.eventName}</strong>
+                    {selectedOrder.eventDate && <span className="text-stone-500"> · {formatDate(selectedOrder.eventDate)}</span>}
+                  </div>
+                )}
+                <div>
+                  Rental: <strong className="num text-stone-900">{formatDate(selectedOrder.pickupDate)} → {formatDate(selectedOrder.returnDueDate)}</strong>
+                  <span className="text-stone-500"> ({daysBetween(selectedOrder.pickupDate, selectedOrder.returnDueDate) + 1} days)</span>
+                </div>
+                {selectedOrder.notes && <div className="text-stone-600">Notes: {selectedOrder.notes}</div>}
               </div>
 
               <div>

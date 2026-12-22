@@ -25,7 +25,7 @@ const STAFF_OK = new Set([
   "POST /api/v1/bookings/[id]/pickup", "POST /api/v1/bookings/[id]/return", "POST /api/v1/bookings/[id]/payments",
   "GET /api/v1/care", "POST /api/v1/care", "POST /api/v1/care/[id]/receive",
   "GET /api/v1/alerts", "GET /api/v1/settings",
-  "POST /api/v1/photos/presign", "POST /api/v1/photos", "PUT /api/v1/photos/upload", "DELETE /api/v1/photos/[id]",
+  "POST /api/v1/photos/presign", "POST /api/v1/photos", "PUT /api/v1/photos/upload", "DELETE /api/v1/photos/[id]", "PATCH /api/v1/photos/[id]",
   "POST /api/v1/garments", // staff may add stock; editing prices/details (PATCH /garments/[id]) stays admin-only
 ]);
 /** callable without a session */

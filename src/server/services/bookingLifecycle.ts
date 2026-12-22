@@ -67,7 +67,7 @@ export async function pickupBooking(user: SessionUser, id: string, b: Record<str
       earlyFrom = today;
       earlyDue = String(row.return_due_date);
       if (daysBetween(today, String(row.return_due_date)) + 1 > MAX_DAYS)
-        fail("RULE", `Handing over this early would make the rental longer than ${MAX_DAYS} days. Reschedule the booking first.`);
+        fail("RULE", `Handing over this early would make the rental longer than ${MAX_DAYS} days. Ask the owner to reschedule the booking first.`);
       await x.execute({ sql: "UPDATE booking_items SET pickup_date=? WHERE booking_id=? AND active=1", args: [today, id] });
       await x.execute({ sql: "UPDATE bookings SET pickup_date=? WHERE id=?", args: [today, id] });
       await audit(x, user.id, "booking.early_pickup", "booking", id, { pickup: row.pickup_date }, { pickup: today });

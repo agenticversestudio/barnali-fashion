@@ -5,7 +5,7 @@ import { fakeStorage } from "@/server/storage";
 import { POST as login } from "@/app/api/v1/auth/login/route";
 import { POST as presign } from "@/app/api/v1/photos/presign/route";
 import { POST as register } from "@/app/api/v1/photos/route";
-import { DELETE as del } from "@/app/api/v1/photos/[id]/route";
+import { DELETE as del, PATCH as patchPhoto } from "@/app/api/v1/photos/[id]/route";
 import { GET as listGarments } from "@/app/api/v1/garments/route";
 import { GET as getGarment } from "@/app/api/v1/garments/[id]/route";
 import { call, cleanup, cookieOf, mkUser } from "../helpers";
@@ -109,6 +109,25 @@ describe("embedding in DTOs", () => {
     await db().execute("DELETE FROM photos WHERE garment_id='ZT-PG2'");
     const l2 = await call(listGarments as never, "GET", "/api/v1/garments?q=Photo%20G2", { cookie: S });
     expect(l2.data.garments.find((g: { id: string }) => g.id === "ZT-PG2").mainPhotoUrl).toBeUndefined();
+  });
+});
+
+describe("choose the main photo", () => {
+  it("staff can promote a photo; old main becomes a detail photo; list shows new main first; repeat is harmless", async () => {
+    await db().execute("DELETE FROM photos WHERE garment_id='ZT-PG2'");
+    const m = (await upload(A, "MAIN", "ZT-PG2")).data.photo.id;
+    const d = (await upload(A, "DETAIL", "ZT-PG2")).data.photo.id;
+    const P = (id: string, cookie: string, body: unknown = { main: true }) =>
+      call(patchPhoto as never, "PATCH", `/api/v1/photos/${id}`, { cookie, params: { id }, body });
+    expect((await P(d, S)).status).toBe(200);
+    const kinds = async () => Object.fromEntries((await db().execute("SELECT id,kind FROM photos WHERE garment_id='ZT-PG2'")).rows.map((r) => [String(r.id), String(r.kind)]));
+    expect(await kinds()).toEqual({ [d]: "MAIN", [m]: "DETAIL" });
+    expect((await P(d, S)).status).toBe(200); // already main
+    expect((await call(getGarment as never, "GET", "/api/v1/garments/ZT-PG2", { cookie: S, params: { id: "ZT-PG2" } })).data.garment.photos[0].id).toBe(d);
+    expect((await P(m, S, { main: false })).status).toBe(400);
+    expect((await P("nope", S)).status).toBe(404);
+    expect((await P(m, "")).status).toBe(401);
+    await db().execute("DELETE FROM photos WHERE garment_id='ZT-PG2'");
   });
 });
 

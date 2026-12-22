@@ -150,7 +150,7 @@ export default function AvailabilityCalendarPage() {
         <div className="flex items-center gap-2 bg-stone-50 p-1 rounded-xl border border-stone-200">
           <button
             onClick={handlePrevMonth}
-            className="p-1.5 hover:bg-white rounded-lg text-stone-600 transition-colors shadow-2xs min-h-10"
+            className="p-1.5 hover:bg-white rounded-lg text-stone-600 transition-colors shadow-2xs min-h-11 min-w-11 inline-flex items-center justify-center"
             title="Previous Month"
           >
             <ChevronLeft className="w-4 h-4" />
@@ -160,7 +160,7 @@ export default function AvailabilityCalendarPage() {
           </span>
           <button
             onClick={handleNextMonth}
-            className="p-1.5 hover:bg-white rounded-lg text-stone-600 transition-colors shadow-2xs min-h-10"
+            className="p-1.5 hover:bg-white rounded-lg text-stone-600 transition-colors shadow-2xs min-h-11 min-w-11 inline-flex items-center justify-center"
             title="Next Month"
           >
             <ChevronRight className="w-4 h-4" />
@@ -175,7 +175,7 @@ export default function AvailabilityCalendarPage() {
             <button
               key={c}
               onClick={() => setSelectedCategory(c)}
-              className={`px-4 min-h-10 py-2 rounded-full text-xs font-medium whitespace-nowrap transition-all shrink-0 border cursor-pointer ${
+              className={`px-4 min-h-11 py-2 rounded-full text-xs font-medium whitespace-nowrap transition-all shrink-0 border cursor-pointer ${
                 selectedCategory === c
                   ? "bg-accent text-accent-fg font-semibold border-accent shadow-xs"
                   : "bg-subtle hover:bg-subtle-hover text-ink-soft border-line"
@@ -240,7 +240,7 @@ export default function AvailabilityCalendarPage() {
                       <div className="flex items-center justify-between">
                         <Link
                           href={`/crm/inventory/${row.garmentId}`}
-                          className="font-mono font-bold text-xs text-plum hover:underline"
+                          className="font-mono font-bold text-xs text-plum hover:underline inline-flex items-center min-h-11"
                         >
                           {row.garmentId}
                         </Link>

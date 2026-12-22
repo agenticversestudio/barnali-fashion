@@ -195,7 +195,7 @@ export function CrmHeader() {
           <div className="flex items-center gap-2 min-w-0 flex-1">
             <button
               onClick={() => setShowMobileDrawer(true)}
-              className="w-10 h-10 -ml-1.5 rounded-xl text-ink-soft hover:bg-subtle flex items-center justify-center shrink-0"
+              className="w-11 h-11 -ml-1.5 rounded-xl text-ink-soft hover:bg-subtle flex items-center justify-center shrink-0"
               aria-label="Open navigation menu"
             >
               <Menu className="w-5 h-5" />
@@ -206,7 +206,7 @@ export function CrmHeader() {
           <div className="flex items-center gap-1.5 shrink-0">
             <button
               onClick={() => setShowSearchModal(true)}
-              className="w-10 h-10 rounded-full bg-surface hover:bg-subtle border border-line text-ink-soft flex items-center justify-center shadow-xs"
+              className="w-11 h-11 rounded-full bg-surface hover:bg-subtle border border-line text-ink-soft flex items-center justify-center shadow-xs"
               aria-label="Search costumes, customers, orders"
             >
               <Search className="w-4 h-4" />
@@ -234,7 +234,7 @@ export function CrmHeader() {
           <div className="flex items-center gap-4 min-w-0">
             <button
               onClick={() => setShowMobileDrawer(true)}
-              className="lg:hidden w-10 h-10 rounded-xl text-ink-soft hover:bg-subtle flex items-center justify-center border border-line bg-surface/90 shrink-0"
+              className="lg:hidden w-11 h-11 rounded-xl text-ink-soft hover:bg-subtle flex items-center justify-center border border-line bg-surface/90 shrink-0"
               aria-label="Open navigation menu"
             >
               <Menu className="w-5 h-5" />
@@ -260,7 +260,7 @@ export function CrmHeader() {
                 type="button"
                 onClick={() => setShowNotifMenu((v) => !v)}
                 aria-haspopup="dialog"
-                className="w-10 h-10 text-ink-soft hover:text-ink bg-surface hover:bg-subtle border border-line rounded-full flex items-center justify-center relative shadow-xs transition-all"
+                className="w-11 h-11 text-ink-soft hover:text-ink bg-surface hover:bg-subtle border border-line rounded-full flex items-center justify-center relative shadow-xs transition-all"
                 aria-label={`Alerts (${alerts.length})`}
                 aria-expanded={showNotifMenu}
               >

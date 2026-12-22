@@ -399,7 +399,7 @@ function NewBookingWizardContent() {
         <div className="flex items-center gap-3">
           <Link
             href="/crm/bookings"
-            className="p-2 rounded-xl border border-line hover:bg-ivory text-ink-soft hover:text-ink transition-colors min-h-10 min-w-10 flex items-center justify-center"
+            className="p-2 rounded-xl border border-line hover:bg-ivory text-ink-soft hover:text-ink transition-colors min-h-11 min-w-11 flex items-center justify-center"
           >
             <ArrowLeft className="w-4 h-4" />
           </Link>
@@ -436,7 +436,7 @@ function NewBookingWizardContent() {
               <button
                 key={item.s}
                 onClick={() => goToStep(item.s)}
-                className={`p-2.5 sm:p-3 rounded-xl border flex items-center justify-center gap-1.5 sm:gap-2 transition-all cursor-pointer ${
+                className={`p-2.5 sm:p-3 min-h-11 rounded-xl border flex items-center justify-center gap-1.5 sm:gap-2 transition-all cursor-pointer ${
                   isCurrent
                     ? "bg-plum text-white border-plum font-bold shadow-xs"
                     : isDone
@@ -525,7 +525,7 @@ function NewBookingWizardContent() {
                 value={garmentSearch}
                 onChange={(e) => setGarmentSearch(e.target.value)}
                 placeholder="Search by SKU (e.g. LF-001), name, colour, or rack location..."
-                className="w-full pl-9 pr-4 py-2.5 bg-ivory border border-line rounded-xl text-xs text-ink focus:outline-none focus:ring-2 focus:ring-plum/30 focus:border-plum"
+                className="w-full pl-9 pr-4 min-h-11 py-2.5 bg-ivory border border-line rounded-xl text-xs text-ink focus:outline-none focus:ring-2 focus:ring-plum/30 focus:border-plum"
               />
               <Search className="w-4 h-4 text-mute absolute left-3 top-3" />
             </div>
@@ -537,7 +537,7 @@ function NewBookingWizardContent() {
                   key={cat}
                   type="button"
                   onClick={() => setSelectedCategory(cat)}
-                  className={`px-3 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                  className={`px-3 min-h-11 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                     selectedCategory === cat
                       ? "bg-plum text-white shadow-2xs"
                       : "bg-ivory hover:bg-stone-100 text-ink-soft border border-line"
@@ -669,7 +669,7 @@ function NewBookingWizardContent() {
           {!loadingGarments && garmentsError && (
             <div role="alert" className="p-4 mb-3 rounded-2xl border border-rose-200 bg-rose-50 text-rose-700 text-xs flex items-center justify-between gap-3">
               <span>{garmentsError} The list below may be incomplete.</span>
-              <button type="button" onClick={() => setGarmentsReload((n) => n + 1)} className="min-h-10 px-4 rounded-xl bg-rose-600 text-white font-bold cursor-pointer">Try again</button>
+              <button type="button" onClick={() => setGarmentsReload((n) => n + 1)} className="min-h-11 px-4 rounded-xl bg-rose-600 text-white font-bold cursor-pointer">Try again</button>
             </div>
           )}
 
@@ -698,7 +698,7 @@ function NewBookingWizardContent() {
             <button
               onClick={() => goToStep(2)}
               disabled={selectedGarmentIds.length === 0}
-              className="px-6 py-2.5 bg-plum hover:bg-plum-dark disabled:opacity-40 text-white font-semibold rounded-xl text-xs shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer min-h-10 shrink-0"
+              className="px-6 py-2.5 bg-plum hover:bg-plum-dark disabled:opacity-40 text-white font-semibold rounded-xl text-xs shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer min-h-11 shrink-0"
             >
               <span>Next: Client Information</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -854,13 +854,13 @@ function NewBookingWizardContent() {
           <div className="flex justify-between pt-3 border-t border-line-soft">
             <button
               onClick={() => goToStep(1)}
-              className="px-5 py-2.5 rounded-xl border border-line hover:bg-ivory text-ink-soft text-xs font-semibold min-h-10 cursor-pointer"
+              className="px-5 py-2.5 rounded-xl border border-line hover:bg-ivory text-ink-soft text-xs font-semibold min-h-11 cursor-pointer"
             >
               &larr; Back to Costumes
             </button>
             <button
               onClick={() => goToStep(3)}
-              className="px-6 py-2.5 bg-plum hover:bg-plum-dark text-white font-semibold rounded-xl text-xs shadow-xs min-h-10 cursor-pointer"
+              className="px-6 py-2.5 bg-plum hover:bg-plum-dark text-white font-semibold rounded-xl text-xs shadow-xs min-h-11 cursor-pointer"
             >
               Next: Event &amp; Dates &rarr;
             </button>
@@ -967,14 +967,14 @@ function NewBookingWizardContent() {
           <div className="flex justify-between pt-3 border-t border-line-soft">
             <button
               onClick={() => goToStep(2)}
-              className="px-5 py-2.5 rounded-xl border border-line hover:bg-ivory text-ink-soft text-xs font-semibold min-h-10 cursor-pointer"
+              className="px-5 py-2.5 rounded-xl border border-line hover:bg-ivory text-ink-soft text-xs font-semibold min-h-11 cursor-pointer"
             >
               &larr; Back to Customer
             </button>
             <button
               onClick={() => goToStep(4)}
               disabled={conflicts.length > 0}
-              className="px-6 py-2.5 bg-plum hover:bg-plum-dark disabled:opacity-40 text-white font-semibold rounded-xl text-xs shadow-xs min-h-10 cursor-pointer"
+              className="px-6 py-2.5 bg-plum hover:bg-plum-dark disabled:opacity-40 text-white font-semibold rounded-xl text-xs shadow-xs min-h-11 cursor-pointer"
             >
               Next: Financial Quote &rarr;
             </button>
@@ -1204,14 +1204,14 @@ function NewBookingWizardContent() {
           <div className="flex justify-between pt-3 border-t border-line-soft">
             <button
               onClick={() => goToStep(3)}
-              className="px-5 py-2.5 rounded-xl border border-line hover:bg-ivory text-ink-soft text-xs font-semibold min-h-10 cursor-pointer"
+              className="px-5 py-2.5 rounded-xl border border-line hover:bg-ivory text-ink-soft text-xs font-semibold min-h-11 cursor-pointer"
             >
               &larr; Back to Dates
             </button>
             <button
               onClick={handleSubmitBooking}
               disabled={submitting || quoting || !quote || conflicts.length > 0}
-              className="px-6 py-2.5 bg-plum hover:bg-plum-dark disabled:opacity-50 text-white font-bold rounded-xl text-xs shadow-xs flex items-center gap-2 min-h-10 cursor-pointer"
+              className="px-6 py-2.5 bg-plum hover:bg-plum-dark disabled:opacity-50 text-white font-bold rounded-xl text-xs shadow-xs flex items-center gap-2 min-h-11 cursor-pointer"
             >
               {submitting ? (
                 <>

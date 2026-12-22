@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { PhotoDto, PresignRequest, PresignResponse, RegisterPhotoRequest, SessionUser } from "@/types/api";
 import type { InStatement, Row } from "@tursodatabase/serverless/compat";
-import { db } from "../db";
+import { db, tx } from "../db";
 import { audit } from "../audit";
 import { fail } from "../http";
 import { GET_TTL, PUT_TTL, storage } from "../storage";
@@ -101,6 +101,19 @@ export async function deletePhoto(user: SessionUser, id: string): Promise<void> 
   await Promise.resolve()
     .then(() => storage().remove(String(r.object_key)))
     .catch((e) => console.error("[photos] object delete failed (row already removed)", e));
+}
+
+/** Make this photo the costume's main picture (the one shown in lists and on receipts). The old main becomes a detail photo. */
+export async function setMainPhoto(user: SessionUser, id: string): Promise<void> {
+  await tx(async (x) => {
+    const r = (await x.execute({ sql: "SELECT id,garment_id,kind FROM photos WHERE id=?", args: [id] })).rows[0];
+    if (!r) return fail("NOT_FOUND", "Photo not found");
+    if (!r.garment_id) return fail("RULE", "Only a costume photo can be the main photo");
+    if (String(r.kind) === "MAIN") return;
+    await x.execute({ sql: "UPDATE photos SET kind='DETAIL' WHERE garment_id=? AND kind='MAIN'", args: [r.garment_id] });
+    await x.execute({ sql: "UPDATE photos SET kind='MAIN' WHERE id=?", args: [id] });
+    await audit(x, user.id, "PHOTO_SET_MAIN", "photo", id, { garmentId: r.garment_id, kind: r.kind }, { kind: "MAIN" });
+  });
 }
 
 export const garmentPhotosStmt = (garmentId: string): InStatement => ({

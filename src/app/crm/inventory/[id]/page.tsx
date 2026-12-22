@@ -187,6 +187,19 @@ function GarmentDetailContent() {
     }
   };
 
+  const [settingMain, setSettingMain] = useState<string | null>(null);
+  const handleSetMain = async (photoId: string) => {
+    setSettingMain(photoId);
+    try {
+      await photosApi.setMain(photoId);
+      await loadGarment();
+    } catch (err: any) {
+      notify(err?.message || "Could not change the main photo");
+    } finally {
+      setSettingMain(null);
+    }
+  };
+
   const handleDeletePhoto = async (photoId: string) => {
     if (!(await askConfirm("Are you sure you want to delete this photo?"))) return;
     try {
@@ -350,29 +363,44 @@ function GarmentDetailContent() {
 
             {garment.photos && garment.photos.length > 0 && (
               <div className="space-y-2.5">
-                <div className="grid grid-cols-4 gap-2">
-                  {garment.photos.map((p) => (
-                    <div
-                      key={p.id}
-                      className="h-16 rounded-lg overflow-hidden border border-line relative bg-subtle"
-                    >
-                      <img src={p.url} alt={p.kind} className="w-full h-full object-cover" />
-                      <button
-                        type="button"
-                        onClick={() => handleDeletePhoto(p.id)}
-                        className="absolute top-1 right-1 w-6 h-6 rounded-full bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center shadow-sm cursor-pointer"
-                        title="Remove photo"
-                        aria-label="Remove photo"
-                      >
-                        <Trash2 className="w-3 h-3" />
-                      </button>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  {garment.photos.map((p, idx) => (
+                    <div key={p.id} className="space-y-1">
+                      <div className="h-24 rounded-lg overflow-hidden border border-line relative bg-subtle">
+                        <img src={p.url} alt={p.kind} className="w-full h-full object-cover" />
+                        <button
+                          type="button"
+                          onClick={() => handleDeletePhoto(p.id)}
+                          className="absolute top-0 right-0 w-11 h-11 flex items-center justify-center cursor-pointer"
+                          title="Remove photo"
+                          aria-label="Remove photo"
+                        >
+                          <span className="w-7 h-7 rounded-full bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center shadow-sm">
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </span>
+                        </button>
+                      </div>
+                      {idx === 0 ? (
+                        <div className="min-h-11 flex items-center justify-center rounded-lg bg-plum/10 text-plum text-[11px] font-bold">
+                          Main photo
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => handleSetMain(p.id)}
+                          disabled={settingMain === p.id}
+                          className="w-full min-h-11 rounded-lg border border-line bg-white hover:bg-subtle text-[11px] font-semibold text-ink-soft cursor-pointer disabled:opacity-60"
+                        >
+                          {settingMain === p.id ? "Saving..." : "Make main photo"}
+                        </button>
+                      )}
                     </div>
                   ))}
                 </div>
                 <button
                   type="button"
                   onClick={() => handleDeletePhoto(garment.photos![0].id)}
-                  className="w-full py-2 px-3 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 [html[data-theme='dark']_&]:bg-rose-500/15 [html[data-theme='dark']_&]:border-rose-500/30 [html[data-theme='dark']_&]:text-rose-300 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                  className="w-full py-2.5 min-h-11 px-3 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 [html[data-theme='dark']_&]:bg-rose-500/15 [html[data-theme='dark']_&]:border-rose-500/30 [html[data-theme='dark']_&]:text-rose-300 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   <span>Remove Main Photo</span>

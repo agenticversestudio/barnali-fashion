@@ -404,6 +404,12 @@ export const photosApi = {
     return res;
   },
 
+  setMain: async (id: string) => {
+    const res = await api.patch<{ ok: boolean }>(`/photos/${id}`, { main: true });
+    invalidateClientCache("garments");
+    return res;
+  },
+
   delete: async (id: string) => {
     const res = await api.del<{ ok: boolean }>(`/photos/${id}`);
     invalidateClientCache("garments");
