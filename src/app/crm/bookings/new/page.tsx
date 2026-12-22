@@ -363,6 +363,7 @@ function NewBookingWizardContent() {
     .map((id) => garmentCache.current.get(id) || garments.find((g) => g.id === id))
     .filter((g): g is GarmentDto => !!g);
 
+  // listed rent (before extra-day charges); the final amount comes from the server quote
   const totalBaseRent = selectedCostumes.reduce((s, g) => s + (g.rentalPrice || 0), 0);
   const totalBaseDeposit = selectedCostumes.reduce((s, g) => s + (g.securityDeposit || 0), 0);
 
@@ -1153,9 +1154,15 @@ function NewBookingWizardContent() {
           ) : quote ? (
             <div className="p-4 bg-ivory border border-line rounded-xl space-y-2 text-xs">
               <div className="flex justify-between text-ink-soft">
-                <span>Rental Service Tariff:</span>
+                <span>Rental Service Tariff ({quote.days} day{quote.days === 1 ? "" : "s"}):</span>
                 <span className="font-mono font-semibold text-ink">{formatINR(quote.rentalTotal)}</span>
               </div>
+              {quote.extraDays > 0 && (
+                <div className="text-[11px] text-mute -mt-1">
+                  Listed rent covers {quote.includedDays} day{quote.includedDays === 1 ? "" : "s"}. {quote.extraDays} extra day
+                  {quote.extraDays === 1 ? "" : "s"} at {quote.extraDayPercent}% = {formatINR(quote.extraRentTotal)} included above.
+                </div>
+              )}
               <div className="flex justify-between text-ink-soft">
                 <span>Refundable Security Deposit:</span>
                 <span className="font-mono font-semibold text-ink">{formatINR(quote.depositTotal)}</span>

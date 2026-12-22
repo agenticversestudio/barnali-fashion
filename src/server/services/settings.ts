@@ -5,7 +5,7 @@ import { fail } from "../http";
 import { reqInt, str } from "../validate";
 import { BUFFER_DAYS } from "./garments";
 
-const DEFAULTS = { late_fee_percent: "15", shop_name: "Barnali Fashion", shop_address: "", shop_phone: "", default_care_vendor: "", shop_logo: "" };
+const DEFAULTS = { late_fee_percent: "15", included_days: "3", extra_day_percent: "20", shop_name: "Barnali Fashion", shop_address: "", shop_phone: "", default_care_vendor: "", shop_logo: "" };
 const MAX_LOGO_LENGTH = 120_000;
 const LOGO_DATA_URI_RE = /^data:image\/(png|jpeg|webp|svg\+xml);base64,[A-Za-z0-9+/=]+$/;
 
@@ -13,6 +13,8 @@ function toDto(m: Map<string, string>): SettingsDto {
   const get = (k: keyof typeof DEFAULTS) => m.get(k) ?? DEFAULTS[k];
   return {
     lateFeePercent: Number(get("late_fee_percent")),
+    includedDays: Number(get("included_days")),
+    extraDayPercent: Number(get("extra_day_percent")),
     bufferDays: BUFFER_DAYS, // fixed: the double-booking trigger in the database uses the same value
     shopName: get("shop_name"),
     shopAddress: get("shop_address"),
@@ -34,13 +36,15 @@ export async function getSettings(withLogo = true): Promise<SettingsDto> {
 
 /** Admin only. Every change is audited (the late-fee percentage changes what customers are charged). */
 export async function updateSettings(admin: SessionUser, b: Record<string, unknown>): Promise<SettingsDto> {
-  const allowed = ["lateFeePercent", "shopName", "shopAddress", "shopPhone", "defaultCareVendor", "shopLogo"];
+  const allowed = ["lateFeePercent", "includedDays", "extraDayPercent", "shopName", "shopAddress", "shopPhone", "defaultCareVendor", "shopLogo"];
   const unknown = Object.keys(b).filter((k) => !allowed.includes(k));
   if (unknown.length) fail("VALIDATION", `Unknown or read-only setting: ${unknown.join(", ")}`, { fields: unknown });
   if (!Object.keys(b).length) fail("VALIDATION", "Nothing to update");
 
   const next: Record<string, string> = {};
   if (b.lateFeePercent !== undefined) next.late_fee_percent = String(reqInt(b, "lateFeePercent", { min: 0, max: 100 }));
+  if (b.includedDays !== undefined) next.included_days = String(reqInt(b, "includedDays", { min: 1, max: 30 }));
+  if (b.extraDayPercent !== undefined) next.extra_day_percent = String(reqInt(b, "extraDayPercent", { min: 0, max: 100 }));
   const text = (f: string, key: string, max: number, required = false) => {
     if (b[f] === undefined) return;
     const v = str(b, f, { max, optional: !required }) ?? "";

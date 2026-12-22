@@ -101,7 +101,7 @@ export function EditGarmentModal({ garment, isAdmin, onClose, onSaved }: {
             <div><label className={lbl}>Fabric</label><input className={inp} value={f.fabric} onChange={set("fabric")} /></div>
           </div>
           {isAdmin && <div className={`grid gap-2.5 ${garment.purchaseCost !== undefined ? "grid-cols-3" : "grid-cols-2"}`}>
-            <div><label className={lbl}>Rent / day (₹) *</label><input className={inp} type="number" min={1} value={f.rentalPrice} onChange={set("rentalPrice")} required /></div>
+            <div><label className={lbl}>Rent (₹, for the included days) *</label><input className={inp} type="number" min={1} value={f.rentalPrice} onChange={set("rentalPrice")} required /></div>
             <div><label className={lbl}>Deposit (₹)</label><input className={inp} type="number" min={0} value={f.securityDeposit} onChange={set("securityDeposit")} /></div>
             {garment.purchaseCost !== undefined && (
               <div><label className={lbl}>Purchase cost (₹)</label><input className={inp} type="number" min={0} value={f.purchaseCost} onChange={set("purchaseCost")} /></div>

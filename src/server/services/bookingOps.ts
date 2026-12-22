@@ -2,10 +2,10 @@ import type { BookingDto, ConflictInfo, QuoteResponse, SessionUser } from "@/typ
 import { db, tx, type Exec } from "../db";
 import { fail, isConflictError } from "../http";
 import { nextCounter, pad, todayIST } from "../ids";
-import { daysBetween, quote } from "../pricing";
+import { daysBetween, quote, rentalDays, rentForDays, type RentRules } from "../pricing";
 import { PAY_MODES, int, obj, reqDate, reqInt, reqOneOf, str, strArray } from "../validate";
 import { parseCustomer, upsertCustomer } from "./customers";
-import { conflictError, findConflicts, getBookingDto } from "./bookings";
+import { conflictError, findConflicts, getBookingDto, getRentRules } from "./bookings";
 import { closedOn } from "./cash";
 import type { Row } from "@tursodatabase/serverless/compat";
 
@@ -51,18 +51,33 @@ export async function loadBookableGarments(x: Exec, ids: string[]): Promise<Row[
   return ids.map((id) => byId.get(id)!);
 }
 
+/** Rent per costume for this many days, from the DB price and the shop's rent rule (client prices are never used). */
+function priceItems(garments: Row[], days: number, rules: RentRules) {
+  return garments.map((g) => ({
+    rentalPrice: rentForDays(Number(g.rental_price), days, rules),
+    securityDeposit: Number(g.security_deposit),
+  }));
+}
+
 export async function quoteBooking(b: Record<string, unknown>): Promise<QuoteResponse> {
   const cart = parseCart(b);
   const advance = int(b, "advance", { optional: true, max: 10_000_000 }) ?? 0;
   const garments = await loadBookableGarments(db(), cart.garmentIds);
+  const rules = await getRentRules(db());
+  const days = rentalDays(cart.pickupDate, cart.returnDueDate);
   const q = quote({
-    items: garments.map((g) => ({ rentalPrice: Number(g.rental_price), securityDeposit: Number(g.security_deposit) })),
+    items: priceItems(garments, days, rules),
     dryCleanCharge: cart.dryCleanCharge,
     transitCharge: cart.transitCharge,
     paymentsIn: advance,
   });
+  const baseRent = garments.reduce((s, g) => s + Number(g.rental_price), 0);
   const conflicts = await findConflicts(db(), cart.garmentIds, cart.pickupDate, cart.returnDueDate);
-  return { ...q, advance, conflicts };
+  return {
+    ...q, advance, conflicts,
+    days, includedDays: rules.includedDays, extraDays: Math.max(0, days - rules.includedDays),
+    extraDayPercent: rules.extraDayPercent, extraRentTotal: q.rentalTotal - baseRent,
+  };
 }
 
 export async function createBooking(user: SessionUser, b: Record<string, unknown>): Promise<BookingDto> {
@@ -81,11 +96,9 @@ export async function createBooking(user: SessionUser, b: Record<string, unknown
   try {
     id = await tx(async (x) => {
       const garments = await loadBookableGarments(x, cart.garmentIds);
-      const q = quote({
-        items: garments.map((g) => ({ rentalPrice: Number(g.rental_price), securityDeposit: Number(g.security_deposit) })),
-        dryCleanCharge: cart.dryCleanCharge,
-        transitCharge: cart.transitCharge,
-      });
+      const rules = await getRentRules(x);
+      const items = priceItems(garments, rentalDays(cart.pickupDate, cart.returnDueDate), rules);
+      const q = quote({ items, dryCleanCharge: cart.dryCleanCharge, transitCharge: cart.transitCharge });
       if (advAmount > q.grandTotal) fail("RULE", `Advance ₹${advAmount} is more than the total ₹${q.grandTotal}`, { field: "advance.amount" });
       const customerId = await upsertCustomer(x, customer);
       const year = today.slice(0, 4);
@@ -96,11 +109,11 @@ export async function createBooking(user: SessionUser, b: Record<string, unknown
         args: [bookingId, customerId, eventName, eventDate, cart.pickupDate, cart.returnDueDate, q.rentalTotal, q.depositTotal, q.dryCleanCharge, q.transitCharge,
           q.depositTotal === 0 ? "NOT_COLLECTED" : "HELD", notes, user.id],
       });
-      for (const g of garments) {
+      for (const [i, g] of garments.entries()) {
         // the trigger raises GARMENT_CONFLICT here if another active booking overlaps (the real double-booking guard)
         await x.execute({
           sql: "INSERT INTO booking_items(booking_id,garment_id,rental_price,security_deposit,pickup_date,return_due_date) VALUES (?,?,?,?,?,?)",
-          args: [bookingId, String(g.id), Number(g.rental_price), Number(g.security_deposit), cart.pickupDate, cart.returnDueDate],
+          args: [bookingId, String(g.id), items[i].rentalPrice, items[i].securityDeposit, cart.pickupDate, cart.returnDueDate],
         });
       }
       

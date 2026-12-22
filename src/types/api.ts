@@ -137,6 +137,8 @@ export interface QuoteRequest {
 export interface QuoteResponse {
   rentalTotal: number; depositTotal: number; dryCleanCharge: number; transitCharge: number;
   grandTotal: number; advance: number; balanceDue: number; conflicts: ConflictInfo[];
+  /** rental length and how the rent was built: listed rent covers includedDays, extra days add extraDayPercent % each */
+  days: number; includedDays: number; extraDays: number; extraDayPercent: number; extraRentTotal: number;
 }
 
 export interface CreateBookingRequest {
@@ -248,4 +250,4 @@ export interface ReportSummary {
 
 // ---------- sheets sync (admin) ----------
 export interface SyncStatus { lastSyncAt?: string; lastStatus?: "OK" | "FAILED"; lastMessage?: string; configured: boolean }
-export interface SettingsDto { lateFeePercent: number; bufferDays: number; shopName: string; shopAddress: string; shopPhone: string; defaultCareVendor: string; shopLogo?: string }
+export interface SettingsDto { lateFeePercent: number; includedDays: number; extraDayPercent: number; bufferDays: number; shopName: string; shopAddress: string; shopPhone: string; defaultCareVendor: string; shopLogo?: string }

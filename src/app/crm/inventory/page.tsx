@@ -988,7 +988,7 @@ function InventoryContent() {
               <div className="grid grid-cols-3 gap-2.5">
                 <div>
                   <label className="block text-[10px] font-bold text-stone-700 uppercase mb-1">
-                    Rental Tariff (₹) *
+                    Rent (₹, for the included days) *
                   </label>
                   <input
                     type="number"

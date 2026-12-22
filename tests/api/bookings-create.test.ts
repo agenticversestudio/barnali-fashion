@@ -177,3 +177,35 @@ describe("list + detail", () => {
     expect((await H("GET", getB, "/api/v1/bookings/NOPE", { cookie: S, params: { id: "NOPE" } })).status).toBe(404);
   });
 });
+
+describe("rent follows the number of days (any length 1-30)", () => {
+  const Q = (g: string[], p: string, r: string) =>
+    H("POST", quote, "/api/v1/bookings/quote", { cookie: S, body: { garmentIds: g, pickupDate: p, returnDueDate: r } });
+  it("1 day and 3 days cost the listed rent; longer stays add 20% per extra day", async () => {
+    expect((await Q(["ZT-GA"], "2027-07-01", "2027-07-01")).data).toMatchObject({ rentalTotal: 5000, days: 1, extraDays: 0 });
+    expect((await Q(["ZT-GA"], "2027-07-01", "2027-07-03")).data).toMatchObject({ rentalTotal: 5000, days: 3, extraDays: 0 });
+    expect((await Q(["ZT-GA"], "2027-07-01", "2027-07-10")).data).toMatchObject({ rentalTotal: 12000, days: 10, extraDays: 7, extraRentTotal: 7000 });
+    expect((await Q(["ZT-GA", "ZT-GB"], "2027-07-01", "2027-07-30")).data).toMatchObject({ rentalTotal: 5000 + 1000 * 27 + 2000 + 400 * 27, days: 30 });
+  });
+  it("create stores the day-based rent per item and on the booking; reschedule reprices", async () => {
+    const c = await H("POST", createB, "/api/v1/bookings", {
+      cookie: A,
+      body: body({ garmentIds: ["ZT-GB"], pickupDate: "2027-08-01", returnDueDate: "2027-08-08", advance: { amount: 500, mode: "UPI" }, customer: { name: "Zt Long", phone: "7999000077" } }),
+    });
+    expect(c.status).toBe(201);
+    const id = c.data.booking.id;
+    expect(c.data.booking.rentalTotal).toBe(2000 + 400 * 5); // 8 days
+    const items = await db().execute({ sql: "SELECT rental_price FROM booking_items WHERE booking_id=?", args: [id] });
+    expect(Number(items.rows[0].rental_price)).toBe(4000);
+    const longer = await H("POST", (await import("@/app/api/v1/bookings/[id]/reschedule/route")).POST as never, `/api/v1/bookings/${id}/reschedule`, {
+      cookie: A, params: { id }, body: { pickupDate: "2027-08-01", returnDueDate: "2027-08-11", reason: "extend" },
+    });
+    expect(longer.status).toBe(200);
+    expect(longer.data.booking.rentalTotal).toBe(2000 + 400 * 8); // 11 days
+    const shorter = await H("POST", (await import("@/app/api/v1/bookings/[id]/reschedule/route")).POST as never, `/api/v1/bookings/${id}/reschedule`, {
+      cookie: A, params: { id }, body: { pickupDate: "2027-08-01", returnDueDate: "2027-08-02", reason: "shorter" },
+    });
+    expect(shorter.status).toBe(200);
+    expect(shorter.data.booking.rentalTotal).toBe(2000); // 2 days, within the included 3
+  });
+});

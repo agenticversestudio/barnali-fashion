@@ -140,6 +140,13 @@ export default function SettingsPage() {
   const [shopAddress, setShopAddress] = useState("");
   const [bufferDays, setBufferDays] = useState("1");
   const [lateFeePercent, setLateFeePercent] = useState("15");
+  const [includedDays, setIncludedDays] = useState("3");
+  const [extraDayPercent, setExtraDayPercent] = useState("20");
+  // 0 is a valid percentage: only an empty / invalid box falls back to the default
+  const pct = (v: string, fallback: number) => {
+    const n = Math.round(Number(v));
+    return v.trim() !== "" && Number.isFinite(n) ? Math.min(100, Math.max(0, n)) : fallback;
+  };
   const [defaultCareVendor, setDefaultCareVendor] = useState("");
   const [shopLogo, setShopLogo] = useState("");
   const [savedLogo, setSavedLogo] = useState("");
@@ -164,6 +171,8 @@ export default function SettingsPage() {
       );
       setBufferDays(String(stg.bufferDays ?? 1));
       setLateFeePercent(String(stg.lateFeePercent ?? 15));
+      setIncludedDays(String(stg.includedDays ?? 3));
+      setExtraDayPercent(String(stg.extraDayPercent ?? 20));
       setDefaultCareVendor(stg.defaultCareVendor || "Royal Dry Cleaners, Bargarh");
       setShopLogo(stg.shopLogo || "");
       setSavedLogo(stg.shopLogo || "");
@@ -234,7 +243,9 @@ export default function SettingsPage() {
         shopName: shopName.trim(),
         shopPhone: shopPhone.trim(),
         shopAddress: shopAddress.trim(),
-        lateFeePercent: Number(lateFeePercent) || 15,
+        lateFeePercent: pct(lateFeePercent, 15),
+        includedDays: Math.min(30, Math.max(1, Math.round(Number(includedDays)) || 3)),
+        extraDayPercent: pct(extraDayPercent, 20),
         defaultCareVendor: defaultCareVendor.trim(),
         shopLogo,
       });
@@ -414,6 +425,43 @@ export default function SettingsPage() {
           <div className="font-bold text-ink text-sm pb-2 border-b border-line-soft flex items-center gap-2">
             <Clock className="w-4 h-4 text-gold" />
             <span>Rental Policies &amp; Cleaning Quarantine Buffers</span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4 pb-4 border-b border-line">
+            <div>
+              <label className="block text-[11px] font-bold text-ink-soft uppercase mb-1">
+                Days Covered by Listed Rent
+              </label>
+              <div className="flex items-center gap-2">
+                <input
+                  type="number"
+                  min="1"
+                  max="30"
+                  value={includedDays}
+                  onChange={(e) => setIncludedDays(e.target.value)}
+                  className="w-full p-2.5 bg-ivory border border-line rounded-xl font-bold font-mono"
+                />
+                <span className="text-ink-soft font-semibold">Days</span>
+              </div>
+              <div className="text-[10px] text-mute mt-1">A costume&apos;s rent covers this many days (booking can be 1 to 30 days)</div>
+            </div>
+            <div>
+              <label className="block text-[11px] font-bold text-ink-soft uppercase mb-1">
+                Extra Day Charge
+              </label>
+              <div className="flex items-center gap-2">
+                <input
+                  type="number"
+                  min="0"
+                  max="100"
+                  value={extraDayPercent}
+                  onChange={(e) => setExtraDayPercent(e.target.value)}
+                  className="w-full p-2.5 bg-ivory border border-line rounded-xl font-bold font-mono"
+                />
+                <span className="text-ink-soft font-semibold">%</span>
+              </div>
+              <div className="text-[10px] text-mute mt-1">Each day beyond that costs this % of the costume&apos;s rent. Applies to new bookings and reschedules.</div>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">

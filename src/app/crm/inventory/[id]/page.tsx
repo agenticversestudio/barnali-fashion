@@ -22,7 +22,7 @@ import {
   Edit2,
   CalendarDays,
 } from "lucide-react";
-import { garmentsApi, photosApi } from "@/lib/api";
+import { garmentsApi, photosApi, settingsApi } from "@/lib/api";
 import { formatINR, formatDate } from "@/lib/utils";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { CostumeThumb } from "@/components/ui/CostumeThumb";
@@ -41,6 +41,10 @@ function GarmentDetailContent() {
 
   const [garment, setGarment] = useState<GarmentDetailDto | null>(null);
   const [loading, setLoading] = useState(true);
+  const [incl, setIncl] = useState<{ days: number; pct: number } | null>(null);
+  useEffect(() => {
+    settingsApi.get().then((s) => setIncl({ days: s.includedDays, pct: s.extraDayPercent })).catch(() => setIncl(null));
+  }, []);
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<"overview" | "history" | "photos">("overview");
 
@@ -437,7 +441,9 @@ function GarmentDetailContent() {
               <div className="num font-display font-semibold text-2xl text-plum mt-1">
                 {formatINR(garment.rentalPrice)}
               </div>
-              <span className="text-[10px] text-stone-400">per 3-day booking</span>
+              <span className="text-[10px] text-stone-400">
+                {incl ? `covers ${incl.days} day${incl.days === 1 ? "" : "s"}; extra days +${incl.pct}% each` : "listed rent"}
+              </span>
             </div>
 
             <div className="surface p-4">

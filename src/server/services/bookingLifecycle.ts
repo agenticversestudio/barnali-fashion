@@ -3,10 +3,10 @@ import { audit } from "../audit";
 import { db, tx, type Exec } from "../db";
 import { fail, isConflictError } from "../http";
 import { nextCounter, pad, todayIST } from "../ids";
-import { daysBetween, depositStatusAfter, lateDays, settle } from "../pricing";
+import { daysBetween, depositStatusAfter, lateDays, rentalDays, rentForDays, settle } from "../pricing";
 import { PAY_MODES, int, obj, reqDate, reqInt, reqOneOf, str, strArray } from "../validate";
 import { MAX_DAYS } from "./bookingOps";
-import { conflictError, findConflicts, getBookingDto, getBookingRow, getSetting, totalPaidIn } from "./bookings";
+import { conflictError, findConflicts, getBookingDto, getBookingRow, getRentRules, getSetting, totalPaidIn } from "./bookings";
 import { closedOn } from "./cash";
 
 const grand = (r: { rental_total: unknown; deposit_total: unknown; dry_clean_charge: unknown; transit_charge: unknown }) =>
@@ -279,14 +279,38 @@ export async function rescheduleBooking(admin: SessionUser, id: string, b: Recor
       garmentIds = (await bookingGarments(x, id)).map((g) => g.id);
       // the trigger raises GARMENT_CONFLICT here if any garment is held by another active booking in the new window
       await x.execute({ sql: "UPDATE booking_items SET pickup_date=?, return_due_date=? WHERE booking_id=? AND active=1", args: [pickup, due, id] });
+
+      // a longer or shorter stay changes the rent (listed rent covers N days, extra days cost more): reprice only when the day count changed
+      const oldDays = rentalDays(String(row.pickup_date), String(row.return_due_date));
+      const newDays = rentalDays(pickup, due);
+      const oldRental = Number(row.rental_total);
+      let newRental = oldRental;
+      if (newDays !== oldDays) {
+        const rules = await getRentRules(x);
+        const items = (await x.execute({
+          sql: `SELECT bi.id, g.rental_price FROM booking_items bi JOIN garments g ON g.id = bi.garment_id WHERE bi.booking_id=? AND bi.active=1`,
+          args: [id],
+        })).rows;
+        newRental = 0;
+        for (const it of items) {
+          const price = rentForDays(Number(it.rental_price), newDays, rules);
+          newRental += price;
+          await x.execute({ sql: "UPDATE booking_items SET rental_price=? WHERE id=?", args: [price, it.id] });
+        }
+        // never let the bill fall below money already received (it would be stranded)
+        const newTotal = newRental + Number(row.deposit_total) + Number(row.dry_clean_charge) + Number(row.transit_charge);
+        const paid = await totalPaidIn(x, id);
+        if (newTotal < paid)
+          fail("RULE", `A shorter stay makes the bill ₹${newTotal}, less than the ₹${paid} already received. Ask the owner to adjust the charges first.`, { total: newTotal, paid });
+      }
       await x.execute({
-        sql: "UPDATE bookings SET pickup_date=?, return_due_date=?, updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?",
-        args: [pickup, due, id],
+        sql: "UPDATE bookings SET pickup_date=?, return_due_date=?, rental_total=?, updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?",
+        args: [pickup, due, newRental, id],
       });
       await audit(
         x, admin.id, "booking.reschedule", "booking", id,
-        { pickup: row.pickup_date, due: row.return_due_date },
-        { pickup, due, reason },
+        { pickup: row.pickup_date, due: row.return_due_date, rental: oldRental },
+        { pickup, due, reason, rental: newRental },
       );
     });
   } catch (e) {

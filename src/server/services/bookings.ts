@@ -6,6 +6,7 @@ import { db, readAll, type Exec } from "../db";
 import { ApiError, fail } from "../http";
 import { todayIST } from "../ids";
 import { likeArg } from "../query";
+import { DEFAULT_RENT_RULES, type RentRules } from "../pricing";
 import { BUFFER_DAYS } from "./garments";
 import { mainPhotosForBookingsStmt, signMains } from "./photos";
 
@@ -14,6 +15,16 @@ const opt = (v: unknown) => (v === null || v === undefined || v === "" ? undefin
 export async function getSetting(x: Exec, key: string, fallback: string): Promise<string> {
   const r = await x.execute({ sql: "SELECT value FROM settings WHERE key=?", args: [key] });
   return r.rows[0] ? String(r.rows[0].value) : fallback;
+}
+
+/** Shop-wide rent rule: listed rent covers N days, each extra day costs X % of it. Admin edits it in Settings. */
+export async function getRentRules(x: Exec): Promise<RentRules> {
+  const inc = Number(await getSetting(x, "included_days", String(DEFAULT_RENT_RULES.includedDays)));
+  const pct = Number(await getSetting(x, "extra_day_percent", String(DEFAULT_RENT_RULES.extraDayPercent)));
+  return {
+    includedDays: Number.isInteger(inc) && inc >= 1 && inc <= 30 ? inc : DEFAULT_RENT_RULES.includedDays,
+    extraDayPercent: Number.isFinite(pct) && pct >= 0 && pct <= 100 ? pct : DEFAULT_RENT_RULES.extraDayPercent,
+  };
 }
 
 /** Active bookings that clash (buffer applied) with [pickup, due] for these garments. Friendly pre-check; the DB trigger is the real guard. */

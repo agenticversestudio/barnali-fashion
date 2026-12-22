@@ -17,6 +17,25 @@ export interface Quote {
   balanceDue: number;
 }
 
+export interface RentRules {
+  /** days covered by the costume's listed rent */
+  includedDays: number;
+  /** each day beyond includedDays costs this % of the listed rent */
+  extraDayPercent: number;
+}
+export const DEFAULT_RENT_RULES: RentRules = { includedDays: 3, extraDayPercent: 20 };
+
+/** Number of rental days, pickup and return day both counted (same day = 1). */
+export function rentalDays(pickup: string, returnDue: string): number {
+  return daysBetween(pickup, returnDue) + 1;
+}
+
+/** Rent for one costume: listed rent covers `includedDays`; every extra day adds extraDayPercent % of the listed rent. */
+export function rentForDays(baseRent: number, days: number, rules: RentRules): number {
+  const extra = Math.max(0, days - rules.includedDays);
+  return baseRent + Math.round((baseRent * rules.extraDayPercent) / 100) * extra;
+}
+
 export function quote({ items, dryCleanCharge = 0, transitCharge = 0, paymentsIn = 0 }: QuoteInput): Quote {
   const rentalTotal = items.reduce((s, i) => s + i.rentalPrice, 0);
   const depositTotal = items.reduce((s, i) => s + i.securityDeposit, 0);

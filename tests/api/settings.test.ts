@@ -72,3 +72,17 @@ describe("/settings", () => {
     expect((await patch(A, { lateFeePercent: 0 })).data.settings.lateFeePercent).toBe(0);
   });
 });
+
+describe("rent rule settings", () => {
+  it("defaults to 3 days included, 20 % per extra day; admin can change; bad values rejected", async () => {
+    expect((await get(A)).data.settings).toMatchObject({ includedDays: 3, extraDayPercent: 20 });
+    const r = await patch(A, { includedDays: 5, extraDayPercent: 0 });
+    expect(r.status).toBe(200);
+    expect(r.data.settings).toMatchObject({ includedDays: 5, extraDayPercent: 0 });
+    expect((await patch(A, { includedDays: 0 })).status).toBe(400);
+    expect((await patch(A, { includedDays: 31 })).status).toBe(400);
+    expect((await patch(A, { extraDayPercent: 101 })).status).toBe(400);
+    expect((await patch(S, { includedDays: 2 })).status).toBe(403);
+    await patch(A, { includedDays: 3, extraDayPercent: 20 }); // restore for other tests
+  });
+});

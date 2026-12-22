@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays, daysBetween, depositStatusAfter, lateDays, quote, settle } from "@/server/pricing";
+import { addDays, daysBetween, depositStatusAfter, lateDays, quote, rentalDays, rentForDays, settle } from "@/server/pricing";
 
 describe("quote", () => {
   it("owner formula: rental + deposit + dry clean + transit − advance = balance", () => {
@@ -92,4 +92,24 @@ describe("depositStatusAfter", () => {
   it("nothing to refund → forfeited", () => expect(depositStatusAfter(3000, 0, true)).toBe("FORFEITED"));
   it("refund not paid yet → stays HELD", () => expect(depositStatusAfter(3000, 1000, false)).toBe("HELD"));
   it("no deposit → NOT_COLLECTED", () => expect(depositStatusAfter(0, 0, true)).toBe("NOT_COLLECTED"));
+});
+
+describe("rent for any number of days", () => {
+  const rules = { includedDays: 3, extraDayPercent: 20 };
+  it("counts both pickup and return day", () => {
+    expect(rentalDays("2027-06-10", "2027-06-10")).toBe(1);
+    expect(rentalDays("2027-06-10", "2027-06-12")).toBe(3);
+    expect(rentalDays("2027-06-01", "2027-06-30")).toBe(30);
+  });
+  it("1 to included days costs the listed rent; each extra day adds the %", () => {
+    expect(rentForDays(5000, 1, rules)).toBe(5000);
+    expect(rentForDays(5000, 3, rules)).toBe(5000);
+    expect(rentForDays(5000, 4, rules)).toBe(6000);
+    expect(rentForDays(5000, 10, rules)).toBe(12000);
+    expect(rentForDays(5000, 30, rules)).toBe(5000 + 1000 * 27);
+  });
+  it("0 % extra keeps the flat rent; odd amounts round to whole rupees", () => {
+    expect(rentForDays(5000, 30, { includedDays: 3, extraDayPercent: 0 })).toBe(5000);
+    expect(rentForDays(1250, 5, { includedDays: 3, extraDayPercent: 15 })).toBe(1250 + 188 * 2);
+  });
 });
