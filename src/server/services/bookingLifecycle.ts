@@ -288,14 +288,16 @@ export async function rescheduleBooking(admin: SessionUser, id: string, b: Recor
       if (newDays !== oldDays) {
         const rules = await getRentRules(x);
         const items = (await x.execute({
-          sql: `SELECT bi.id, g.rental_price FROM booking_items bi JOIN garments g ON g.id = bi.garment_id WHERE bi.booking_id=? AND bi.active=1`,
+          sql: `SELECT bi.id, bi.rental_price AS current, g.rental_price AS listed FROM booking_items bi JOIN garments g ON g.id = bi.garment_id WHERE bi.booking_id=? AND bi.active=1`,
           args: [id],
         })).rows;
         newRental = 0;
         for (const it of items) {
-          const price = rentForDays(Number(it.rental_price), newDays, rules);
+          // a rent the owner set by hand (different from the standard rent for the OLD number of days) is kept as it is
+          const wasStandard = Number(it.current) === rentForDays(Number(it.listed), oldDays, rules);
+          const price = wasStandard ? rentForDays(Number(it.listed), newDays, rules) : Number(it.current);
           newRental += price;
-          await x.execute({ sql: "UPDATE booking_items SET rental_price=? WHERE id=?", args: [price, it.id] });
+          if (price !== Number(it.current)) await x.execute({ sql: "UPDATE booking_items SET rental_price=? WHERE id=?", args: [price, it.id] });
         }
         // never let the bill fall below money already received (it would be stranded)
         const newTotal = newRental + Number(row.deposit_total) + Number(row.dry_clean_charge) + Number(row.transit_charge);
@@ -329,18 +331,40 @@ export async function updateBooking(user: SessionUser, id: string, b: Record<str
   const transit = int(b, "transitCharge", { optional: true, max: 1_000_000 });
   const damage = int(b, "damageCharge", { optional: true, max: 10_000_000 });
   const cleaning = int(b, "cleaningCharge", { optional: true, max: 10_000_000 });
-  const moneyTouched = [dry, transit, damage, cleaning].some((v) => v !== undefined);
+  // owner-set rent per costume (discount for a friend / relative, or a correction): { "BDL-02": 3000 }
+  const rentIn = obj(b, "rentalPrices", true);
+  const rentalPrices: Record<string, number> = {};
+  for (const [k, v] of Object.entries(rentIn ?? {})) {
+    if (typeof v !== "number" || !Number.isInteger(v) || v < 0 || v > 1_000_000) fail("VALIDATION", `rentalPrices.${k}: must be a whole rupee amount (0 to 1000000)`, { field: "rentalPrices" });
+    rentalPrices[k.toUpperCase()] = v as number;
+  }
+  const rentTouched = Object.keys(rentalPrices).length > 0;
+  const moneyTouched = [dry, transit, damage, cleaning].some((v) => v !== undefined) || rentTouched;
   if (moneyTouched && user.role !== "admin") fail("FORBIDDEN", "Only the owner can change money fields");
 
   await tx(async (x) => {
     const row = await getBookingRow(id, x);
     const status = String(row.status);
     if (status === "CANCELLED") fail("RULE", "A cancelled booking cannot be edited");
-    if ((dry !== undefined || transit !== undefined) && status === "COMPLETED") fail("RULE", "Charges cannot be changed after the booking is completed");
-    if (dry !== undefined || transit !== undefined) {
+    if ((dry !== undefined || transit !== undefined || rentTouched) && status === "COMPLETED") fail("RULE", "Charges cannot be changed after the booking is completed");
+    let newRental = Number(row.rental_total);
+    const rentBefore: Record<string, number> = {};
+    if (rentTouched) {
+      const items = (await x.execute({ sql: "SELECT id,garment_id,rental_price FROM booking_items WHERE booking_id=? AND active=1", args: [id] })).rows;
+      const unknown = Object.keys(rentalPrices).filter((g) => !items.some((i) => String(i.garment_id) === g));
+      if (unknown.length) fail("VALIDATION", `Not in this booking: ${unknown.join(", ")}`, { field: "rentalPrices" });
+      newRental = 0;
+      for (const it of items) {
+        const g = String(it.garment_id);
+        const price = rentalPrices[g] ?? Number(it.rental_price);
+        if (rentalPrices[g] !== undefined && price !== Number(it.rental_price)) rentBefore[g] = Number(it.rental_price);
+        newRental += price;
+      }
+    }
+    if (dry !== undefined || transit !== undefined || rentTouched) {
       // never let the total drop below what the customer has already paid: that money would be stranded (no refund path before return)
       const newTotal =
-        Number(row.rental_total) + Number(row.deposit_total) + (dry ?? Number(row.dry_clean_charge)) + (transit ?? Number(row.transit_charge));
+        newRental + Number(row.deposit_total) + (dry ?? Number(row.dry_clean_charge)) + (transit ?? Number(row.transit_charge));
       const paid = await totalPaidIn(x, id);
       if (newTotal < paid)
         fail(
@@ -361,7 +385,12 @@ export async function updateBooking(user: SessionUser, id: string, b: Record<str
       });
       settleFields = { late_fee: s.lateFee, refund: s.refund, additional: s.additionalDue, deposit_status: depositStatusAfter(Number(row.deposit_total), s.refund, false) };
     }
-    const before = { dry: row.dry_clean_charge, transit: row.transit_charge, damage: row.damage_charge, cleaning: row.cleaning_charge, refund: row.refund_amount, additionalDue: row.additional_due };
+    if (rentTouched) {
+      for (const [g, price] of Object.entries(rentalPrices))
+        await x.execute({ sql: "UPDATE booking_items SET rental_price=? WHERE booking_id=? AND garment_id=? AND active=1", args: [price, id, g] });
+      await x.execute({ sql: "UPDATE bookings SET rental_total=? WHERE id=?", args: [newRental, id] });
+    }
+    const before = { rental: row.rental_total, dry: row.dry_clean_charge, transit: row.transit_charge, damage: row.damage_charge, cleaning: row.cleaning_charge, refund: row.refund_amount, additionalDue: row.additional_due };
     await x.execute({
       sql: `UPDATE bookings SET event_name=COALESCE(?,event_name), event_date=COALESCE(?,event_date), notes=COALESCE(?,notes),
               dry_clean_charge=COALESCE(?,dry_clean_charge), transit_charge=COALESCE(?,transit_charge),
@@ -373,7 +402,7 @@ export async function updateBooking(user: SessionUser, id: string, b: Record<str
     });
     if (moneyTouched) {
       const a = (await x.execute({ sql: "SELECT dry_clean_charge,transit_charge,damage_charge,cleaning_charge,refund_amount,additional_due FROM bookings WHERE id=?", args: [id] })).rows[0];
-      await audit(x, user.id, "booking.money_edit", "booking", id, before, { dry: a.dry_clean_charge, transit: a.transit_charge, damage: a.damage_charge, cleaning: a.cleaning_charge, refund: a.refund_amount, additionalDue: a.additional_due });
+      await audit(x, user.id, "booking.money_edit", "booking", id, before, { rental: newRental, dry: a.dry_clean_charge, transit: a.transit_charge, damage: a.damage_charge, cleaning: a.cleaning_charge, refund: a.refund_amount, additionalDue: a.additional_due });
     }
   });
   return getBookingDto(id);

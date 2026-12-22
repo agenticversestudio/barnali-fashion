@@ -133,12 +133,17 @@ export type PaymentKind = "ADVANCE" | "BALANCE" | "DEPOSIT" | "EXTRA" | "REFUND"
 export interface QuoteRequest {
   garmentIds: string[]; pickupDate: string; returnDueDate: string;
   dryCleanCharge?: number; transitCharge?: number; advance?: number;
+  /** owner only: custom rent per costume id (replaces the standard rent) */
+  rentOverrides?: Record<string, number>;
 }
 export interface QuoteResponse {
   rentalTotal: number; depositTotal: number; dryCleanCharge: number; transitCharge: number;
   grandTotal: number; advance: number; balanceDue: number; conflicts: ConflictInfo[];
   /** rental length and how the rent was built: listed rent covers includedDays, extra days add extraDayPercent % each */
   days: number; includedDays: number; extraDays: number; extraDayPercent: number; extraRentTotal: number;
+  /** standard (day-based) rent total before any owner override */
+  standardRentTotal: number;
+  items: { garmentId: string; name: string; listedRent: number; standardRent: number; rent: number }[];
 }
 
 export interface CreateBookingRequest {
@@ -146,6 +151,8 @@ export interface CreateBookingRequest {
   eventName: string; eventDate: string; pickupDate: string; returnDueDate: string;
   garmentIds: string[]; dryCleanCharge?: number; transitCharge?: number;
   advance: { amount: number; mode: PayMode }; notes?: string;
+  /** owner only */
+  rentOverrides?: Record<string, number>;
 }
 
 export interface PaymentDto {
@@ -201,6 +208,8 @@ export interface CancelRequest { reason?: string; refundAdvance?: { amount: numb
 export interface UpdateBookingRequest { // money fields: admin only, audited
   eventName?: string; eventDate?: string; notes?: string; dryCleanCharge?: number; transitCharge?: number;
   damageCharge?: number; cleaningCharge?: number;
+  /** owner only: new rent per costume id, e.g. { "BDL-02": 3000 } */
+  rentalPrices?: Record<string, number>;
 }
 
 // ---------- care ----------

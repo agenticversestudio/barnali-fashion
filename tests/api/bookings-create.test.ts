@@ -209,3 +209,60 @@ describe("rent follows the number of days (any length 1-30)", () => {
     expect(shorter.data.booking.rentalTotal).toBe(2000); // 2 days, within the included 3
   });
 });
+
+describe("owner can set the rent by hand (friends / relatives / corrections)", () => {
+  const Qo = (cookie: string, over: Record<string, number>, g = ["ZT-GA"]) =>
+    H("POST", quote, "/api/v1/bookings/quote", { cookie, body: { garmentIds: g, pickupDate: "2027-11-01", returnDueDate: "2027-11-03", rentOverrides: over } });
+  const mk = (cookie: string, over: object, extra: object = {}) =>
+    H("POST", createB, "/api/v1/bookings", { cookie, body: body({ customer: { name: "Zt Friend", phone: "7999000066" }, ...extra, ...over }) });
+
+  it("quote: owner's price replaces the standard rent; the standard stays visible; staff and bad input refused", async () => {
+    const r = await Qo(A, { "ZT-GA": 3000 });
+    expect(r.status).toBe(200);
+    expect(r.data).toMatchObject({ rentalTotal: 3000, standardRentTotal: 5000, grandTotal: 6000 });
+    expect(r.data.items).toEqual([{ garmentId: "ZT-GA", name: "Zt Red Lehenga", listedRent: 5000, standardRent: 5000, rent: 3000 }]);
+    expect((await Qo(A, { "ZT-GA": 0 })).data.rentalTotal).toBe(0); // free is allowed
+    expect((await Qo(S, { "ZT-GA": 3000 })).status).toBe(403);
+    expect((await Qo(A, { "ZT-GA": -5 })).status).toBe(400);
+    expect((await Qo(A, { "ZT-GA": 10.5 })).status).toBe(400);
+    expect((await Qo(A, { "ZT-NOPE": 100 })).status).toBe(400);
+  });
+  it("create: stored and audited; staff cannot; reschedule keeps a hand-set price", async () => {
+    const dates = { pickupDate: "2027-11-01", returnDueDate: "2027-11-03" };
+    expect((await mk(S, { ...dates, rentOverrides: { "ZT-GA": 3000 } })).status).toBe(403);
+    const c = await mk(A, { ...dates, rentOverrides: { "ZT-GA": 3000 }, advance: { amount: 500, mode: "UPI" } });
+    expect(c.status).toBe(201);
+    const id = c.data.booking.id;
+    expect(c.data.booking.rentalTotal).toBe(3000);
+    expect(Number((await db().execute({ sql: "SELECT rental_price FROM booking_items WHERE booking_id=?", args: [id] })).rows[0].rental_price)).toBe(3000);
+    const a = (await db().execute({ sql: "SELECT before,after FROM audit_log WHERE action='booking.rent_override' AND entity_id=?", args: [id] })).rows;
+    expect(a).toHaveLength(1);
+    expect(JSON.parse(String(a[0].before))).toEqual({ "ZT-GA": 5000 });
+    expect(JSON.parse(String(a[0].after))).toEqual({ "ZT-GA": 3000 });
+    const rs = await H("POST", (await import("@/app/api/v1/bookings/[id]/reschedule/route")).POST as never, `/api/v1/bookings/${id}/reschedule`, {
+      cookie: A, params: { id }, body: { pickupDate: "2027-11-01", returnDueDate: "2027-11-08", reason: "longer" },
+    });
+    expect(rs.status).toBe(200);
+    expect(rs.data.booking.rentalTotal).toBe(3000); // manual price survives a longer stay
+  });
+  it("edit an existing booking: owner only, audited, total recalculated, cannot fall below money already received", async () => {
+    const { PATCH } = await import("@/app/api/v1/bookings/[id]/route");
+    const patch = (cookie: string, id: string, b: object) => H("PATCH", PATCH, `/api/v1/bookings/${id}`, { cookie, params: { id }, body: b });
+    const c = await mk(A, { garmentIds: ["ZT-GB"], pickupDate: "2027-11-01", returnDueDate: "2027-11-03", advance: { amount: 3500, mode: "UPI" } });
+    expect(c.status).toBe(201);
+    const id = c.data.booking.id;
+    expect(c.data.booking).toMatchObject({ rentalTotal: 2000, grandTotal: 3500 });
+    expect((await patch(S, id, { rentalPrices: { "ZT-GB": 1500 } })).status).toBe(403);
+    expect((await patch(A, id, { rentalPrices: { "ZT-NOPE": 1 } })).status).toBe(400);
+    expect((await patch(A, id, { rentalPrices: { "ZT-GB": 500 } })).status).toBe(422); // total 2000 < 3500 already paid
+    await db().execute({ sql: "DELETE FROM payments WHERE booking_id=?", args: [id] });
+    await db().execute({ sql: "INSERT INTO payments(booking_id,kind,amount,mode,paid_on,recorded_by) VALUES (?,?,?,?,?,?)", args: [id, "ADVANCE", 500, "UPI", "2027-10-01", "ZT-A1"] });
+    const ok = await patch(A, id, { rentalPrices: { "ZT-GB": 1500 } });
+    expect(ok.status).toBe(200);
+    expect(ok.data.booking).toMatchObject({ rentalTotal: 1500, grandTotal: 3000 });
+    expect(ok.data.booking.items[0].rentalPrice).toBe(1500);
+    const a = (await db().execute({ sql: "SELECT before,after FROM audit_log WHERE action='booking.money_edit' AND entity_id=?", args: [id] })).rows;
+    expect(JSON.parse(String(a[0].before)).rental).toBe(2000);
+    expect(JSON.parse(String(a[0].after)).rental).toBe(1500);
+  });
+});

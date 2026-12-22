@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback, useRef, Suspense } from "react";
+import React, { useState, useEffect, useCallback, useMemo, useRef, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
@@ -26,6 +26,7 @@ import {
   Filter,
 } from "lucide-react";
 import { bookingsApi, customersApi, garmentsApi } from "@/lib/api";
+import { useAuth } from "@/context/AuthContext";
 import { formatINR, formatDate } from "@/lib/utils";
 import { todayIST, addDaysISO } from "@/lib/dates";
 import { buildWhatsAppLink, getGarmentEmoji, noRefundPolicyWhatsAppLines } from "@/lib/whatsappReceipt";
@@ -99,6 +100,9 @@ function NewBookingWizardContent() {
   const [bookingNotes, setBookingNotes] = useState("");
 
   // Server Quote & Conflicts
+  const { isAdmin } = useAuth();
+  // owner can set the rent per costume (friend / relative discount): garment id -> typed rupees
+  const [rentEdits, setRentEdits] = useState<Record<string, string>>({});
   const [quote, setQuote] = useState<QuoteResponse | null>(null);
   const [quoting, setQuoting] = useState(false);
   const [conflicts, setConflicts] = useState<ConflictInfo[]>([]);
@@ -219,6 +223,16 @@ function NewBookingWizardContent() {
 
   // Fetch Server Quote whenever garments, dates or charges change
   const quoteSeq = useRef(0);
+  // only whole-rupee edits for costumes still in the cart are sent (the server rejects the rest)
+  const rentOverrides = useMemo(() => {
+    const out: Record<string, number> = {};
+    if (!isAdmin) return out;
+    for (const [id, raw] of Object.entries(rentEdits)) {
+      const n = Number(raw);
+      if (selectedGarmentIds.includes(id) && raw.trim() !== "" && Number.isInteger(n) && n >= 0) out[id] = n;
+    }
+    return out;
+  }, [isAdmin, rentEdits, selectedGarmentIds]);
   const fetchQuote = useCallback(async () => {
     const seq = ++quoteSeq.current; // only the newest request may update state
     if (selectedGarmentIds.length === 0 || !pickupDate || !returnDueDate || returnDueDate < pickupDate) {
@@ -237,6 +251,7 @@ function NewBookingWizardContent() {
         dryCleanCharge: Math.max(0, Math.round(Number(dryCleanCharge) || 0)),
         transitCharge: Math.max(0, Math.round(Number(transitCharge) || 0)),
         advance: Math.max(0, Math.round(Number(advanceAmount) || 0)),
+        ...(Object.keys(rentOverrides).length ? { rentOverrides } : {}),
       });
       if (seq !== quoteSeq.current) return;
       setQuote(q);
@@ -251,7 +266,7 @@ function NewBookingWizardContent() {
     } finally {
       if (seq === quoteSeq.current) setQuoting(false);
     }
-  }, [selectedGarmentIds, pickupDate, returnDueDate, dryCleanCharge, transitCharge, advanceAmount]);
+  }, [selectedGarmentIds, pickupDate, returnDueDate, dryCleanCharge, transitCharge, advanceAmount, rentOverrides]);
 
   useEffect(() => {
     fetchQuote();
@@ -348,6 +363,7 @@ function NewBookingWizardContent() {
           mode: paymentMode,
         },
         notes: bookingNotes.trim() || undefined,
+        ...(Object.keys(rentOverrides).length ? { rentOverrides } : {}),
       });
 
       setCreatedBookingId(res.id);
@@ -1157,6 +1173,41 @@ function NewBookingWizardContent() {
                 <span>Rental Service Tariff ({quote.days} day{quote.days === 1 ? "" : "s"}):</span>
                 <span className="font-mono font-semibold text-ink">{formatINR(quote.rentalTotal)}</span>
               </div>
+              {isAdmin && (
+                <div className="space-y-1.5 py-1.5 border-y border-line/70">
+                  <div className="text-[11px] font-bold uppercase text-ink-soft">Rent per costume (owner can change)</div>
+                  {quote.items.map((it) => {
+                    const changed = it.rent !== it.standardRent;
+                    return (
+                      <div key={it.garmentId} className="flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="truncate font-medium text-ink">{it.garmentId} · {it.name}</div>
+                          <div className="text-[11px] text-mute">Standard {formatINR(it.standardRent)}{changed ? " · changed" : ""}</div>
+                        </div>
+                        <div className="flex items-center gap-1 shrink-0">
+                          <span className="text-ink-soft">₹</span>
+                          <input
+                            type="number" min={0} inputMode="numeric"
+                            value={rentEdits[it.garmentId] ?? String(it.rent)}
+                            onChange={(e) => setRentEdits((r) => ({ ...r, [it.garmentId]: e.target.value }))}
+                            aria-label={`Rent for ${it.garmentId}`}
+                            className="w-24 min-h-11 p-2 bg-white border border-line rounded-xl font-mono font-bold text-right"
+                          />
+                          {changed && (
+                            <button
+                              type="button"
+                              onClick={() => setRentEdits((r) => { const n = { ...r }; delete n[it.garmentId]; return n; })}
+                              className="min-h-11 px-2 text-[11px] font-semibold text-plum hover:underline cursor-pointer"
+                            >
+                              Reset
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
               {quote.extraDays > 0 && (
                 <div className="text-[11px] text-mute -mt-1">
                   Listed rent covers {quote.includedDays} day{quote.includedDays === 1 ? "" : "s"}. {quote.extraDays} extra day

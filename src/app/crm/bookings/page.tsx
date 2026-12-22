@@ -280,7 +280,9 @@ function BookingsContent() {
   const [edNotes, setEdNotes] = useState("");
   const [edError, setEdError] = useState<string | null>(null);
   const [edSaving, setEdSaving] = useState(false);
+  const [edRent, setEdRent] = useState<Record<string, string>>({}); // owner: rent per costume (garment id -> rupees)
   const openEditDetails = (b: BookingDto) => {
+    setEdRent(Object.fromEntries(b.items.map((i) => [i.garmentId, String(i.rentalPrice)])));
     setEditOrder(b);
     setEdName(b.eventName);
     setEdDate(b.eventDate);
@@ -290,10 +292,23 @@ function BookingsContent() {
   const submitEditDetails = async () => {
     if (!editOrder) return;
     if (!edName.trim()) { setEdError("Event name is required."); return; }
+    // owner: only the costumes whose rent was actually changed are sent
+    const rentalPrices: Record<string, number> = {};
+    if (isAdmin && editOrder.status !== "COMPLETED") {
+      for (const i of editOrder.items) {
+        const raw = (edRent[i.garmentId] ?? "").trim();
+        const n = Number(raw);
+        if (raw === "" || !Number.isInteger(n) || n < 0) { setEdError(`Rent for ${i.garmentId} must be a whole rupee amount (0 or more).`); return; }
+        if (n !== i.rentalPrice) rentalPrices[i.garmentId] = n;
+      }
+    }
     setEdSaving(true);
     setEdError(null);
     try {
-      const updated = await bookingsApi.update(editOrder.id, { eventName: edName.trim(), eventDate: edDate, notes: edNotes.trim() });
+      const updated = await bookingsApi.update(editOrder.id, {
+        eventName: edName.trim(), eventDate: edDate, notes: edNotes.trim(),
+        ...(Object.keys(rentalPrices).length ? { rentalPrices } : {}),
+      });
       setEditOrder(null);
       setSelectedOrder(updated);
       await loadBookings();
@@ -1359,7 +1374,7 @@ function BookingsContent() {
       {/* RESCHEDULE MODAL (admin) */}
       {editOrder && (
         <div className="fixed inset-0 bg-stone-900/50 flex items-center justify-center p-4 z-[60]">
-          <div className="bg-surface rounded-3xl max-w-sm w-full p-5 border border-line shadow-2xl space-y-3 text-xs">
+          <div className="bg-surface rounded-3xl max-w-sm w-full p-5 border border-line shadow-2xl space-y-3 text-xs max-h-[90vh] overflow-y-auto">
             <h3 className="font-display font-semibold text-ink text-base">Edit booking details</h3>
             <p className="text-[11px] text-ink-soft">{editOrder.id} · to change pickup / return dates use Reschedule.</p>
             <label className="block font-bold text-ink-soft uppercase text-[11px]">Event name
@@ -1371,6 +1386,30 @@ function BookingsContent() {
             <label className="block font-bold text-ink-soft uppercase text-[11px]">Notes
               <textarea value={edNotes} onChange={(e) => setEdNotes(e.target.value)} rows={2} maxLength={1000} className="mt-1 w-full p-2.5 bg-ivory border border-line rounded-xl font-medium text-ink normal-case" />
             </label>
+            {isAdmin && editOrder.status !== "COMPLETED" && (
+              <div className="space-y-2 pt-1">
+                <div className="font-bold text-ink-soft uppercase text-[11px]">Rent per costume (owner)</div>
+                {editOrder.items.map((i) => (
+                  <div key={i.garmentId} className="flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="truncate font-medium text-ink">{i.garmentId} · {i.name}</div>
+                      <div className="text-[11px] text-mute">Now {formatINR(i.rentalPrice)}</div>
+                    </div>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <span className="text-ink-soft">₹</span>
+                      <input
+                        type="number" min={0} inputMode="numeric"
+                        value={edRent[i.garmentId] ?? ""}
+                        onChange={(e) => setEdRent((r) => ({ ...r, [i.garmentId]: e.target.value }))}
+                        aria-label={`Rent for ${i.garmentId}`}
+                        className="w-24 min-h-11 p-2 bg-ivory border border-line rounded-xl font-mono font-bold text-right"
+                      />
+                    </div>
+                  </div>
+                ))}
+                <div className="text-[11px] text-mute">Use this for a discount or a correction. The bill and balance update; it is recorded in the audit log.</div>
+              </div>
+            )}
             {edError && <div className="p-2.5 bg-red-50 border border-red-200 rounded-lg text-red-700">{edError}</div>}
             <div className="flex gap-2 pt-1">
               <button onClick={() => setEditOrder(null)} className="flex-1 min-h-11 rounded-xl border border-line font-semibold text-ink-soft cursor-pointer">Cancel</button>
