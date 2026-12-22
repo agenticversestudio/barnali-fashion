@@ -25,7 +25,7 @@ import {
 import { settingsApi, syncApi } from "@/lib/api";
 import type { SettingsDto, SyncStatus } from "@/types/api";
 import { useAuth } from "@/context/AuthContext";
-import { formatDate } from "@/lib/utils";
+import { formatDate, errMsg } from "@/lib/utils";
 import { notify } from "@/lib/notify";
 import { BrandMark, emitSettingsUpdated } from "@/components/ui/BrandMark";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
@@ -110,8 +110,8 @@ export default function SettingsPage() {
       setMcPassword("");
       setMcCode("");
       notify("Master Delete Code saved. Keep it secret.");
-    } catch (err: any) {
-      notify(err?.message || "Could not save the code");
+    } catch (err) {
+      notify(errMsg(err, "Could not save the code"));
     } finally {
       setMcSaving(false);
     }
@@ -251,8 +251,8 @@ export default function SettingsPage() {
         }
         setShopLogo(compressed);
       }
-    } catch (err: any) {
-      setLogoError(err?.message || "Failed to process the selected logo.");
+    } catch (err) {
+      setLogoError(errMsg(err, "Failed to process the selected logo."));
     }
   };
 
@@ -275,8 +275,8 @@ export default function SettingsPage() {
       setSavedLogo(updated.shopLogo || "");
       emitSettingsUpdated(updated);
       notify("Business parameters and store configuration saved successfully!");
-    } catch (err: any) {
-      notify(err?.message || "Failed to save settings");
+    } catch (err) {
+      notify(errMsg(err, "Failed to save settings"));
     } finally {
       setSaving(false);
     }
@@ -289,8 +289,8 @@ export default function SettingsPage() {
       notify(`Google Sheets sync finished! ${res.tabs} tabs updated (${res.rows} rows).`);
       const sync = await syncApi.getStatus();
       setSyncStatus(sync);
-    } catch (err: any) {
-      notify(err?.message || "Google Sheets sync failed. Check server logs or Google credentials.");
+    } catch (err) {
+      notify(errMsg(err, "Google Sheets sync failed. Check server logs or Google credentials."));
     } finally {
       setSyncing(false);
     }

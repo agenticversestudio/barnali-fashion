@@ -25,7 +25,7 @@ import {
 } from "lucide-react";
 import { customersApi } from "@/lib/api";
 import { notify, askMasterCode } from "@/lib/notify";
-import { formatINR, formatDate, plural } from "@/lib/utils";
+import { formatINR, formatDate, plural, errMsg } from "@/lib/utils";
 import type { CustomerDto } from "@/types/api";
 import { useAuth } from "@/context/AuthContext";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -115,8 +115,8 @@ function CustomersContent() {
       setSelectedCustomer(null);
       notify("Customer deleted");
       await loadCustomers();
-    } catch (err: any) {
-      notify(err?.message || "Could not delete customer");
+    } catch (err) {
+      notify(errMsg(err, "Could not delete customer"));
     }
   };
 
@@ -168,8 +168,8 @@ function CustomersContent() {
 
       closeAddModal();
       await loadCustomers();
-    } catch (err: any) {
-      setError(err?.message || "Failed to save customer");
+    } catch (err) {
+      setError(errMsg(err, "Failed to save customer"));
     } finally {
       setSaving(false);
     }

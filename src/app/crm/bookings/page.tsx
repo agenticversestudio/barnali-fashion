@@ -26,7 +26,7 @@ import {
   Ban,
 } from "lucide-react";
 import { bookingsApi, settingsApi } from "@/lib/api";
-import { formatINR, formatDate, plural } from "@/lib/utils";
+import { formatINR, formatDate, plural, errMsg } from "@/lib/utils";
 import { todayIST, daysBetween } from "@/lib/dates";
 import { formatWhatsAppReceipt, buildWhatsAppLink } from "@/lib/whatsappReceipt";
 import { StatusBadge } from "@/components/ui/StatusBadge";
@@ -67,16 +67,16 @@ function BookingsContent() {
     setActualReturnDate(todayIST());
   }, []);
 
+  const [cleaningCharge, setCleaningCharge] = useState<number>(0);
+  const [returnNotes, setReturnNotes] = useState("");
+  const [nextAction, setNextAction] = useState<NextAction>("AVAILABLE");
+  const [vendorName, setVendorName] = useState("");
   // Vendor starts blank; the owner's default care vendor (Settings) fills it in when set.
   useEffect(() => {
     settingsApi.get().then((s) => {
       if (s.defaultCareVendor) setVendorName((v) => v || s.defaultCareVendor);
     }).catch(() => {});
   }, []);
-  const [cleaningCharge, setCleaningCharge] = useState<number>(0);
-  const [returnNotes, setReturnNotes] = useState("");
-  const [nextAction, setNextAction] = useState<NextAction>("AVAILABLE");
-  const [vendorName, setVendorName] = useState("");
   const [refundPayMode, setRefundPayMode] = useState<"CASH" | "UPI" | "BANK_TRANSFER">("CASH");
   const [settlementResult, setSettlementResult] = useState<Settlement | null>(null);
   const [submittingReturn, setSubmittingReturn] = useState(false);
@@ -101,8 +101,8 @@ function BookingsContent() {
       setSelectedOrder(null);
       notify(`Booking deleted${r.sheetSynced ? "" : ". The Google Sheet will update at the next nightly sync."}`, "ok");
       await loadBookings();
-    } catch (err: any) {
-      notify(err?.message || "Could not delete the booking");
+    } catch (err) {
+      notify(errMsg(err, "Could not delete the booking"));
     }
   };
 
@@ -195,8 +195,8 @@ function BookingsContent() {
         `Note: Late return incurs 15% daily fee. Thank you!`;
 
       setWhatsappReceipt(msg);
-    } catch (err: any) {
-      notify(err?.message || "Failed to complete pickup handover");
+    } catch (err) {
+      notify(errMsg(err, "Failed to complete pickup handover"));
     } finally {
       setSubmittingHandover(false);
     }
@@ -254,8 +254,8 @@ function BookingsContent() {
         `Thank you for renting with Barnali Fashion, Bargarh!`;
 
       setWhatsappReceipt(msg);
-    } catch (err: any) {
-      notify(err?.message || "Failed to settle return");
+    } catch (err) {
+      notify(errMsg(err, "Failed to settle return"));
     } finally {
       setSubmittingReturn(false);
     }
@@ -312,8 +312,8 @@ function BookingsContent() {
       setEditOrder(null);
       setSelectedOrder(updated);
       await loadBookings();
-    } catch (err: any) {
-      setEdError(err?.message || "Could not save changes");
+    } catch (err) {
+      setEdError(errMsg(err, "Could not save changes"));
     } finally {
       setEdSaving(false);
     }
@@ -354,8 +354,8 @@ function BookingsContent() {
       setRescheduleOrder(null);
       setSelectedOrder(updated);
       await loadBookings();
-    } catch (err: any) {
-      setRsError(err?.message || "Could not reschedule this booking");
+    } catch (err) {
+      setRsError(errMsg(err, "Could not reschedule this booking"));
     } finally {
       setRsSaving(false);
     }
@@ -387,8 +387,8 @@ function BookingsContent() {
       closeDetails();
       await loadBookings();
       notify("Handover undone. The order is Confirmed again.", "ok");
-    } catch (err: any) {
-      notify(err?.message || "Could not undo the handover.");
+    } catch (err) {
+      notify(errMsg(err, "Could not undo the handover."));
     } finally {
       setUndoBusy(false);
     }
@@ -418,8 +418,8 @@ function BookingsContent() {
       closeDetails();
       await loadBookings();
       notify(refund > 0 ? `Booking cancelled. ₹${refund} refunded.` : "Booking cancelled. The advance was kept.", "ok");
-    } catch (err: any) {
-      setCnError(err?.message || "Failed to cancel booking");
+    } catch (err) {
+      setCnError(errMsg(err, "Failed to cancel booking"));
     } finally {
       setCnBusy(false);
     }
@@ -973,7 +973,7 @@ function BookingsContent() {
                 </label>
                 <select
                   value={refundPayMode}
-                  onChange={(e) => setRefundPayMode(e.target.value as any)}
+                  onChange={(e) => setRefundPayMode(e.target.value as Parameters<typeof setRefundPayMode>[0])}
                   className="w-full p-2.5 bg-ivory border border-line rounded-xl font-semibold"
                 >
                   <option value="CASH">Cash Refund at Counter</option>

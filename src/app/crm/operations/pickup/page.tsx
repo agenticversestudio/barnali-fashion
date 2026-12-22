@@ -18,7 +18,7 @@ import {
   MessageCircle,
 } from "lucide-react";
 import { bookingsApi } from "@/lib/api";
-import { formatINR, formatDate } from "@/lib/utils";
+import { formatINR, formatDate, errMsg } from "@/lib/utils";
 import { formatWhatsAppReceipt, buildWhatsAppLink } from "@/lib/whatsappReceipt";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import type { BookingDto, PayMode } from "@/types/api";
@@ -67,8 +67,8 @@ function PickupOperationsContent() {
       } else {
         setSelectedBooking(null);
       }
-    } catch (err: any) {
-      setLoadError(err?.message || "Could not load the pickup queue.");
+    } catch (err) {
+      setLoadError(errMsg(err, "Could not load the pickup queue."));
     } finally {
       setLoading(false);
     }
@@ -122,8 +122,8 @@ function PickupOperationsContent() {
       });
       resetForm();
       await loadPickups();
-    } catch (err: any) {
-      setActionError(err?.message || "Failed to complete pickup handover");
+    } catch (err) {
+      setActionError(errMsg(err, "Failed to complete pickup handover"));
     } finally {
       setSubmitting(false);
     }

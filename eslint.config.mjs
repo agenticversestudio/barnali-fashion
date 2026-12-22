@@ -13,6 +13,11 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
   ]),
+  // Tests read untyped JSON responses and scripts are plain Node tools: `any` / require() are fine there.
+  {
+    files: ["tests/**/*.ts", "scripts/**/*.{ts,js}"],
+    rules: { "@typescript-eslint/no-explicit-any": "off", "@typescript-eslint/no-require-imports": "off" },
+  },
 ]);
 
 export default eslintConfig;

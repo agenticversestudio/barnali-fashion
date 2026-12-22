@@ -22,6 +22,7 @@ import { POST as presign } from "@/app/api/v1/photos/presign/route";
 import { POST as register } from "@/app/api/v1/photos/route";
 import { GET as cashToday } from "@/app/api/v1/cash/today/route";
 import { POST as closeCash } from "@/app/api/v1/cash/closing/route";
+import { POST as reopenCash } from "@/app/api/v1/cash/reopen/route";
 import { GET as summary } from "@/app/api/v1/reports/summary/route";
 import { GET as exportCsv } from "@/app/api/v1/reports/export.csv/route";
 import { call, cleanup, cookieOf, mkUser } from "../helpers";
@@ -140,8 +141,11 @@ describe("boutique lifecycle smoke", () => {
     expect(Number(cashNet.rows[0].n)).toBe(200);
     expect(t.data.expectedCash - cashBefore).toBe(200);
     const c = await H("POST", closeCash, "/api/v1/cash/closing", { cookie: A, body: { actualCash: t.data.expectedCash - 50, notes: "smoke" } });
-    if (c.status === 201) expect(c.data.closing).toMatchObject({ expectedCash: t.data.expectedCash, variance: -50 });
-    else expect(c.status).toBe(422); // a real closing already exists for today
+    if (c.status === 201) {
+      expect(c.data.closing).toMatchObject({ expectedCash: t.data.expectedCash, variance: -50 });
+      // a closed register refuses new cash payments, and the tests below take cash: re-open it (owner action) so they do not depend on this one
+      expect((await H("POST", reopenCash, "/api/v1/cash/reopen", { cookie: A, body: { reason: "smoke test: continue with cash payments" } })).status).toBe(200);
+    } else expect(c.status).toBe(422); // a real closing already exists for today
   });
 
   // ---- money that arrives after the return: the two flows staff use the "Add payment" screen for

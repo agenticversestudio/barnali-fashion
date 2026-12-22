@@ -27,7 +27,7 @@ import {
 } from "lucide-react";
 import { bookingsApi, customersApi, garmentsApi } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
-import { formatINR, formatDate } from "@/lib/utils";
+import { formatINR, formatDate, errMsg } from "@/lib/utils";
 import { todayIST, addDaysISO } from "@/lib/dates";
 import { buildWhatsAppLink, getGarmentEmoji, noRefundPolicyWhatsAppLines } from "@/lib/whatsappReceipt";
 import { CostumeThumb } from "@/components/ui/CostumeThumb";
@@ -89,7 +89,9 @@ function NewBookingWizardContent() {
   // Garments & Line Items (Step 1)
   const [selectedGarmentIds, setSelectedGarmentIds] = useState<string[]>([]);
   const selectedRef = useRef<string[]>([]);
-  selectedRef.current = selectedGarmentIds;
+  useEffect(() => {
+    selectedRef.current = selectedGarmentIds;
+  });
 
   // Charges & Payments (Step 4)
   const [dryCleanCharge, setDryCleanCharge] = useState<number>(0);
@@ -259,10 +261,10 @@ function NewBookingWizardContent() {
       setQuoteError(null);
       // the pre-filled advance must never exceed the bill (cheap pieces): trim it unless staff typed their own
       if (!advanceEdited.current && q.grandTotal > 0 && Number(advanceAmount) > q.grandTotal) setAdvanceAmount(q.grandTotal);
-    } catch (err: any) {
+    } catch (err) {
       if (seq !== quoteSeq.current) return;
       setQuote(null);
-      setQuoteError(err?.message || "Could not calculate the quote.");
+      setQuoteError(errMsg(err, "Could not calculate the quote."));
     } finally {
       if (seq === quoteSeq.current) setQuoting(false);
     }
@@ -368,14 +370,16 @@ function NewBookingWizardContent() {
 
       setCreatedBookingId(res.id);
       setStep(5);
-    } catch (err: any) {
-      setSubmitError(err?.message || "Failed to create booking.");
+    } catch (err) {
+      setSubmitError(errMsg(err, "Failed to create booking."));
     } finally {
       setSubmitting(false);
     }
   };
 
+  // garmentCache is only written in loaders/effects (never during render), so reading it here is safe: it keeps picked costumes visible when the list filter changes.
   const selectedCostumes = selectedGarmentIds
+    // eslint-disable-next-line react-hooks/refs
     .map((id) => garmentCache.current.get(id) || garments.find((g) => g.id === id))
     .filter((g): g is GarmentDto => !!g);
 

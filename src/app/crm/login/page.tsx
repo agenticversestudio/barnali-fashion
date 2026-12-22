@@ -22,7 +22,7 @@ import {
 } from "lucide-react";
 import { authApi } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
-import { cn } from "@/lib/utils";
+import { cn, errMsg } from "@/lib/utils";
 import { BrandMark } from "@/components/ui/BrandMark";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
@@ -56,8 +56,8 @@ function LoginContent() {
       await authApi.login({ username: username.trim(), password });
       await refreshUser();
       router.push(nextUrl);
-    } catch (err: any) {
-      setError(err?.message || "Invalid username or password. Please try again.");
+    } catch (err) {
+      setError(errMsg(err, "Invalid username or password. Please try again."));
     } finally {
       setLoading(false);
     }

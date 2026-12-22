@@ -27,7 +27,7 @@ import {
   Calendar,
 } from "lucide-react";
 import { alertsApi, bookingsApi, garmentsApi, syncApi } from "@/lib/api";
-import { formatDate, formatINR, cn, plural } from "@/lib/utils";
+import { formatDate, formatINR, cn, plural, errMsg } from "@/lib/utils";
 import { addDaysISO, daysBetween, todayIST, relativeDays, waLink } from "@/lib/dates";
 import { formatTrialReminderWhatsApp, formatPackingReadyWhatsApp } from "@/lib/whatsappReceipt";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -105,8 +105,8 @@ export default function DashboardPage() {
       notify(`Google Sheet synced successfully! (${res.rows} rows exported across ${res.tabs} tabs).`);
       const status = await syncApi.getStatus();
       setSyncStatus(status);
-    } catch (err: any) {
-      notify(err?.message || "Google Sheets sync failed. Please check service account configuration.");
+    } catch (err) {
+      notify(errMsg(err, "Google Sheets sync failed. Please check service account configuration."));
     } finally {
       setSyncing(false);
     }

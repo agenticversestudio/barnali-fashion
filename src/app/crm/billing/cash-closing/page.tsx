@@ -13,7 +13,7 @@ import {
   History,
 } from "lucide-react";
 import { cashApi } from "@/lib/api";
-import { formatINR, formatDate } from "@/lib/utils";
+import { formatINR, formatDate, errMsg } from "@/lib/utils";
 import type { CashTodayDto, CashClosingDto } from "@/types/api";
 import { useAuth } from "@/context/AuthContext";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -52,8 +52,8 @@ export default function CashClosingPage() {
       } else {
         setActualCash(""); // never pre-fill the expected amount: the owner must count the drawer
       }
-    } catch (err: any) {
-      setLoadError(err?.message || "Could not load today's cash figures.");
+    } catch (err) {
+      setLoadError(errMsg(err, "Could not load today's cash figures."));
     } finally {
       setLoading(false);
     }
@@ -98,8 +98,8 @@ export default function CashClosingPage() {
       });
       await loadCashData();
       setSavedMsg("Cash closing saved and frozen for today.");
-    } catch (err: any) {
-      setFormError(err?.message || "Failed to save cash closing");
+    } catch (err) {
+      setFormError(errMsg(err, "Failed to save cash closing"));
     } finally {
       setSubmitting(false);
     }
@@ -120,8 +120,8 @@ export default function CashClosingPage() {
       setReopenReason("");
       await loadCashData();
       setSavedMsg("Today's cash is reopened. Record the late cash, then close it again.");
-    } catch (err: any) {
-      setFormError(err?.message || "Could not reopen today's cash");
+    } catch (err) {
+      setFormError(errMsg(err, "Could not reopen today's cash"));
     } finally {
       setReopening(false);
     }

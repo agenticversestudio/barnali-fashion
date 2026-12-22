@@ -18,7 +18,7 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { usersApi } from "@/lib/api";
-import { formatDate } from "@/lib/utils";
+import { formatDate, errMsg } from "@/lib/utils";
 import type { UserDto, Role } from "@/types/api";
 import { useAuth } from "@/context/AuthContext";
 import { notify, askConfirm } from "@/lib/notify";
@@ -92,8 +92,8 @@ export default function StaffPage() {
       setNewPhone("");
       await loadUsers();
       notify("User account created successfully!");
-    } catch (err: any) {
-      notify(err?.message || "Failed to create user");
+    } catch (err) {
+      notify(errMsg(err, "Failed to create user"));
     } finally {
       setSubmitting(false);
     }
@@ -106,8 +106,8 @@ export default function StaffPage() {
     try {
       await usersApi.update(user.id, { active: !user.active });
       await loadUsers();
-    } catch (err: any) {
-      notify(err?.message || `Failed to ${action} user`);
+    } catch (err) {
+      notify(errMsg(err, `Failed to ${action} user`));
     }
   };
 
@@ -135,8 +135,8 @@ export default function StaffPage() {
       } else {
         notify(`Password for ${targetUsername} updated successfully!`);
       }
-    } catch (err: any) {
-      const msg = err?.message || "Failed to reset password";
+    } catch (err) {
+      const msg = errMsg(err, "Failed to reset password");
       setResetError(msg);
       notify(msg);
     } finally {
@@ -149,8 +149,8 @@ export default function StaffPage() {
     try {
       await usersApi.deleteSessions(user.id);
       notify(`All active sessions terminated for ${user.username}.`);
-    } catch (err: any) {
-      notify(err?.message || "Failed to terminate sessions");
+    } catch (err) {
+      notify(errMsg(err, "Failed to terminate sessions"));
     }
   };
 

@@ -19,7 +19,7 @@ import {
   AlertTriangle,
 } from "lucide-react";
 import { careApi, garmentsApi, settingsApi } from "@/lib/api";
-import { formatINR, formatDate, plural } from "@/lib/utils";
+import { formatINR, formatDate, plural, errMsg } from "@/lib/utils";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { StatCard } from "@/components/ui/StatCard";
 import { addDaysISO, daysBetween, todayIST } from "@/lib/dates";
@@ -138,8 +138,8 @@ export default function StitchingAndDryCleanPage() {
 
       closeCreateModal();
       await loadData();
-    } catch (err: any) {
-      notify(err?.message || "Failed to dispatch care job");
+    } catch (err) {
+      notify(errMsg(err, "Failed to dispatch care job"));
     } finally {
       setCreating(false);
     }
@@ -158,8 +158,8 @@ export default function StitchingAndDryCleanPage() {
 
       closeReceiveModal();
       await loadData();
-    } catch (err: any) {
-      notify(err?.message || "Failed to mark care job as received");
+    } catch (err) {
+      notify(errMsg(err, "Failed to mark care job as received"));
     } finally {
       setReceiving(false);
     }
@@ -250,7 +250,7 @@ export default function StitchingAndDryCleanPage() {
           ].map((tab) => (
             <button
               key={tab.id}
-              onClick={() => setActiveTab(tab.id as any)}
+              onClick={() => setActiveTab(tab.id as Parameters<typeof setActiveTab>[0])}
               aria-pressed={activeTab === tab.id}
               className={`px-4 min-h-10 rounded-full text-xs whitespace-nowrap transition-all shrink-0 border cursor-pointer ${
                 activeTab === tab.id
@@ -593,7 +593,7 @@ export default function StitchingAndDryCleanPage() {
                 </label>
                 <select
                   value={nextStatus}
-                  onChange={(e) => setNextStatus(e.target.value as any)}
+                  onChange={(e) => setNextStatus(e.target.value as Parameters<typeof setNextStatus>[0])}
                   className="w-full px-3 min-h-10 bg-ivory border border-line rounded-xl focus:outline-none focus:border-plum font-semibold"
                 >
                   <option value="AVAILABLE">Available for Rent</option>

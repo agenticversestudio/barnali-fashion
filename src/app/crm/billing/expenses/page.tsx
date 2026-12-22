@@ -16,7 +16,7 @@ import { Lock,
   Edit2,
 } from "lucide-react";
 import { expensesApi } from "@/lib/api";
-import { formatINR, formatDate } from "@/lib/utils";
+import { formatINR, formatDate, errMsg } from "@/lib/utils";
 import { todayIST } from "@/lib/dates";
 import type { ExpenseDto } from "@/types/api";
 import { useAuth } from "@/context/AuthContext";
@@ -100,8 +100,8 @@ export default function ExpensesPage() {
       setAmount("");
       setReceiptNo("");
       await loadExpenses();
-    } catch (err: any) {
-      notify(err?.message || "Failed to record expense");
+    } catch (err) {
+      notify(errMsg(err, "Failed to record expense"));
     } finally {
       setSubmitting(false);
     }
@@ -124,8 +124,8 @@ export default function ExpensesPage() {
     try {
       await expensesApi.delete(id, code);
       await loadExpenses();
-    } catch (err: any) {
-      notify(err?.message || "Failed to delete expense");
+    } catch (err) {
+      notify(errMsg(err, "Failed to delete expense"));
     }
   };
 
@@ -402,7 +402,7 @@ export default function ExpensesPage() {
                   </label>
                   <select
                     value={mode}
-                    onChange={(e) => setMode(e.target.value as any)}
+                    onChange={(e) => setMode(e.target.value as Parameters<typeof setMode>[0])}
                     className="w-full p-2.5 bg-ivory border border-line rounded-xl font-semibold"
                   >
                     <option value="UPI">UPI (PhonePe / GPay)</option>

@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { reportsApi } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
-import { formatINR } from "@/lib/utils";
+import { formatINR, errMsg } from "@/lib/utils";
 import { todayIST } from "@/lib/dates";
 import type { ReportSummary } from "@/types/api";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -53,9 +53,9 @@ export default function ReportsPage() {
     setError(null);
     try {
       setSummary(await reportsApi.getSummary(from, to));
-    } catch (err: any) {
+    } catch (err) {
       setSummary(null);
-      setError(err?.message || "Failed to load the report.");
+      setError(errMsg(err, "Failed to load the report."));
     } finally {
       setLoading(false);
     }
@@ -99,8 +99,8 @@ export default function ReportsPage() {
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-    } catch (err: any) {
-      setExportError(err?.message || "Export failed.");
+    } catch (err) {
+      setExportError(errMsg(err, "Export failed."));
     } finally {
       setExporting(null);
     }

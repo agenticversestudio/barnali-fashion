@@ -18,7 +18,7 @@ import {
   AlertTriangle,
 } from "lucide-react";
 import { bookingsApi, settingsApi } from "@/lib/api";
-import { formatINR, formatDate, plural } from "@/lib/utils";
+import { formatINR, formatDate, plural, errMsg } from "@/lib/utils";
 import { formatWhatsAppReceipt, buildWhatsAppLink, NO_REFUND_POLICY_POINTS } from "@/lib/whatsappReceipt";
 import type { BookingDto, SettingsDto } from "@/types/api";
 
@@ -64,8 +64,8 @@ function InvoiceContent() {
         } else if (list.length > 0) {
           setSelectedBooking(list[0]);
         }
-      } catch (err: any) {
-        setLoadError(err?.message || "Could not load bookings.");
+      } catch (err) {
+        setLoadError(errMsg(err, "Could not load bookings."));
       } finally {
         setLoading(false);
       }

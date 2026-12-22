@@ -88,7 +88,7 @@ import type {
 
 export { ApiError };
 
-function toQueryString(params: Record<string, any>): string {
+function toQueryString(params: object): string {
   const q = new URLSearchParams();
   for (const [key, val] of Object.entries(params)) {
     if (val !== undefined && val !== null && val !== "") {
@@ -103,9 +103,9 @@ function toQueryString(params: Record<string, any>): string {
  * The server wraps single-object responses ({ booking }, { garment }, { job }, ...).
  * Unwrap by key so callers get the bare DTO their types promise; a bare object passes through unchanged.
  */
-async function unwrap<T>(p: Promise<any>, key: string): Promise<T> {
+async function unwrap<T>(p: Promise<unknown>, key: string): Promise<T> {
   const res = await p;
-  return (res && typeof res === "object" && key in res ? res[key] : res) as T;
+  return (res && typeof res === "object" && key in res ? (res as Record<string, unknown>)[key] : res) as T;
 }
 
 // ======================== AUTH ========================

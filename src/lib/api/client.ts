@@ -68,7 +68,7 @@ export async function fetchApi<T>(
   }
 
   const contentType = res.headers.get("content-type") || "";
-  let data: any = null;
+  let data: unknown = null;
 
   if (contentType.includes("application/json")) {
     try {

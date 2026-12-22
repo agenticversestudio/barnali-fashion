@@ -1,5 +1,6 @@
 "use client";
 
+import { errMsg } from "@/lib/utils";
 import React, { useState, useRef, useEffect } from "react";
 import { Camera, Upload, X, Loader2, Image as ImageIcon, AlertCircle } from "lucide-react";
 import { photosApi } from "@/lib/api";
@@ -99,9 +100,9 @@ export function PhotoCapture({
       const updatedList = [...photos, newItem];
       setPhotos(updatedList);
       onChangePhotoIds([...photoIds, photoId]);
-    } catch (err: any) {
+    } catch (err) {
       console.error("Photo capture failed:", err);
-      setError(err?.message || "Failed to capture and upload photo");
+      setError(errMsg(err, "Failed to capture and upload photo"));
     } finally {
       setUploading(false);
       setUploadProgressText("");
@@ -119,8 +120,8 @@ export function PhotoCapture({
       await photosApi.delete(idToRemove);
       setPhotos((prev) => prev.filter((p) => p.id !== idToRemove));
       onChangePhotoIds(photoIds.filter((id) => id !== idToRemove));
-    } catch (err: any) {
-      setError(err?.message || "Could not remove the photo. Check your connection and try again.");
+    } catch (err) {
+      setError(errMsg(err, "Could not remove the photo. Check your connection and try again."));
     } finally {
       setRemovingId(null);
     }

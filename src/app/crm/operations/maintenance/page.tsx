@@ -15,7 +15,7 @@ import {
   AlertTriangle,
 } from "lucide-react";
 import { careApi, garmentsApi, settingsApi } from "@/lib/api";
-import { formatINR, formatDate } from "@/lib/utils";
+import { formatINR, formatDate, errMsg } from "@/lib/utils";
 import { addDaysISO, todayIST } from "@/lib/dates";
 import type { CareJobDto, GarmentDto } from "@/types/api";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -87,8 +87,8 @@ function MaintenanceContent() {
       const usable = (gRes.items || []).filter((g) => g.status !== "OUT_ON_RENT" && g.status !== "UNAVAILABLE");
       setGarments(usable);
       setGarmentId((cur) => (usable.some((g) => g.id === cur) ? cur : usable[0]?.id ?? ""));
-    } catch (err: any) {
-      setLoadError(err?.message || "Could not load the tailoring jobs.");
+    } catch (err) {
+      setLoadError(errMsg(err, "Could not load the tailoring jobs."));
     } finally {
       setLoading(false);
     }
@@ -129,8 +129,8 @@ function MaintenanceContent() {
       closeAddModal();
       setNotice({ kind: "ok", text: "Tailoring job logged. The garment is now IN CARE." });
       await loadData();
-    } catch (err: any) {
-      setFormError(err?.message || "Failed to create tailor job");
+    } catch (err) {
+      setFormError(errMsg(err, "Failed to create tailor job"));
     } finally {
       setSubmitting(false);
     }
@@ -172,8 +172,8 @@ function MaintenanceContent() {
             },
       );
       await loadData();
-    } catch (err: any) {
-      setRcvError(err?.message || "Failed to complete care job");
+    } catch (err) {
+      setRcvError(errMsg(err, "Failed to complete care job"));
     } finally {
       setReceiving(false);
     }

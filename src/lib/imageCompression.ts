@@ -48,7 +48,7 @@ export async function compressImage(
       ctx.fillRect(0, 0, width, height);
       ctx.drawImage(img, 0, 0, width, height);
 
-      let quality = 0.82;
+      const quality = 0.82;
 
       const tryCompress = (q: number) => {
         canvas.toBlob(

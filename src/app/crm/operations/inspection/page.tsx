@@ -14,7 +14,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { bookingsApi } from "@/lib/api";
-import { formatINR, formatDate } from "@/lib/utils";
+import { formatINR, formatDate, errMsg } from "@/lib/utils";
 import type { BookingDto } from "@/types/api";
 import { EmptyState } from "@/components/ui/EmptyState";
 
@@ -29,8 +29,8 @@ function InspectionBayContent() {
     try {
       const res = await bookingsApi.list({ status: "COMPLETED", limit: 30 });
       setCompletedBookings(res.items || []);
-    } catch (err: any) {
-      setLoadError(err?.message || "Could not load return inspections.");
+    } catch (err) {
+      setLoadError(errMsg(err, "Could not load return inspections."));
     } finally {
       setLoading(false);
     }

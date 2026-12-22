@@ -23,7 +23,7 @@ import {
   CalendarDays,
 } from "lucide-react";
 import { garmentsApi, photosApi, settingsApi } from "@/lib/api";
-import { formatINR, formatDate } from "@/lib/utils";
+import { formatINR, formatDate, errMsg } from "@/lib/utils";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { CostumeThumb } from "@/components/ui/CostumeThumb";
 import type { GarmentDetailDto, GarmentStatus } from "@/types/api";
@@ -75,8 +75,8 @@ function GarmentDetailContent() {
       setNewStatus(data.status);
       setRack(data.rack);
       setShelf(data.shelf || "");
-    } catch (err: any) {
-      setError(err?.message || "Failed to load garment");
+    } catch (err) {
+      setError(errMsg(err, "Failed to load garment"));
     } finally {
       setLoading(false);
     }
@@ -96,8 +96,8 @@ function GarmentDetailContent() {
       });
       await loadGarment();
       notify(`Status updated to ${newStatus}`);
-    } catch (err: any) {
-      notify(err?.message || "Failed to update status");
+    } catch (err) {
+      notify(errMsg(err, "Failed to update status"));
     } finally {
       setUpdatingStatus(false);
     }
@@ -113,8 +113,8 @@ function GarmentDetailContent() {
       await garmentsApi.update(garment.id, { active: !hide });
       notify(hide ? "Costume hidden from stock" : "Costume restored");
       await loadGarment();
-    } catch (err: any) {
-      notify(err?.message || "Could not change visibility");
+    } catch (err) {
+      notify(errMsg(err, "Could not change visibility"));
     } finally {
       setAdminBusy(false);
     }
@@ -128,8 +128,8 @@ function GarmentDetailContent() {
       await garmentsApi.remove(garment.id, code);
       notify("Costume deleted");
       router.replace("/crm/inventory");
-    } catch (err: any) {
-      notify(err?.message || "Could not delete");
+    } catch (err) {
+      notify(errMsg(err, "Could not delete"));
       setAdminBusy(false);
     }
   };
@@ -144,8 +144,8 @@ function GarmentDetailContent() {
       });
       setIsEditingRack(false);
       await loadGarment();
-    } catch (err: any) {
-      notify(err?.message || "Failed to update rack");
+    } catch (err) {
+      notify(errMsg(err, "Failed to update rack"));
     } finally {
       setSavingRack(false);
     }
@@ -180,8 +180,8 @@ function GarmentDetailContent() {
       });
 
       await loadGarment();
-    } catch (err: any) {
-      setPhotoError(err?.message || "Upload failed");
+    } catch (err) {
+      setPhotoError(errMsg(err, "Upload failed"));
     } finally {
       setUploadingPhoto(false);
       e.target.value = "";
@@ -194,8 +194,8 @@ function GarmentDetailContent() {
     try {
       await photosApi.setMain(photoId);
       await loadGarment();
-    } catch (err: any) {
-      notify(err?.message || "Could not change the main photo");
+    } catch (err) {
+      notify(errMsg(err, "Could not change the main photo"));
     } finally {
       setSettingMain(null);
     }
@@ -206,8 +206,8 @@ function GarmentDetailContent() {
     try {
       await photosApi.delete(photoId);
       await loadGarment();
-    } catch (err: any) {
-      notify(err?.message || "Failed to delete photo");
+    } catch (err) {
+      notify(errMsg(err, "Failed to delete photo"));
     }
   };
 

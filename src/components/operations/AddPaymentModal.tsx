@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { X, CheckCircle2, Loader2, IndianRupee, AlertCircle } from "lucide-react";
 import { bookingsApi } from "@/lib/api";
-import { formatINR } from "@/lib/utils";
+import { formatINR, errMsg } from "@/lib/utils";
 import type { BookingDto, PayMode } from "@/types/api";
 import { notify } from "@/lib/notify";
 
@@ -105,9 +105,9 @@ export function AddPaymentModal({
       }
       onSuccess(updated);
       onClose();
-    } catch (err: any) {
+    } catch (err) {
       console.error("Failed to record payment/refund:", err);
-      setError(err?.message || "Failed to process payment");
+      setError(errMsg(err, "Failed to process payment"));
     } finally {
       setSubmitting(false);
     }
@@ -195,7 +195,7 @@ export function AddPaymentModal({
             ) : (
               <select
                 value={kind}
-                onChange={(e) => setKind(e.target.value as any)}
+                onChange={(e) => setKind(e.target.value as Parameters<typeof setKind>[0])}
                 className="w-full p-2.5 bg-ivory border border-line rounded-xl font-semibold"
               >
                 <option value="BALANCE">BALANCE (Rental balance collected)</option>

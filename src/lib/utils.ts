@@ -29,3 +29,9 @@ export function formatDate(dateString: string): string {
     year: "numeric",
   });
 }
+
+/** Readable message from anything thrown (an ApiError, an Error, or something odd), with a fallback. */
+export function errMsg(e: unknown, fallback: string): string {
+  const m = (e as { message?: unknown } | null | undefined)?.message;
+  return typeof m === "string" && m ? m : fallback;
+}

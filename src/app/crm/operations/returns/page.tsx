@@ -19,7 +19,7 @@ import {
   MessageCircle,
 } from "lucide-react";
 import { bookingsApi, settingsApi } from "@/lib/api";
-import { formatINR, formatDate } from "@/lib/utils";
+import { formatINR, formatDate, errMsg } from "@/lib/utils";
 import { todayIST } from "@/lib/dates";
 import { formatWhatsAppReceipt, buildWhatsAppLink } from "@/lib/whatsappReceipt";
 import { StatusBadge } from "@/components/ui/StatusBadge";
@@ -108,8 +108,8 @@ function ReturnsCounterContent() {
       setBookings(items);
       // after a settlement we keep the finished booking on screen (its result + pending payments)
       if (autoSelect) setSelectedBooking(items[0] ?? null);
-    } catch (err: any) {
-      setLoadError(err?.message || "Could not load the active rentals.");
+    } catch (err) {
+      setLoadError(errMsg(err, "Could not load the active rentals."));
     } finally {
       setLoading(false);
     }
@@ -177,8 +177,8 @@ function ReturnsCounterContent() {
       setPhotoIds([]);
       setSelectedBooking(res.booking);
       await loadRentals(false);
-    } catch (err: any) {
-      setActionError(err?.message || "Failed to process return settlement");
+    } catch (err) {
+      setActionError(errMsg(err, "Failed to process return settlement"));
     } finally {
       setSubmitting(false);
     }
@@ -465,7 +465,7 @@ function ReturnsCounterContent() {
                       </label>
                       <select
                         value={refundPayMode}
-                        onChange={(e) => setRefundPayMode(e.target.value as any)}
+                        onChange={(e) => setRefundPayMode(e.target.value as Parameters<typeof setRefundPayMode>[0])}
                         className="w-full p-2 bg-ivory border border-line rounded-lg font-bold"
                       >
                         <option value="CASH">Cash in Drawer</option>

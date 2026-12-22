@@ -25,7 +25,7 @@ import {
 } from "lucide-react";
 import { garmentsApi, photosApi } from "@/lib/api";
 import { compressGarmentPhoto } from "@/lib/imageCompress";
-import { formatINR, formatDate, plural, cn } from "@/lib/utils";
+import { formatINR, formatDate, plural, cn, errMsg } from "@/lib/utils";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { CostumeThumb } from "@/components/ui/CostumeThumb";
@@ -142,8 +142,8 @@ function InventoryContent() {
       });
       setEditingRackGarment(null);
       await loadGarments();
-    } catch (err: any) {
-      notify(err?.message || "Failed to update location");
+    } catch (err) {
+      notify(errMsg(err, "Failed to update location"));
     } finally {
       setSavingLocation(false);
     }
@@ -196,8 +196,8 @@ function InventoryContent() {
             kind: "MAIN",
             garmentId: createdId,
           });
-        } catch (photoErr: any) {
-          notify(`Outfit ${createdId} saved, but photo upload failed: ${photoErr?.message || "try again from outfit page"}`);
+        } catch (photoErr) {
+          notify(`Outfit ${createdId} saved, but photo upload failed: ${errMsg(photoErr, "try again from outfit page")}`);
         }
       }
 
@@ -221,8 +221,8 @@ function InventoryContent() {
       setPhotoPreview("");
       await loadGarments();
       notify(`Outfit ${createdId} added to live stock!`);
-    } catch (err: any) {
-      const msg = err?.message || "Failed to create garment. SKU might already exist.";
+    } catch (err) {
+      const msg = errMsg(err, "Failed to create garment. SKU might already exist.");
       setAddError(msg);
       notify(msg);
     } finally {
