@@ -52,6 +52,7 @@ export interface GarmentFilter {
   rack?: string;
   availableFrom?: string;
   availableTo?: string;
+  hidden?: boolean; // owner view: only hidden (archived) costumes
   cursor?: string;
   limit: number;
 }
@@ -78,7 +79,7 @@ export async function nextBookings(ids: string[], x: Exec = db()): Promise<Map<s
 }
 
 export async function listGarments(f: GarmentFilter, role: Role): Promise<{ garments: GarmentDto[]; nextCursor?: string }> {
-  const where: string[] = ["g.active = 1"];
+  const where: string[] = [f.hidden ? "g.active = 0" : "g.active = 1"];
   const args: (string | number)[] = [];
   if (f.q) {
     const like = likeArg(f.q);

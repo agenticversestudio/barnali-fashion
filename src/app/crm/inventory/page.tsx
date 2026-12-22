@@ -91,7 +91,8 @@ function InventoryContent() {
       const res = await garmentsApi.listAll({
         q: searchTerm.trim() || undefined,
         category: selectedCategory !== "ALL" ? selectedCategory : undefined,
-        status: selectedStatus !== "ALL" ? (selectedStatus as GarmentStatus) : undefined,
+        status: selectedStatus !== "ALL" && selectedStatus !== "HIDDEN" ? (selectedStatus as GarmentStatus) : undefined,
+        hidden: selectedStatus === "HIDDEN" ? true : undefined,
       });
       setGarments(res.items || []);
       if (selectedCategory === "ALL" && !searchTerm.trim() && selectedStatus === "ALL") {
@@ -378,6 +379,7 @@ function InventoryContent() {
               <option value="IN_CARE">In Care / Tailoring</option>
               <option value="DAMAGED_REPAIR">Damaged / Repair</option>
               <option value="UNAVAILABLE">Unavailable / Retired</option>
+              {isAdmin && <option value="HIDDEN">Hidden (removed from stock)</option>}
             </select>
           </div>
         </div>

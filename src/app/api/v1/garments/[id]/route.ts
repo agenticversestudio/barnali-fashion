@@ -1,8 +1,9 @@
-import { requireUser } from "@/server/auth";
+import { requireAdmin, requireUser } from "@/server/auth";
 import { audit } from "@/server/audit";
 import { tx } from "@/server/db";
 import { fail, json, readJson, route } from "@/server/http";
 import { GARMENT_COLS, garmentDto, getGarmentDetail, getGarmentRow } from "@/server/services/garments";
+import { storage } from "@/server/storage";
 import { int, str } from "@/server/validate";
 
 type Ctx = { params: Promise<{ id: string }> };
@@ -50,15 +51,21 @@ export const PATCH = route(async (req: Request, ctx: Ctx) => {
       const open = await x.execute({ sql: "SELECT 1 FROM booking_items WHERE garment_id=? AND active=1 LIMIT 1", args: [id] });
       if (open.rows.length) fail("RULE", "This garment has active bookings; cancel or complete them first");
     }
+    // optional text fields: key present => set it (an empty value clears it); key absent => keep as is
+    const opt = (k: string, col: string, max: number) => {
+      if (b[k] === undefined) return before[col] === undefined || before[col] === null ? null : String(before[col]);
+      if (b[k] === null || (typeof b[k] === "string" && !(b[k] as string).trim())) return null;
+      return str(b, k, { max }) ?? null;
+    };
     await x.execute({
-      sql: `UPDATE garments SET name=COALESCE(?,name), category=COALESCE(?,category), description=COALESCE(?,description), fabric=COALESCE(?,fabric),
-              colour=COALESCE(?,colour), size=COALESCE(?,size), chest=COALESCE(?,chest), waist=COALESCE(?,waist), length=COALESCE(?,length),
-              blouse_size=COALESCE(?,blouse_size), rack=COALESCE(?,rack), shelf=COALESCE(?,shelf), condition=COALESCE(?,condition), notes=COALESCE(?,notes),
+      sql: `UPDATE garments SET name=COALESCE(?,name), category=COALESCE(?,category), description=?, fabric=?,
+              colour=?, size=COALESCE(?,size), chest=?, waist=?, length=?,
+              blouse_size=?, rack=COALESCE(?,rack), shelf=?, condition=COALESCE(?,condition), notes=?,
               rental_price=COALESCE(?,rental_price), security_deposit=COALESCE(?,security_deposit), purchase_cost=COALESCE(?,purchase_cost),
               active=COALESCE(?,active), updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?`,
-      args: [t("name", 120) ?? null, t("category", 60) ?? null, t("description", 1000) ?? null, t("fabric", 80) ?? null, t("colour", 60) ?? null, t("size", 40) ?? null,
-        t("chest", 20) ?? null, t("waist", 20) ?? null, t("length", 20) ?? null, t("blouseSize", 20) ?? null, t("rack", 60) ?? null, t("shelf", 40) ?? null,
-        t("condition", 40) ?? null, t("notes", 1000) ?? null, rental ?? null, deposit ?? null, cost ?? null, active === undefined ? null : active ? 1 : 0, id],
+      args: [t("name", 120) ?? null, t("category", 60) ?? null, opt("description", "description", 1000), opt("fabric", "fabric", 80), opt("colour", "colour", 60), t("size", 40) ?? null,
+        opt("chest", "chest", 20), opt("waist", "waist", 20), opt("length", "len_in", 20), opt("blouseSize", "blouse_size", 20), t("rack", 60) ?? null, opt("shelf", "shelf", 40),
+        t("condition", 40) ?? null, opt("notes", "notes", 1000), rental ?? null, deposit ?? null, cost ?? null, active === undefined ? null : active ? 1 : 0, id],
     });
     let finalId = id;
     if (renaming) {
@@ -79,4 +86,28 @@ export const PATCH = route(async (req: Request, ctx: Ctx) => {
     return after;
   });
   return json({ garment: garmentDto(row, "admin") });
+});
+
+/**
+ * Owner only: permanently delete a costume that has NO booking or care history (a typo / never used).
+ * Anything with history must be hidden instead (PATCH active=false) so old bookings and reports stay correct.
+ */
+export const DELETE = route(async (req: Request, ctx: Ctx) => {
+  const admin = await requireAdmin(req);
+  const { id } = await ctx.params;
+  const keys = await tx(async (x) => {
+    const g = await getGarmentRow(id, x);
+    const used = await x.execute({
+      sql: "SELECT (SELECT COUNT(*) FROM booking_items WHERE garment_id=?) b, (SELECT COUNT(*) FROM care_jobs WHERE garment_id=?) c",
+      args: [id, id],
+    });
+    if (Number(used.rows[0].b) || Number(used.rows[0].c)) fail("RULE", "This costume has booking or laundry history, so it cannot be deleted. Hide it instead.");
+    const ph = (await x.execute({ sql: "SELECT object_key FROM photos WHERE garment_id=?", args: [id] })).rows.map((r) => String(r.object_key));
+    await x.execute({ sql: "DELETE FROM photos WHERE garment_id=?", args: [id] });
+    await x.execute({ sql: "DELETE FROM garments WHERE id=?", args: [id] });
+    await audit(x, admin.id, "garment.delete", "garment", id, { name: g.name, category: g.category, rental: g.rental_price }, undefined);
+    return ph;
+  });
+  for (const k of keys) await Promise.resolve().then(() => storage().remove(k)).catch((e) => console.error("[garments] photo object delete failed", e));
+  return json({ ok: true });
 });

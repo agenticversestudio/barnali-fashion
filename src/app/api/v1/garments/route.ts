@@ -18,6 +18,7 @@ export const GET = route(async (req: Request) => {
       category: qStr(p, "category"),
       status: qEnum<GarmentStatus>(p, "status", STATUSES),
       rack: qStr(p, "rack"),
+      hidden: user.role === "admin" && ["1", "true"].includes(qStr(p, "hidden") ?? ""),
       availableFrom: qDate(p, "availableFrom"),
       availableTo: qDate(p, "availableTo"),
       cursor: qStr(p, "cursor"),

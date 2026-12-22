@@ -90,7 +90,7 @@ export interface GarmentDetailDto extends GarmentDto {
 }
 export interface GarmentListQuery {
   q?: string; category?: string; status?: GarmentStatus; rack?: string;
-  availableFrom?: string; availableTo?: string; limit?: number; cursor?: string;
+  availableFrom?: string; availableTo?: string; limit?: number; cursor?: string; hidden?: boolean;
 }
 export interface CreateGarmentRequest {
   id: string; name: string; category: string; size: string; rack: string; rentalPrice: number; securityDeposit: number;

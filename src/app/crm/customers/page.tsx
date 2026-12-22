@@ -24,6 +24,7 @@ import {
   List,
 } from "lucide-react";
 import { customersApi } from "@/lib/api";
+import { notify, askConfirm } from "@/lib/notify";
 import { formatINR, formatDate, plural } from "@/lib/utils";
 import type { CustomerDto } from "@/types/api";
 import { useAuth } from "@/context/AuthContext";
@@ -106,6 +107,18 @@ function CustomersContent() {
     setShowAddModal(true);
   };
 
+  const deleteCustomer = async (c: CustomerDto) => {
+    if (!(await askConfirm(`Delete customer ${c.name} (${c.phone})? Only possible if they have no bookings. This cannot be undone.`, "Yes, delete"))) return;
+    try {
+      await customersApi.remove(c.id);
+      setSelectedCustomer(null);
+      notify("Customer deleted");
+      await loadCustomers();
+    } catch (err: any) {
+      notify(err?.message || "Could not delete customer");
+    }
+  };
+
   const closeAddModal = () => {
     setEditId(null);
     setShowAddModal(false);
@@ -140,7 +153,17 @@ function CustomersContent() {
         notes: notes.trim() || undefined,
       };
       if (editId) await customersApi.update(editId, payload);
-      else await customersApi.createOrUpdate(payload);
+      else {
+        // same phone already saved: do not pretend to register again (the server would only fill blanks)
+        const tail10 = (v: string) => v.replace(/\D/g, "").slice(-10);
+        const found = (await customersApi.list(payload.phone, 5)).items.find((c) => tail10(c.phone) === tail10(payload.phone));
+        if (found) {
+          setError(`This phone number is already saved for ${found.name} (${found.id}). Search for them, open View Profile and use Edit.`);
+          setSaving(false);
+          return;
+        }
+        await customersApi.createOrUpdate(payload);
+      }
 
       closeAddModal();
       await loadCustomers();
@@ -588,6 +611,15 @@ function CustomersContent() {
             </div>
 
             <div className="flex items-center gap-2 pt-2 border-t border-line">
+              {isAdmin && (
+                <button
+                  type="button"
+                  onClick={() => deleteCustomer(selectedCustomer)}
+                  className="px-3 py-2.5 border border-rose-200 text-rose-700 hover:bg-rose-50 font-semibold rounded-xl text-xs cursor-pointer"
+                >
+                  Delete
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => openEdit(selectedCustomer)}

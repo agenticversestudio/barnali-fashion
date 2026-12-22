@@ -13,6 +13,7 @@ import { Lock,
   Loader2,
   Trash2,
   Receipt,
+  Edit2,
 } from "lucide-react";
 import { expensesApi } from "@/lib/api";
 import { formatINR, formatDate } from "@/lib/utils";
@@ -39,6 +40,7 @@ export default function ExpensesPage() {
   const [expenses, setExpenses] = useState<ExpenseDto[]>([]);
   const [loading, setLoading] = useState(true);
   const [showAddModal, setShowAddModal] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [filterCategory, setFilterCategory] = useState<string>("ALL");
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -80,16 +82,19 @@ export default function ExpensesPage() {
 
     setSubmitting(true);
     try {
-      await expensesApi.create({
+      const payload = {
         date: expenseDate,
         category,
         description: description.trim(),
         amount: Math.round(Number(amount)),
         mode,
         receiptNo: receiptNo.trim() || undefined,
-      });
+      };
+      if (editingId) await expensesApi.update(editingId, payload);
+      else await expensesApi.create(payload);
 
       setShowAddModal(false);
+      setEditingId(null);
       setDescription("");
       setAmount("");
       setReceiptNo("");
@@ -99,6 +104,17 @@ export default function ExpensesPage() {
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const openEditExpense = (exp: ExpenseDto) => {
+    setEditingId(exp.id);
+    setExpenseDate(exp.date);
+    setCategory(exp.category as typeof category);
+    setDescription(exp.description);
+    setAmount(String(exp.amount));
+    setMode(exp.mode as typeof mode);
+    setReceiptNo(exp.receiptNo ?? "");
+    setShowAddModal(true);
   };
 
   const handleDeleteExpense = async (id: string) => {
@@ -156,7 +172,7 @@ export default function ExpensesPage() {
         </div>
 
         <button
-          onClick={() => setShowAddModal(true)}
+          onClick={() => { setEditingId(null); setDescription(""); setAmount(""); setReceiptNo(""); setShowAddModal(true); }}
           className="btn-primary text-xs px-4 py-2.5 rounded-xl flex items-center gap-2 transition-all self-start sm:self-auto cursor-pointer"
         >
           <Plus className="w-4 h-4" />
@@ -274,7 +290,15 @@ export default function ExpensesPage() {
                       {formatINR(exp.amount)}
                     </td>
                     {isAdmin && (
-                      <td className="py-3 px-4 text-right">
+                      <td className="py-3 px-4 text-right whitespace-nowrap">
+                        <button
+                          onClick={() => openEditExpense(exp)}
+                          className="text-mute hover:text-plum p-2 rounded-md transition-colors cursor-pointer"
+                          title="Edit expense"
+                          aria-label="Edit expense"
+                        >
+                          <Edit2 className="w-4 h-4" />
+                        </button>
                         <button
                           onClick={() => handleDeleteExpense(exp.id)}
                           className="text-mute hover:text-rose-600 p-1 rounded-md transition-colors cursor-pointer"
@@ -299,7 +323,7 @@ export default function ExpensesPage() {
             <div className="flex items-center justify-between pb-3 border-b border-line-soft">
               <div className="flex items-center gap-2 font-bold text-sm text-plum">
                 <Plus className="w-4 h-4 text-gold" />
-                <span>Record Store Expense</span>
+                <span>{editingId ? "Edit Expense" : "Record Store Expense"}</span>
               </div>
               <button
                 onClick={() => setShowAddModal(false)}

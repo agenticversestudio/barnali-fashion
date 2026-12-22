@@ -163,6 +163,13 @@ export const garmentsApi = {
     return res;
   },
 
+  /** Owner only. Refused by the server when the costume has booking/laundry history (hide it instead). */
+  remove: async (id: string) => {
+    const res = await api.del<{ ok: boolean }>(`/garments/${id}`);
+    invalidateClientCache("garments");
+    return res;
+  },
+
   update: async (id: string, data: UpdateGarmentRequest) => {
     const res = await unwrap<GarmentDto>(api.patch(`/garments/${id}`, data), "garment");
     invalidateClientCache("garments");
@@ -207,6 +214,12 @@ export const customersApi = {
 
   createOrUpdate: async (data: CustomerInput) => {
     const res = await unwrap<CustomerDto>(api.post("/customers", data), "customer");
+    invalidateClientCache("customers");
+    return res;
+  },
+
+  remove: async (id: string) => {
+    const res = await api.del<{ ok: boolean }>(`/customers/${id}`);
     invalidateClientCache("customers");
     return res;
   },

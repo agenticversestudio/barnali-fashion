@@ -42,8 +42,13 @@ export function EditGarmentModal({ garment, isAdmin, onClose, onSaved }: {
       const v = f[k].trim();
       if (v !== (cur ?? "") && v !== "") body[k] = v;
     };
-    text("name", garment.name); text("category", garment.category); text("size", garment.size); text("colour", garment.colour);
-    text("fabric", garment.fabric); text("description", garment.description); text("condition", garment.condition); text("notes", garment.notes);
+    text("name", garment.name); text("category", garment.category); text("size", garment.size); text("condition", garment.condition);
+    // optional details: an emptied box clears the saved value
+    const clearable = (k: "colour" | "fabric" | "description" | "notes", cur: string | undefined) => {
+      const v = f[k].trim();
+      if (v !== (cur ?? "")) body[k] = v;
+    };
+    clearable("colour", garment.colour); clearable("fabric", garment.fabric); clearable("description", garment.description); clearable("notes", garment.notes);
     const num = (v: string) => Math.round(Number(v));
     if (isAdmin && num(f.rentalPrice) !== garment.rentalPrice) body.rentalPrice = num(f.rentalPrice);
     if (isAdmin && num(f.securityDeposit) !== garment.securityDeposit) body.securityDeposit = num(f.securityDeposit);

@@ -99,6 +99,36 @@ function GarmentDetailContent() {
     }
   };
 
+  const [adminBusy, setAdminBusy] = useState(false);
+  const handleToggleHidden = async () => {
+    if (!garment) return;
+    const hide = garment.active;
+    if (!(await askConfirm(hide ? `Hide ${garment.id} from stock? It will disappear from lists, calendar and new bookings. Old bookings stay. You can restore it later.` : `Restore ${garment.id} to live stock?`, hide ? "Yes, hide" : "Yes, restore"))) return;
+    setAdminBusy(true);
+    try {
+      await garmentsApi.update(garment.id, { active: !hide });
+      notify(hide ? "Costume hidden from stock" : "Costume restored");
+      await loadGarment();
+    } catch (err: any) {
+      notify(err?.message || "Could not change visibility");
+    } finally {
+      setAdminBusy(false);
+    }
+  };
+  const handleDeleteGarment = async () => {
+    if (!garment) return;
+    if (!(await askConfirm(`Permanently delete ${garment.id} (${garment.name}) and its photos? This cannot be undone. Only possible if it was never booked.`, "Yes, delete forever"))) return;
+    setAdminBusy(true);
+    try {
+      await garmentsApi.remove(garment.id);
+      notify("Costume deleted");
+      router.replace("/crm/inventory");
+    } catch (err: any) {
+      notify(err?.message || "Could not delete");
+      setAdminBusy(false);
+    }
+  };
+
   const handleSaveRack = async () => {
     if (!garment || !rack.trim()) return;
     setSavingRack(true);
@@ -212,7 +242,7 @@ function GarmentDetailContent() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           {(
             <button
               type="button"
@@ -222,6 +252,26 @@ function GarmentDetailContent() {
               <Edit2 className="w-3.5 h-3.5" />
               <span>Edit Details</span>
             </button>
+          )}
+          {isAdmin && (
+            <>
+              <button
+                type="button"
+                onClick={handleToggleHidden}
+                disabled={adminBusy}
+                className="px-4 min-h-11 border border-line hover:bg-ivory-deep text-ink-soft rounded-xl text-xs font-semibold cursor-pointer disabled:opacity-60"
+              >
+                {garment.active ? "Hide from stock" : "Restore"}
+              </button>
+              <button
+                type="button"
+                onClick={handleDeleteGarment}
+                disabled={adminBusy}
+                className="px-4 min-h-11 border border-rose-200 text-rose-700 hover:bg-rose-50 rounded-xl text-xs font-semibold cursor-pointer disabled:opacity-60"
+              >
+                Delete
+              </button>
+            </>
           )}
           <Link
             href={`/crm/bookings/new?sku=${garment.id}`}

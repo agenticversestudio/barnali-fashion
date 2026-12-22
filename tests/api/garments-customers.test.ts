@@ -3,11 +3,11 @@ import { db } from "@/server/db";
 import { POST as login } from "@/app/api/v1/auth/login/route";
 import { GET as listG, POST as createG } from "@/app/api/v1/garments/route";
 import { GET as availG } from "@/app/api/v1/garments/availability/route";
-import { GET as getG, PATCH as patchG } from "@/app/api/v1/garments/[id]/route";
+import { GET as getG, PATCH as patchG, DELETE as delG } from "@/app/api/v1/garments/[id]/route";
 import { PATCH as locG } from "@/app/api/v1/garments/[id]/location/route";
 import { PATCH as statG } from "@/app/api/v1/garments/[id]/status/route";
 import { GET as listC, POST as createC } from "@/app/api/v1/customers/route";
-import { GET as getC, PATCH as patchC } from "@/app/api/v1/customers/[id]/route";
+import { GET as getC, PATCH as patchC, DELETE as delC } from "@/app/api/v1/customers/[id]/route";
 import { addBooking, addItem, call, cleanup, cookieOf, mkUser } from "../helpers";
 
 let A = "";
@@ -99,6 +99,49 @@ describe("garments: admin writes", () => {
     const a = await db().execute("SELECT before, after FROM audit_log WHERE action='garment.price' AND entity_id='ZT-GC'");
     expect(JSON.parse(String(a.rows[0].before)).rental).toBe(2000);
     expect(JSON.parse(String(a.rows[0].after)).rental).toBe(2500);
+  });
+  it("optional fields can be cleared; hidden costumes leave the list and are owner-visible via hidden=1; restore works", async () => {
+    const patch = (cookie: string, id: string, body: object) => H("PATCH", patchG, `/api/v1/garments/${id}`, { cookie, params: { id }, body });
+    expect((await patch(A, "ZT-GB", { colour: "Navy", notes: "ZT note" })).data.garment).toMatchObject({ colour: "Navy", notes: "ZT note" });
+    const cleared = await patch(A, "ZT-GB", { colour: "", notes: "" });
+    expect(cleared.status).toBe(200);
+    expect(cleared.data.garment.colour ?? null).toBeNull();
+    expect(cleared.data.garment.notes ?? null).toBeNull();
+    expect(cleared.data.garment.name).toBe("Zt Blue Sherwani"); // untouched fields stay
+    expect((await patch(A, "ZT-GB", { active: false })).status).toBe(200);
+    const vis = (cookie: string, q: string) => H("GET", listG, `/api/v1/garments?q=Zt${q}`, { cookie });
+    expect((await vis(A, "")).data.garments.map((g: any) => g.id)).not.toContain("ZT-GB");
+    expect((await vis(A, "&hidden=1")).data.garments.map((g: any) => g.id)).toEqual(["ZT-GB"]);
+    expect((await vis(S, "&hidden=1")).data.garments.map((g: any) => g.id)).not.toContain("ZT-GB"); // staff never see hidden
+    expect((await patch(A, "ZT-GB", { active: true })).status).toBe(200);
+    expect((await vis(A, "")).data.garments.map((g: any) => g.id)).toContain("ZT-GB");
+  });
+  it("delete: owner only, only when never booked / never in laundry; photos go with it", async () => {
+    const mk = (id: string) => H("POST", createG, "/api/v1/garments", { cookie: A, body: { id, name: "Zt Del", category: "Party Gown", size: "M", rack: "Rack Z-1", rentalPrice: 900, securityDeposit: 100 } });
+    await mk("ZT-DL1"); await mk("ZT-DL2");
+    await db().execute({ sql: "INSERT INTO photos(id,garment_id,kind,object_key,created_by) VALUES ('ZT-DLP','ZT-DL1','MAIN','k/zt-dl','ZT-A1')", args: [] });
+    const del = (cookie: string, id: string) => H("DELETE", delG, `/api/v1/garments/${id}`, { cookie, params: { id } });
+    expect((await del(S, "ZT-DL1")).status).toBe(403);
+    expect((await del(A, "ZT-NOPE")).status).toBe(404);
+    expect((await del(A, "ZT-DL1")).status).toBe(200);
+    expect((await db().execute("SELECT 1 FROM garments WHERE id='ZT-DL1'")).rows).toHaveLength(0);
+    expect((await db().execute("SELECT 1 FROM photos WHERE garment_id='ZT-DL1'")).rows).toHaveLength(0);
+    await db().execute("INSERT OR IGNORE INTO customers(id,name,phone) VALUES ('ZT-C9','Test Cust9','0000000009')");
+    await db().execute("INSERT INTO bookings(id,customer_id,event_name,event_date,pickup_date,return_due_date,rental_total,deposit_total,created_by) VALUES ('ZT-DLB','ZT-C9','T','2030-03-12','2030-03-10','2030-03-12',0,0,'ZT-A1')");
+    await addItem("ZT-DLB", "ZT-DL2", "2030-03-10", "2030-03-12", 0);
+    expect((await del(A, "ZT-DL2")).status).toBe(422); // has booking history -> must hide instead
+    expect((await db().execute("SELECT 1 FROM garments WHERE id='ZT-DL2'")).rows).toHaveLength(1);
+  });
+  it("customer delete: owner only, refused when they have bookings", async () => {
+    const mk = (n: string, ph: string) => H("POST", createC, "/api/v1/customers", { cookie: A, body: { name: n, phone: ph } });
+    const a = (await mk("Zt Del Cust", "9000011111")).data.customer.id as string;
+    const b = (await mk("Zt Keep Cust", "9000022222")).data.customer.id as string;
+    await db().execute({ sql: "INSERT INTO bookings(id,customer_id,event_name,event_date,pickup_date,return_due_date,rental_total,deposit_total,created_by) VALUES ('ZT-DCB',?,'T','2030-04-12','2030-04-10','2030-04-12',0,0,'ZT-A1')", args: [b] });
+    const del = (cookie: string, id: string) => H("DELETE", delC, `/api/v1/customers/${id}`, { cookie, params: { id } });
+    expect((await del(S, a)).status).toBe(403);
+    expect((await del(A, b)).status).toBe(422);
+    expect((await del(A, a)).status).toBe(200);
+    expect((await del(A, a)).status).toBe(404);
   });
   it("staff can fix descriptive details but not code/prices/hide; new categories are accepted as typed", async () => {
     const patch = (body: object) => H("PATCH", patchG, "/api/v1/garments/ZT-GA", { cookie: S, params: { id: "ZT-GA" }, body });
