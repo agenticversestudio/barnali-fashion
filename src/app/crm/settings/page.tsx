@@ -151,7 +151,7 @@ export default function SettingsPage() {
     try {
       const [stg, sync] = await Promise.all([
         settingsApi.get(true),
-        syncApi.getStatus().catch(() => null),
+        isAdmin ? syncApi.getStatus().catch(() => null) : Promise.resolve(null), // owner-only endpoint
       ]);
       setSettings(stg);
       setSyncStatus(sync);
@@ -173,7 +173,7 @@ export default function SettingsPage() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [isAdmin]);
 
   useEffect(() => {
     loadData();
@@ -488,6 +488,7 @@ export default function SettingsPage() {
       </form>
 
       {/* Google Sheets Sync & Disaster Recovery */}
+      {isAdmin && (
       <div className="surface p-6 space-y-4">
         <div className="font-bold text-ink text-sm pb-2 border-b border-line-soft flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -538,6 +539,7 @@ export default function SettingsPage() {
           </div>
         )}
       </div>
+      )}
 
       {/* App Store: Dedicated Studio App (No Browser Search Bar) */}
       <div className="surface p-6 space-y-4">

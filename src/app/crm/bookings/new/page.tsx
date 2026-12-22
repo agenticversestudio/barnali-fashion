@@ -94,6 +94,7 @@ function NewBookingWizardContent() {
   const [dryCleanCharge, setDryCleanCharge] = useState<number>(0);
   const [transitCharge, setTransitCharge] = useState<number>(0);
   const [advanceAmount, setAdvanceAmount] = useState<number>(2000);
+  const advanceEdited = useRef(false); // true once staff types their own advance
   const [paymentMode, setPaymentMode] = useState<PayMode>("UPI");
   const [bookingNotes, setBookingNotes] = useState("");
 
@@ -241,6 +242,8 @@ function NewBookingWizardContent() {
       setQuote(q);
       setConflicts(q.conflicts || []);
       setQuoteError(null);
+      // the pre-filled advance must never exceed the bill (cheap pieces): trim it unless staff typed their own
+      if (!advanceEdited.current && q.grandTotal > 0 && Number(advanceAmount) > q.grandTotal) setAdvanceAmount(q.grandTotal);
     } catch (err: any) {
       if (seq !== quoteSeq.current) return;
       setQuote(null);
@@ -253,6 +256,11 @@ function NewBookingWizardContent() {
   useEffect(() => {
     fetchQuote();
   }, [fetchQuote]);
+
+  // "Checking availability" is only a momentary notice: remove it as soon as the check finishes
+  useEffect(() => {
+    if (!quoting) setStepError((e) => (e === "Checking availability, wait a moment." ? null : e));
+  }, [quoting]);
 
   // Per-step validation
   // Step 1 = Costumes, Step 2 = Customer, Step 3 = Dates, Step 4 = Quote
@@ -1093,7 +1101,7 @@ function NewBookingWizardContent() {
                 min={0}
                 step={1}
                 value={advanceAmount}
-                onChange={(e) => setAdvanceAmount(Number(e.target.value) || 0)}
+                onChange={(e) => { advanceEdited.current = true; setAdvanceAmount(Number(e.target.value) || 0); }}
                 className="w-full p-2.5 bg-ivory border border-line rounded-xl font-mono font-bold text-plum focus:outline-none focus:ring-2 focus:ring-plum/30 focus:border-plum"
                 required
               />

@@ -58,6 +58,7 @@ export default function ExpensesPage() {
   }, []);
 
   const loadExpenses = useCallback(async () => {
+    if (!isAdmin) { setLoading(false); return; } // owner-only data: staff never call it (no pointless 403)
     setLoading(true);
     try {
       const res = await expensesApi.list();
@@ -67,7 +68,7 @@ export default function ExpensesPage() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [isAdmin]);
 
   useEffect(() => {
     loadExpenses();
