@@ -1,3 +1,4 @@
+import { requireMasterCode } from "@/server/services/masterCode";
 import { requireAdmin, requireUser } from "@/server/auth";
 import { audit } from "@/server/audit";
 import { tx } from "@/server/db";
@@ -95,6 +96,7 @@ export const PATCH = route(async (req: Request, ctx: Ctx) => {
 export const DELETE = route(async (req: Request, ctx: Ctx) => {
   const admin = await requireAdmin(req);
   const { id } = await ctx.params;
+  await requireMasterCode(req, admin);
   const keys = await tx(async (x) => {
     const g = await getGarmentRow(id, x);
     const used = await x.execute({

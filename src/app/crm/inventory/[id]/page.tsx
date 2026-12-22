@@ -29,7 +29,7 @@ import { CostumeThumb } from "@/components/ui/CostumeThumb";
 import type { GarmentDetailDto, GarmentStatus } from "@/types/api";
 import { useAuth } from "@/context/AuthContext";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { notify, askConfirm } from "@/lib/notify";
+import { notify, askConfirm, askMasterCode } from "@/lib/notify";
 import { EditGarmentModal } from "@/components/inventory/EditGarmentModal";
 import { compressGarmentPhoto } from "@/lib/imageCompress";
 
@@ -121,10 +121,11 @@ function GarmentDetailContent() {
   };
   const handleDeleteGarment = async () => {
     if (!garment) return;
-    if (!(await askConfirm(`Permanently delete ${garment.id} (${garment.name}) and its photos? This cannot be undone. Only possible if it was never booked.`, "Yes, delete forever"))) return;
+    const code = await askMasterCode(`Permanently delete ${garment.id} (${garment.name}) and its photos? This cannot be undone. Only possible if it was never booked.`);
+    if (!code) return;
     setAdminBusy(true);
     try {
-      await garmentsApi.remove(garment.id);
+      await garmentsApi.remove(garment.id, code);
       notify("Costume deleted");
       router.replace("/crm/inventory");
     } catch (err: any) {

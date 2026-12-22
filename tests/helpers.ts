@@ -1,4 +1,5 @@
 import { db } from "@/server/db";
+import { hashPassword } from "@/server/password";
 
 /**
  * Tests run against the Turso DB in .env.local using ids prefixed "ZT".
@@ -21,10 +22,21 @@ export async function cleanup() {
       "DELETE FROM expenses WHERE id LIKE 'ZT%' OR recorded_by LIKE 'ZT%'",
       "DELETE FROM cash_closings WHERE id LIKE 'ZT%' OR verified_by LIKE 'ZT%'",
       "DELETE FROM sessions WHERE user_id LIKE 'ZT%' OR user_id IN (SELECT id FROM users WHERE username LIKE 'zt!_%' ESCAPE '!')",
+      "DELETE FROM settings WHERE key LIKE 'master_code!_%' ESCAPE '!'",
       "DELETE FROM users WHERE id LIKE 'ZT%' OR username LIKE 'zt!_%' ESCAPE '!'",
     ],
     "write",
   );
+}
+
+/** The owner's Master Delete Code for tests: 4821. Pass MC as the headers of any permanent-delete call. */
+export const MC = { "x-master-code": "4821" };
+export async function setTestMasterCode() {
+  await db().execute({
+    sql: "INSERT INTO settings(key,value) VALUES ('master_code_hash',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+    args: [await hashPassword("4821")],
+  });
+  await db().execute("DELETE FROM settings WHERE key IN ('master_code_fails','master_code_locked_until')");
 }
 
 export async function baseFixtures() {
@@ -55,7 +67,6 @@ export async function addItem(bookingId: string, garmentId: string, pickup: stri
   });
 }
 
-import { hashPassword } from "@/server/password";
 import type { Role } from "@/types/api";
 
 export async function mkUser(id: string, username: string, role: Role, password = "TestPass#1", extra = "") {

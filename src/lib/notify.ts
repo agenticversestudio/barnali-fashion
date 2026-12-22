@@ -76,3 +76,67 @@ export function askConfirm(message: string, yesLabel = "Yes, continue"): Promise
     (row.lastChild as HTMLButtonElement).focus();
   });
 }
+
+/**
+ * Asks the owner for the 4-digit Master Delete Code before a PERMANENT delete. Resolves the code, or null on Cancel / Escape / click outside.
+ * Usage: const code = await askMasterCode("Permanently delete booking X?"); if (!code) return; await api.remove(id, code);
+ */
+export function askMasterCode(message: string, yesLabel = "Delete forever"): Promise<string | null> {
+  if (typeof document === "undefined") return Promise.resolve(null);
+  return new Promise((resolve) => {
+    const overlay = document.createElement("div");
+    overlay.setAttribute("role", "alertdialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.style.cssText = "position:fixed;inset:0;z-index:10000;background:rgba(24,20,30,.55);display:flex;align-items:center;justify-content:center;padding:16px";
+    const box = document.createElement("div");
+    box.style.cssText = "background:#fff;border-radius:16px;max-width:380px;width:100%;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.3);font-family:system-ui,sans-serif";
+    const text = document.createElement("p");
+    text.textContent = message;
+    text.style.cssText = "margin:0 0 12px;color:#18141E;font-size:14px;line-height:1.45;font-weight:600;white-space:pre-line";
+    const label = document.createElement("label");
+    label.textContent = "Master Delete Code (4 digits)";
+    label.style.cssText = "display:block;font-size:11px;font-weight:700;color:#6B6478;text-transform:uppercase;margin-bottom:4px";
+    const input = document.createElement("input");
+    input.type = "password";
+    input.inputMode = "numeric";
+    input.autocomplete = "off";
+    input.maxLength = 4;
+    input.setAttribute("aria-label", "Master Delete Code");
+    input.style.cssText = "width:100%;box-sizing:border-box;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid #E8E2F0;font-size:20px;letter-spacing:8px;text-align:center;font-weight:700";
+    const err = document.createElement("div");
+    err.style.cssText = "min-height:18px;margin:6px 0 10px;color:#9F1239;font-size:12px;font-weight:600";
+    const row = document.createElement("div");
+    row.style.cssText = "display:flex;gap:8px;justify-content:flex-end";
+    const done = (v: string | null) => {
+      document.removeEventListener("keydown", onKey);
+      overlay.remove();
+      resolve(v);
+    };
+    const submit = () => {
+      if (!/^\d{4}$/.test(input.value)) { err.textContent = "Enter exactly 4 digits."; input.focus(); return; }
+      done(input.value);
+    };
+    const mkBtn = (txt: string, primary: boolean, onClick: () => void) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = txt;
+      b.style.cssText =
+        "min-height:44px;padding:0 16px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;" +
+        (primary ? "background:#BE123C;color:#fff;border:0" : "background:#fff;color:#18141E;border:1px solid #E8E2F0");
+      b.addEventListener("click", onClick);
+      return b;
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") done(null);
+      if (e.key === "Enter") submit();
+    };
+    input.addEventListener("input", () => { input.value = input.value.replace(/\D/g, "").slice(0, 4); err.textContent = ""; });
+    document.addEventListener("keydown", onKey);
+    overlay.addEventListener("click", (e) => { if (e.target === overlay) done(null); });
+    row.append(mkBtn("Cancel", false, () => done(null)), mkBtn(yesLabel, true, submit));
+    box.append(text, label, input, err, row);
+    overlay.appendChild(box);
+    document.body.appendChild(overlay);
+    input.focus();
+  });
+}

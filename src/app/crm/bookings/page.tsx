@@ -35,7 +35,7 @@ import type { BookingDto, BookingStatus, PayMode, Settlement, NextAction } from 
 import { useAuth } from "@/context/AuthContext";
 import { PhotoCapture } from "@/components/operations/PhotoCapture";
 import { AddPaymentModal } from "@/components/operations/AddPaymentModal";
-import { notify, askConfirm } from "@/lib/notify";
+import { notify, askConfirm, askMasterCode } from "@/lib/notify";
 
 function BookingsContent() {
   const router = useRouter();
@@ -88,6 +88,23 @@ function BookingsContent() {
   // Add Payment Modal State
   const [paymentModalBooking, setPaymentModalBooking] = useState<BookingDto | null>(null);
   const [paymentModalKind, setPaymentModalKind] = useState<"BALANCE" | "DEPOSIT" | "EXTRA" | "REFUND">("BALANCE");
+
+  // Owner only: remove a booking and its payments for good. Needs the 4-digit Master Delete Code.
+  const deleteBookingForever = async (b: BookingDto) => {
+    const paid = (b.payments || []).length;
+    const code = await askMasterCode(
+      `Permanently delete ${b.id} (${b.customer.name})?\nThis removes the booking and its ${paid} payment record${paid === 1 ? "" : "s"} for good. It cannot be undone.`,
+    );
+    if (!code) return;
+    try {
+      const r = await bookingsApi.remove(b.id, code);
+      setSelectedOrder(null);
+      notify(`Booking deleted${r.sheetSynced ? "" : ". The Google Sheet will update at the next nightly sync."}`, "ok");
+      await loadBookings();
+    } catch (err: any) {
+      notify(err?.message || "Could not delete the booking");
+    }
+  };
 
   const loadBookings = useCallback(async () => {
     setLoading(true);
@@ -1193,6 +1210,16 @@ function BookingsContent() {
               )}
             </div>
 
+            {isAdmin && selectedOrder.status !== "OUT_ON_RENT" && (
+              <div className="flex justify-end pt-2">
+                <button
+                  onClick={() => deleteBookingForever(selectedOrder)}
+                  className="px-3 min-h-11 text-rose-700 hover:bg-rose-50 border border-rose-200 font-semibold rounded-xl text-xs cursor-pointer"
+                >
+                  Delete permanently
+                </button>
+              </div>
+            )}
             <div className="flex items-center justify-between pt-3 border-t border-stone-100">
               {selectedOrder.status !== "CANCELLED" && (
                 <button

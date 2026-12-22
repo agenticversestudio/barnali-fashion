@@ -95,6 +95,27 @@ export default function SettingsPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [syncing, setSyncing] = useState(false);
+  // Master Delete Code (owner only): needed for every permanent delete
+  const [mcPassword, setMcPassword] = useState("");
+  const [mcCode, setMcCode] = useState("");
+  const [mcSaving, setMcSaving] = useState(false);
+  const handleSaveMasterCode = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!/^\d{4}$/.test(mcCode)) { notify("The code must be exactly 4 digits."); return; }
+    if (!mcPassword) { notify("Enter your login password to confirm."); return; }
+    setMcSaving(true);
+    try {
+      await settingsApi.setMasterCode(mcPassword, mcCode);
+      setSettings((s) => (s ? { ...s, masterCodeSet: true } : s));
+      setMcPassword("");
+      setMcCode("");
+      notify("Master Delete Code saved. Keep it secret.");
+    } catch (err: any) {
+      notify(err?.message || "Could not save the code");
+    } finally {
+      setMcSaving(false);
+    }
+  };
   const [installPrompt, setInstallPrompt] = useState<{ prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> } | null>(null);
   const [isStandalone, setIsStandalone] = useState(false);
 
@@ -534,6 +555,53 @@ export default function SettingsPage() {
           )}
         </div>
       </form>
+
+      {/* Master Delete Code */}
+      {isAdmin && (
+        <form onSubmit={handleSaveMasterCode} className="surface p-6 space-y-3">
+          <div className="font-bold text-ink text-sm pb-2 border-b border-line-soft flex items-center justify-between">
+            <span>Master Delete Code</span>
+            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${settings?.masterCodeSet ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-800"}`}>
+              {settings?.masterCodeSet ? "SET" : "NOT SET"}
+            </span>
+          </div>
+          <p className="text-xs text-ink-soft">
+            A secret 4-digit code that only the owner knows. It is asked every time a booking, customer, costume or expense is deleted
+            permanently. Without it nothing can be deleted for good. 5 wrong tries lock it for 15 minutes.
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-[11px] font-bold text-ink-soft uppercase mb-1">{settings?.masterCodeSet ? "New 4-digit code" : "4-digit code"}</label>
+              <input
+                type="password"
+                inputMode="numeric"
+                autoComplete="off"
+                maxLength={4}
+                value={mcCode}
+                onChange={(e) => setMcCode(e.target.value.replace(/\D/g, "").slice(0, 4))}
+                className="w-full min-h-11 p-2.5 bg-ivory border border-line rounded-xl font-bold font-mono tracking-[0.4em] text-center"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-bold text-ink-soft uppercase mb-1">Your login password (to confirm)</label>
+              <input
+                type="password"
+                autoComplete="current-password"
+                value={mcPassword}
+                onChange={(e) => setMcPassword(e.target.value)}
+                className="w-full min-h-11 p-2.5 bg-ivory border border-line rounded-xl"
+              />
+            </div>
+          </div>
+          <button
+            type="submit"
+            disabled={mcSaving}
+            className="px-4 min-h-11 bg-plum hover:bg-plum-dark text-white text-xs font-bold rounded-xl disabled:opacity-60 cursor-pointer"
+          >
+            {mcSaving ? "Saving..." : settings?.masterCodeSet ? "Change code" : "Set code"}
+          </button>
+        </form>
+      )}
 
       {/* Google Sheets Sync & Disaster Recovery */}
       {isAdmin && (

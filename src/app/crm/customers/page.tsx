@@ -24,7 +24,7 @@ import {
   List,
 } from "lucide-react";
 import { customersApi } from "@/lib/api";
-import { notify, askConfirm } from "@/lib/notify";
+import { notify, askMasterCode } from "@/lib/notify";
 import { formatINR, formatDate, plural } from "@/lib/utils";
 import type { CustomerDto } from "@/types/api";
 import { useAuth } from "@/context/AuthContext";
@@ -108,9 +108,10 @@ function CustomersContent() {
   };
 
   const deleteCustomer = async (c: CustomerDto) => {
-    if (!(await askConfirm(`Delete customer ${c.name} (${c.phone})? Only possible if they have no bookings. This cannot be undone.`, "Yes, delete"))) return;
+    const code = await askMasterCode(`Permanently delete customer ${c.name} (${c.phone})? Only possible if they have no bookings. This cannot be undone.`);
+    if (!code) return;
     try {
-      await customersApi.remove(c.id);
+      await customersApi.remove(c.id, code);
       setSelectedCustomer(null);
       notify("Customer deleted");
       await loadCustomers();

@@ -250,4 +250,4 @@ export interface ReportSummary {
 
 // ---------- sheets sync (admin) ----------
 export interface SyncStatus { lastSyncAt?: string; lastStatus?: "OK" | "FAILED"; lastMessage?: string; configured: boolean }
-export interface SettingsDto { lateFeePercent: number; includedDays: number; extraDayPercent: number; bufferDays: number; shopName: string; shopAddress: string; shopPhone: string; defaultCareVendor: string; shopLogo?: string }
+export interface SettingsDto { lateFeePercent: number; includedDays: number; extraDayPercent: number; masterCodeSet: boolean; bufferDays: number; shopName: string; shopAddress: string; shopPhone: string; defaultCareVendor: string; shopLogo?: string }

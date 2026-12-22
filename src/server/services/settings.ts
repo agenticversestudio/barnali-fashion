@@ -21,6 +21,7 @@ function toDto(m: Map<string, string>): SettingsDto {
     shopPhone: get("shop_phone"),
     defaultCareVendor: get("default_care_vendor"),
     shopLogo: get("shop_logo"),
+    masterCodeSet: m.has("master_code_hash"),
   };
 }
 

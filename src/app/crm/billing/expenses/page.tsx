@@ -21,7 +21,7 @@ import { todayIST } from "@/lib/dates";
 import type { ExpenseDto } from "@/types/api";
 import { useAuth } from "@/context/AuthContext";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { notify, askConfirm } from "@/lib/notify";
+import { notify, askConfirm, askMasterCode } from "@/lib/notify";
 
 const CATEGORIES = [
   "Dry Cleaning & Laundry",
@@ -119,9 +119,10 @@ export default function ExpensesPage() {
   };
 
   const handleDeleteExpense = async (id: string) => {
-    if (!(await askConfirm("Are you sure you want to delete this expense record?"))) return;
+    const code = await askMasterCode("Permanently delete this expense record? It cannot be undone.");
+    if (!code) return;
     try {
-      await expensesApi.delete(id);
+      await expensesApi.delete(id, code);
       await loadExpenses();
     } catch (err: any) {
       notify(err?.message || "Failed to delete expense");

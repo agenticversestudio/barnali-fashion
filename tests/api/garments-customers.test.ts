@@ -8,7 +8,7 @@ import { PATCH as locG } from "@/app/api/v1/garments/[id]/location/route";
 import { PATCH as statG } from "@/app/api/v1/garments/[id]/status/route";
 import { GET as listC, POST as createC } from "@/app/api/v1/customers/route";
 import { GET as getC, PATCH as patchC, DELETE as delC } from "@/app/api/v1/customers/[id]/route";
-import { addBooking, addItem, call, cleanup, cookieOf, mkUser } from "../helpers";
+import { addBooking, addItem, call, cleanup, cookieOf, MC, mkUser, setTestMasterCode } from "../helpers";
 
 let A = "";
 let S = "";
@@ -17,6 +17,7 @@ const H = (m: string, h: unknown, path: string, o: Parameters<typeof call>[3] = 
 beforeAll(async () => {
   await cleanup();
   await mkUser("ZT-A1", "zt_admin", "admin");
+  await setTestMasterCode();
   await mkUser("ZT-S1", "zt_staff", "staff");
   A = cookieOf(await H("POST", login, "/api/v1/auth/login", { body: { username: "zt_admin", password: "TestPass#1" } }));
   S = cookieOf(await H("POST", login, "/api/v1/auth/login", { body: { username: "zt_staff", password: "TestPass#1" } }));
@@ -120,7 +121,7 @@ describe("garments: admin writes", () => {
     const mk = (id: string) => H("POST", createG, "/api/v1/garments", { cookie: A, body: { id, name: "Zt Del", category: "Party Gown", size: "M", rack: "Rack Z-1", rentalPrice: 900, securityDeposit: 100 } });
     await mk("ZT-DL1"); await mk("ZT-DL2");
     await db().execute({ sql: "INSERT INTO photos(id,garment_id,kind,object_key,created_by) VALUES ('ZT-DLP','ZT-DL1','MAIN','k/zt-dl','ZT-A1')", args: [] });
-    const del = (cookie: string, id: string) => H("DELETE", delG, `/api/v1/garments/${id}`, { cookie, params: { id } });
+    const del = (cookie: string, id: string) => H("DELETE", delG, `/api/v1/garments/${id}`, { cookie, params: { id }, headers: MC });
     expect((await del(S, "ZT-DL1")).status).toBe(403);
     expect((await del(A, "ZT-NOPE")).status).toBe(404);
     expect((await del(A, "ZT-DL1")).status).toBe(200);
@@ -137,7 +138,7 @@ describe("garments: admin writes", () => {
     const a = (await mk("Zt Del Cust", "9000011111")).data.customer.id as string;
     const b = (await mk("Zt Keep Cust", "9000022222")).data.customer.id as string;
     await db().execute({ sql: "INSERT INTO bookings(id,customer_id,event_name,event_date,pickup_date,return_due_date,rental_total,deposit_total,created_by) VALUES ('ZT-DCB',?,'T','2030-04-12','2030-04-10','2030-04-12',0,0,'ZT-A1')", args: [b] });
-    const del = (cookie: string, id: string) => H("DELETE", delC, `/api/v1/customers/${id}`, { cookie, params: { id } });
+    const del = (cookie: string, id: string) => H("DELETE", delC, `/api/v1/customers/${id}`, { cookie, params: { id }, headers: MC });
     expect((await del(S, a)).status).toBe(403);
     expect((await del(A, b)).status).toBe(422);
     expect((await del(A, a)).status).toBe(200);

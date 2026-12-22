@@ -13,7 +13,7 @@ import { POST as closeCash } from "@/app/api/v1/cash/closing/route";
 import { GET as closings } from "@/app/api/v1/cash/closings/route";
 import { GET as summary } from "@/app/api/v1/reports/summary/route";
 import { GET as csv } from "@/app/api/v1/reports/export.csv/route";
-import { call, cleanup, cookieOf, mkUser } from "../helpers";
+import { call, cleanup, cookieOf, MC, mkUser, setTestMasterCode } from "../helpers";
 
 let A = "";
 let S = "";
@@ -33,6 +33,7 @@ beforeAll(async () => {
   await cleanup();
   await db().execute("DELETE FROM cash_closings WHERE date LIKE '2025-03-%'");
   await mkUser("ZT-A1", "zt_admin", "admin");
+  await setTestMasterCode();
   await mkUser("ZT-S1", "zt_staff", "staff");
   await sql("INSERT INTO customers(id,name,phone) VALUES ('ZT-C1','=Evil Name','7999000099')");
   for (const g of ["ZT-G1", "ZT-G2", "ZT-G3"]) await sql("INSERT INTO garments(id,name,category,size,rack,rental_price,security_deposit) VALUES (?,?,?,?,?,?,?)", [g, `Zt ${g}`, "Lehenga", "M", "R", 5000, 3000]);
@@ -124,8 +125,8 @@ describe("expenses (admin only)", () => {
     expect(p.data.expense.amount).toBe(800);
     const a = await sql("SELECT before,after FROM audit_log WHERE action='expense.edit' AND entity_id=?", [id]);
     expect(JSON.parse(String(a.rows[0].before)).amount).toBe(750);
-    expect((await H("DELETE", delExp, `/api/v1/expenses/${id}`, { cookie: A, params: { id } })).status).toBe(200);
-    expect((await H("DELETE", delExp, `/api/v1/expenses/${id}`, { cookie: A, params: { id } })).status).toBe(404);
+    expect((await H("DELETE", delExp, `/api/v1/expenses/${id}`, { cookie: A, params: { id }, headers: MC })).status).toBe(200);
+    expect((await H("DELETE", delExp, `/api/v1/expenses/${id}`, { cookie: A, params: { id }, headers: MC })).status).toBe(404);
     expect((await sql("SELECT 1 FROM audit_log WHERE action='expense.delete' AND entity_id=?", [id])).rows).toHaveLength(1);
   });
   it("validation", async () => {

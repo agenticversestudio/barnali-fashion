@@ -2,6 +2,7 @@ import { requireAdmin, requireUser } from "@/server/auth";
 import { audit } from "@/server/audit";
 import { tx } from "@/server/db";
 import { fail, json, readJson, route } from "@/server/http";
+import { requireMasterCode } from "@/server/services/masterCode";
 import { CUSTOMER_COLS, customerDtos, getCustomerRow, parseCustomer, upsertCustomer } from "@/server/services/customers";
 
 type Ctx = { params: Promise<{ id: string }> };
@@ -29,6 +30,7 @@ export const PATCH = route(async (req: Request, ctx: Ctx) => {
 export const DELETE = route(async (req: Request, ctx: Ctx) => {
   const admin = await requireAdmin(req);
   const { id } = await ctx.params;
+  await requireMasterCode(req, admin);
   await tx(async (x) => {
     const c = await getCustomerRow(id, x);
     const n = await x.execute({ sql: "SELECT COUNT(*) n FROM bookings WHERE customer_id=?", args: [id] });

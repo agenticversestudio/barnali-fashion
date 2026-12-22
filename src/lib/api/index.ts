@@ -164,8 +164,8 @@ export const garmentsApi = {
   },
 
   /** Owner only. Refused by the server when the costume has booking/laundry history (hide it instead). */
-  remove: async (id: string) => {
-    const res = await api.del<{ ok: boolean }>(`/garments/${id}`);
+  remove: async (id: string, masterCode: string) => {
+    const res = await api.del<{ ok: boolean }>(`/garments/${id}`, { headers: { "X-Master-Code": masterCode } });
     invalidateClientCache("garments");
     return res;
   },
@@ -218,8 +218,8 @@ export const customersApi = {
     return res;
   },
 
-  remove: async (id: string) => {
-    const res = await api.del<{ ok: boolean }>(`/customers/${id}`);
+  remove: async (id: string, masterCode: string) => {
+    const res = await api.del<{ ok: boolean }>(`/customers/${id}`, { headers: { "X-Master-Code": masterCode } });
     invalidateClientCache("customers");
     return res;
   },
@@ -300,6 +300,13 @@ export const bookingsApi = {
     return res;
   },
 
+  /** Owner only, needs the Master Delete Code. Permanently removes the booking and its payments. */
+  remove: async (id: string, masterCode: string) => {
+    const res = await api.del<{ ok: boolean; paymentsRemoved: number; sheetSynced: boolean }>(`/bookings/${id}`, { headers: { "X-Master-Code": masterCode } });
+    for (const k of ["bookings", "garments", "customers", "alerts", "cash", "reports"]) invalidateClientCache(k);
+    return res;
+  },
+
   cancel: async (id: string, data: CancelRequest) => {
     const res = await unwrap<BookingDto>(api.post(`/bookings/${id}/cancel`, data), "booking");
     invalidateClientCache("bookings");
@@ -361,7 +368,7 @@ export const expensesApi = {
 
   update: (id: string, data: Partial<Omit<ExpenseDto, "id">>) => unwrap<ExpenseDto>(api.patch(`/expenses/${id}`, data), "expense"),
 
-  delete: (id: string) => api.del<{ ok: boolean }>(`/expenses/${id}`),
+  delete: (id: string, masterCode: string) => api.del<{ ok: boolean }>(`/expenses/${id}`, { headers: { "X-Master-Code": masterCode } }),
 };
 
 // ======================== CASH CLOSING ========================
@@ -436,6 +443,13 @@ export const settingsApi = {
 
   update: async (data: Partial<SettingsDto>) => {
     const res = await unwrap<SettingsDto>(api.patch("/settings", data), "settings");
+    invalidateClientCache("settings");
+    return res;
+  },
+
+  /** Owner only: set or change the 4-digit Master Delete Code (needs the owner's login password). */
+  setMasterCode: async (password: string, newCode: string) => {
+    const res = await api.post<{ ok: boolean }>("/settings/master-code", { password, newCode });
     invalidateClientCache("settings");
     return res;
   },
