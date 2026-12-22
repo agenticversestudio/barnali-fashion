@@ -19,7 +19,7 @@ const METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE"];
 const STAFF_OK = new Set([
   "GET /api/v1/auth/me",
   "GET /api/v1/garments", "GET /api/v1/garments/availability", "GET /api/v1/garments/[id]",
-  "PATCH /api/v1/garments/[id]/location", "PATCH /api/v1/garments/[id]/status",
+  "PATCH /api/v1/garments/[id]", "PATCH /api/v1/garments/[id]/location", "PATCH /api/v1/garments/[id]/status",
   "GET /api/v1/customers", "POST /api/v1/customers", "GET /api/v1/customers/[id]", "PATCH /api/v1/customers/[id]",
   "POST /api/v1/bookings/quote", "GET /api/v1/bookings", "POST /api/v1/bookings", "GET /api/v1/bookings/[id]", "PATCH /api/v1/bookings/[id]",
   "POST /api/v1/bookings/[id]/pickup", "POST /api/v1/bookings/[id]/return", "POST /api/v1/bookings/[id]/payments",

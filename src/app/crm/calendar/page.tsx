@@ -105,8 +105,7 @@ export default function AvailabilityCalendarPage() {
     }
   };
 
-  const categories = [
-    "ALL",
+  const baseCategories = [
     "Engagement Gown",
     "Pre-Wedding Gown",
     "Bridal Lehenga",
@@ -121,6 +120,13 @@ export default function AvailabilityCalendarPage() {
     "Haldi & Mehendi Outfit",
     "Jewellery",
   ];
+  // custom categories that exist in stock must also be filterable here
+  const [extraCats, setExtraCats] = useState<string[]>([]);
+  useEffect(() => {
+    if (selectedCategory === "ALL") setExtraCats(Array.from(new Set(rows.map((r) => r.category).filter((c) => c && !baseCategories.includes(c)))));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rows, selectedCategory]);
+  const categories = ["ALL", ...baseCategories, ...extraCats];
 
   return (
     <div className="space-y-4 md:space-y-6">

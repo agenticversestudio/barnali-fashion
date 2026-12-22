@@ -30,6 +30,7 @@ import type { GarmentDetailDto, GarmentStatus } from "@/types/api";
 import { useAuth } from "@/context/AuthContext";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { notify, askConfirm } from "@/lib/notify";
+import { EditGarmentModal } from "@/components/inventory/EditGarmentModal";
 import { compressGarmentPhoto } from "@/lib/imageCompress";
 
 function GarmentDetailContent() {
@@ -53,6 +54,8 @@ function GarmentDetailContent() {
   const [rack, setRack] = useState("");
   const [shelf, setShelf] = useState("");
   const [savingRack, setSavingRack] = useState(false);
+
+  const [editingDetails, setEditingDetails] = useState(false);
 
   // Photo Upload
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
@@ -210,6 +213,16 @@ function GarmentDetailContent() {
         </div>
 
         <div className="flex items-center gap-2">
+          {(
+            <button
+              type="button"
+              onClick={() => setEditingDetails(true)}
+              className="px-4 min-h-11 border border-line hover:bg-ivory-deep text-ink rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            >
+              <Edit2 className="w-3.5 h-3.5" />
+              <span>Edit Details</span>
+            </button>
+          )}
           <Link
             href={`/crm/bookings/new?sku=${garment.id}`}
             className="px-5 min-h-11 bg-plum hover:bg-plum-dark text-white rounded-xl text-sm font-semibold shadow-[0_1px_2px_rgba(75,24,53,0.3)] flex items-center justify-center gap-2 transition-colors"
@@ -521,6 +534,19 @@ function GarmentDetailContent() {
           </div>
         </div>
       </div>
+      {editingDetails && garment && (
+        <EditGarmentModal
+          garment={garment}
+          isAdmin={isAdmin}
+          onClose={() => setEditingDetails(false)}
+          onSaved={(newId) => {
+            setEditingDetails(false);
+            notify("Costume details saved");
+            if (newId !== garment.id) router.replace(`/crm/inventory/${newId}`);
+            else loadGarment();
+          }}
+        />
+      )}
     </div>
   );
 }

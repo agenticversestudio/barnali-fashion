@@ -38,6 +38,7 @@ function CustomersContent() {
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [showAddModal, setShowAddModal] = useState(false);
+  const [editId, setEditId] = useState<string | null>(null); // set while editing an existing customer
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -91,7 +92,22 @@ function CustomersContent() {
   const totalActiveRentals = customers.reduce((acc, c) => acc + (c.activeRentals || 0), 0);
   const totalHeldDeposits = customers.reduce((acc, c) => acc + (c.depositsHeld || 0), 0);
 
+  const openEdit = (c: CustomerDto) => {
+    setEditId(c.id);
+    setName(c.name);
+    setPhone(c.phone);
+    setWhatsapp(c.whatsapp ?? "");
+    setAddress(c.address ?? "");
+    setCity(c.city ?? "");
+    setPincode(c.pincode ?? "");
+    setNotes(c.notes ?? "");
+    setError(null);
+    setSelectedCustomer(null);
+    setShowAddModal(true);
+  };
+
   const closeAddModal = () => {
+    setEditId(null);
     setShowAddModal(false);
     setError(null);
     setName("");
@@ -114,7 +130,7 @@ function CustomersContent() {
     setError(null);
 
     try {
-      await customersApi.createOrUpdate({
+      const payload = {
         name: name.trim(),
         phone: phone.trim(),
         whatsapp: whatsapp.trim() || phone.trim(),
@@ -122,7 +138,9 @@ function CustomersContent() {
         city: city.trim() || "Bargarh",
         pincode: pincode.trim() || undefined,
         notes: notes.trim() || undefined,
-      });
+      };
+      if (editId) await customersApi.update(editId, payload);
+      else await customersApi.createOrUpdate(payload);
 
       closeAddModal();
       await loadCustomers();
@@ -570,6 +588,13 @@ function CustomersContent() {
             </div>
 
             <div className="flex items-center gap-2 pt-2 border-t border-line">
+              <button
+                type="button"
+                onClick={() => openEdit(selectedCustomer)}
+                className="px-4 py-2.5 bg-ivory hover:bg-ivory-deep text-ink-soft border border-line font-semibold rounded-xl text-center text-xs transition-colors cursor-pointer"
+              >
+                Edit
+              </button>
               <Link
                 href={`/crm/bookings?q=${selectedCustomer.phone}`}
                 onClick={closeCustomer}
@@ -597,7 +622,7 @@ function CustomersContent() {
           <div className="bg-white rounded-3xl max-w-md w-full p-6 border border-line shadow-2xl space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-line">
               <div>
-                <h3 className="font-display font-semibold text-ink text-base">Register New Customer</h3>
+                <h3 className="font-display font-semibold text-ink text-base">{editId ? "Edit Customer" : "Register New Customer"}</h3>
                 <p className="text-[11px] text-ink-soft">Saves customer profile into live database</p>
               </div>
               <button

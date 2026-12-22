@@ -100,6 +100,36 @@ describe("garments: admin writes", () => {
     expect(JSON.parse(String(a.rows[0].before)).rental).toBe(2000);
     expect(JSON.parse(String(a.rows[0].after)).rental).toBe(2500);
   });
+  it("staff can fix descriptive details but not code/prices/hide; new categories are accepted as typed", async () => {
+    const patch = (body: object) => H("PATCH", patchG, "/api/v1/garments/ZT-GA", { cookie: S, params: { id: "ZT-GA" }, body });
+    const ok = await patch({ name: "Zt Red Lehenga v2", category: "Custom Saree", colour: "Maroon" });
+    expect(ok.status).toBe(200);
+    expect(ok.data.garment).toMatchObject({ name: "Zt Red Lehenga v2", category: "Custom Saree", colour: "Maroon" });
+    for (const body of [{ newId: "ZT-GZZ" }, { rentalPrice: 1 }, { securityDeposit: 1 }, { purchaseCost: 1 }, { active: false }])
+      expect((await patch(body)).status).toBe(403);
+  });
+  it("owner can change code + name: history, photos and care move with it; staff cannot; clashes and open bookings are refused", async () => {
+    const mk = (id: string) => H("POST", createG, "/api/v1/garments", { cookie: A, body: { id, name: "Zt Rename", category: "Party Gown", size: "M", rack: "Rack Z-1", rentalPrice: 900, securityDeposit: 100 } });
+    expect((await mk("ZT-RN1")).status).toBe(201);
+    expect((await mk("ZT-RN2")).status).toBe(201);
+    await db().execute("INSERT OR IGNORE INTO customers(id,name,phone) VALUES ('ZT-C9','Test Cust9','0000000009')");
+    await db().execute("INSERT INTO bookings(id,customer_id,event_name,event_date,pickup_date,return_due_date,rental_total,deposit_total,created_by) VALUES ('ZT-RNB','ZT-C9','T','2030-01-12','2030-01-10','2030-01-12',0,0,'ZT-A1')");
+    await addItem("ZT-RNB", "ZT-RN1", "2030-01-10", "2030-01-12", 0);
+    await db().execute({ sql: "INSERT INTO photos(id,garment_id,kind,object_key,created_by) VALUES ('ZT-RNP','ZT-RN1','MAIN','k/zt-rn','ZT-A1')", args: [] });
+    const patch = (cookie: string, id: string, body: object) => H("PATCH", patchG, `/api/v1/garments/${id}`, { cookie, params: { id }, body });
+    expect((await patch(S, "ZT-RN1", { newId: "ZT-RN9" })).status).toBe(403);
+    expect((await patch(A, "ZT-RN1", { newId: "ZT-RN2" })).status).toBe(422); // code already used
+    expect((await patch(A, "ZT-RN1", { newId: "bad code!" })).status).toBe(400);
+    const r = await patch(A, "ZT-RN1", { newId: "zt-rn9", name: "Zt Renamed" });
+    expect(r.status).toBe(200);
+    expect(r.data.garment).toMatchObject({ id: "ZT-RN9", name: "Zt Renamed" });
+    expect((await db().execute("SELECT 1 FROM garments WHERE id='ZT-RN1'")).rows).toHaveLength(0);
+    expect((await db().execute("SELECT 1 FROM booking_items WHERE garment_id='ZT-RN9' AND booking_id='ZT-RNB'")).rows).toHaveLength(1);
+    expect((await db().execute("SELECT 1 FROM photos WHERE garment_id='ZT-RN9'")).rows).toHaveLength(1);
+    await addItem("ZT-RNB", "ZT-RN9", "2030-02-10", "2030-02-12", 1);
+    expect((await patch(A, "ZT-RN9", { newId: "ZT-RN8" })).status).toBe(422); // active booking blocks a code change
+    expect((await patch(A, "ZT-RN9", { name: "Zt Still Editable" })).status).toBe(200); // other edits still fine
+  });
 });
 
 describe("garments: location + status", () => {

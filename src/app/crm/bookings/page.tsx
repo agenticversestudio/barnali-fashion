@@ -257,6 +257,35 @@ function BookingsContent() {
   const [cnMode, setCnMode] = useState<PayMode>("CASH");
   const [cnBusy, setCnBusy] = useState(false);
   const [cnError, setCnError] = useState<string | null>(null);
+  const [editOrder, setEditOrder] = useState<BookingDto | null>(null);
+  const [edName, setEdName] = useState("");
+  const [edDate, setEdDate] = useState("");
+  const [edNotes, setEdNotes] = useState("");
+  const [edError, setEdError] = useState<string | null>(null);
+  const [edSaving, setEdSaving] = useState(false);
+  const openEditDetails = (b: BookingDto) => {
+    setEditOrder(b);
+    setEdName(b.eventName);
+    setEdDate(b.eventDate);
+    setEdNotes(b.notes ?? "");
+    setEdError(null);
+  };
+  const submitEditDetails = async () => {
+    if (!editOrder) return;
+    if (!edName.trim()) { setEdError("Event name is required."); return; }
+    setEdSaving(true);
+    setEdError(null);
+    try {
+      const updated = await bookingsApi.update(editOrder.id, { eventName: edName.trim(), eventDate: edDate, notes: edNotes.trim() });
+      setEditOrder(null);
+      setSelectedOrder(updated);
+      await loadBookings();
+    } catch (err: any) {
+      setEdError(err?.message || "Could not save changes");
+    } finally {
+      setEdSaving(false);
+    }
+  };
   const [rescheduleOrder, setRescheduleOrder] = useState<BookingDto | null>(null);
   const [rsPickup, setRsPickup] = useState("");
   const [rsReturn, setRsReturn] = useState("");
@@ -1155,6 +1184,14 @@ function BookingsContent() {
             </div>
 
             <div className="flex items-center justify-between pt-3 border-t border-stone-100">
+              {selectedOrder.status !== "CANCELLED" && (
+                <button
+                  onClick={() => openEditDetails(selectedOrder)}
+                  className="px-3 min-h-11 mr-2 bg-subtle hover:bg-subtle-hover text-ink-soft font-semibold rounded-xl text-xs cursor-pointer"
+                >
+                  Edit details
+                </button>
+              )}
               {isAdmin && (selectedOrder.status === "CONFIRMED" || selectedOrder.status === "OUT_ON_RENT") && (
                 <div className="flex items-center gap-2">
                   <button
@@ -1283,6 +1320,29 @@ function BookingsContent() {
       )}
 
       {/* RESCHEDULE MODAL (admin) */}
+      {editOrder && (
+        <div className="fixed inset-0 bg-stone-900/50 flex items-center justify-center p-4 z-[60]">
+          <div className="bg-surface rounded-3xl max-w-sm w-full p-5 border border-line shadow-2xl space-y-3 text-xs">
+            <h3 className="font-display font-semibold text-ink text-base">Edit booking details</h3>
+            <p className="text-[11px] text-ink-soft">{editOrder.id} · to change pickup / return dates use Reschedule.</p>
+            <label className="block font-bold text-ink-soft uppercase text-[11px]">Event name
+              <input value={edName} onChange={(e) => setEdName(e.target.value)} maxLength={150} className="mt-1 w-full p-2.5 bg-ivory border border-line rounded-xl font-medium text-ink normal-case" />
+            </label>
+            <label className="block font-bold text-ink-soft uppercase text-[11px]">Event date
+              <input type="date" value={edDate} onChange={(e) => setEdDate(e.target.value)} className="mt-1 w-full p-2.5 bg-ivory border border-line rounded-xl font-medium text-ink" />
+            </label>
+            <label className="block font-bold text-ink-soft uppercase text-[11px]">Notes
+              <textarea value={edNotes} onChange={(e) => setEdNotes(e.target.value)} rows={2} maxLength={1000} className="mt-1 w-full p-2.5 bg-ivory border border-line rounded-xl font-medium text-ink normal-case" />
+            </label>
+            {edError && <div className="p-2.5 bg-red-50 border border-red-200 rounded-lg text-red-700">{edError}</div>}
+            <div className="flex gap-2 pt-1">
+              <button onClick={() => setEditOrder(null)} className="flex-1 min-h-11 rounded-xl border border-line font-semibold text-ink-soft cursor-pointer">Cancel</button>
+              <button onClick={submitEditDetails} disabled={edSaving} className="flex-1 min-h-11 rounded-xl bg-plum text-white font-semibold disabled:opacity-60 cursor-pointer">{edSaving ? "Saving..." : "Save"}</button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {rescheduleOrder && (
         <div className="fixed inset-0 bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-4 z-[60] animate-in fade-in">
           <div className="bg-white rounded-3xl max-w-md w-full p-6 border border-line shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">

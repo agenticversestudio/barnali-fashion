@@ -59,7 +59,9 @@ function InventoryContent() {
 
   const [costumeId, setCostumeId] = useState("");
   const [name, setName] = useState("");
-  const [category, setCategory] = useState<string>("Bridal Lehenga");
+  const [category, setCategory] = useState<string>(""); // nothing pre-selected, so a forgotten choice cannot silently become Bridal
+  const [customCategory, setCustomCategory] = useState("");
+  const [knownCategories, setKnownCategories] = useState<string[]>([]);
   const [size, setSize] = useState("");
   const [colour, setColour] = useState("");
   const [fabric, setFabric] = useState("");
@@ -92,6 +94,9 @@ function InventoryContent() {
         status: selectedStatus !== "ALL" ? (selectedStatus as GarmentStatus) : undefined,
       });
       setGarments(res.items || []);
+      if (selectedCategory === "ALL" && !searchTerm.trim() && selectedStatus === "ALL") {
+        setKnownCategories(Array.from(new Set((res.items || []).map((g) => g.category).filter(Boolean))));
+      }
     } catch (err) {
       console.error("Failed to load garments:", err);
       setLoadError(loadErrorMessage(err, "Could not load outfits."));
@@ -107,8 +112,7 @@ function InventoryContent() {
     return () => clearTimeout(timer);
   }, [loadGarments]);
 
-  const categories = [
-    "ALL",
+  const baseCategories = [
     "Engagement Gown",
     "Pre-Wedding Gown",
     "Bridal Lehenga",
@@ -123,6 +127,7 @@ function InventoryContent() {
     "Haldi & Mehendi Outfit",
     "Jewellery",
   ];
+  const categories = ["ALL", ...baseCategories, ...knownCategories.filter((c) => !baseCategories.includes(c))];
 
   const handleUpdateLocation = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -145,6 +150,11 @@ function InventoryContent() {
 
   const handleCreateGarment = async (e: React.FormEvent) => {
     e.preventDefault();
+    const finalCategory = (category === "__custom" ? customCategory : category).trim();
+    if (!finalCategory) {
+      setAddError("Please choose a category (or type a new one).");
+      return;
+    }
     if (!costumeId.trim() || !name.trim() || !size.trim() || !rentalPrice || !securityDeposit || !rack.trim()) {
       setAddError("Please fill in SKU ID, Name, Size, Rental Price, Deposit and Rack location.");
       return;
@@ -158,7 +168,7 @@ function InventoryContent() {
       await garmentsApi.create({
         id: createdId,
         name: name.trim(),
-        category,
+        category: finalCategory,
         size,
         colour,
         fabric,
@@ -194,6 +204,8 @@ function InventoryContent() {
       // Reset form
       setCostumeId("");
       setName("");
+      setCategory("");
+      setCustomCategory("");
       setDescription("");
       setSize("");
       setColour("");
@@ -892,14 +904,28 @@ function InventoryContent() {
                   <select
                     value={category}
                     onChange={(e) => setCategory(e.target.value)}
+                    required
                     className="w-full p-2.5 bg-ivory border border-line rounded-xl font-medium text-stone-800 cursor-pointer"
                   >
+                    <option value="" disabled>Select category…</option>
                     {categories.filter((c) => c !== "ALL").map((c) => (
                       <option key={c} value={c}>
                         {c}
                       </option>
                     ))}
+                    <option value="__custom">+ New category…</option>
                   </select>
+                  {category === "__custom" && (
+                    <input
+                      type="text"
+                      value={customCategory}
+                      onChange={(e) => setCustomCategory(e.target.value)}
+                      placeholder="Type new category"
+                      maxLength={60}
+                      required
+                      className="mt-2 w-full p-2.5 bg-ivory border border-line rounded-xl font-medium text-stone-800"
+                    />
+                  )}
                 </div>
               </div>
 

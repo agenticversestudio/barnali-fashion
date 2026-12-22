@@ -97,7 +97,7 @@ export interface CreateGarmentRequest {
   purchaseCost?: number; description?: string; fabric?: string; colour?: string; chest?: string; waist?: string;
   length?: string; blouseSize?: string; shelf?: string; condition?: string; notes?: string;
 }
-export type UpdateGarmentRequest = Partial<Omit<CreateGarmentRequest, "id">> & { active?: boolean };
+export type UpdateGarmentRequest = Partial<Omit<CreateGarmentRequest, "id">> & { active?: boolean; newId?: string };
 export interface UpdateLocationRequest { rack: string; shelf?: string }
 export interface UpdateStatusRequest { status: GarmentStatus; note?: string }
 export interface AvailabilityRow {
