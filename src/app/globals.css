@@ -446,6 +446,8 @@ html[data-theme="dark"] .due-banner { background: rgba(120, 72, 20, 0.42); borde
 .rent-field { background-color: #ffffff; color: var(--text-primary); border: 1px solid var(--border-default); }
 html[data-theme="dark"] .rent-card { background: var(--glass-bg-recessed); border-color: var(--glass-border); }
 html[data-theme="dark"] .rent-field { background: var(--glass-bg-recessed); }
+.rent-field[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+.rent-field::-webkit-outer-spin-button, .rent-field::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .rent-field:focus { outline: 2px solid var(--accent-primary); outline-offset: 1px; }
 html[data-theme="dark"] .bg-\[\#F8F6FA\],
 html[data-theme="dark"] .bg-\[\#F5F3F5\],

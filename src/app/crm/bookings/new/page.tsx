@@ -1236,7 +1236,7 @@ function NewBookingWizardContent() {
                 {quote.items.map((it) => {
                   const e = planEdits[it.garmentId] ?? {};
                   const unit = e.unit ?? "rs";
-                  const changed = Object.keys(rentPlans[it.garmentId] ?? {}).length > 0;
+                  const changed = Object.keys(rentPlans[it.garmentId] ?? {}).length > 0 || deposits[it.garmentId] !== undefined;
                   const box = "rent-field w-full min-h-11 p-2 rounded-xl font-mono font-bold text-right";
                   const lbl = "block text-[10px] font-bold uppercase text-ink-soft";
                   return (
@@ -1252,20 +1252,37 @@ function NewBookingWizardContent() {
                         <label className={lbl}>Rent covers (days)
                           <input type="number" min={1} max={30} inputMode="numeric" value={e.days ?? String(it.includedDays)} onChange={(ev) => setPlan(it.garmentId, { days: ev.target.value })} className={box} aria-label={`Number of days the rent of ${it.garmentId} is for`} />
                         </label>
-                        <label className={lbl}>Each extra day (₹)
-                          <input type="number" min={0} inputMode="decimal" value={e.extra ?? (unit === "pct" ? String(quote.extraDayPercent) : String(it.extraPerDay))} onChange={(ev) => setPlan(it.garmentId, { extra: ev.target.value })} className={box} aria-label={`Extra day charge for ${it.garmentId}`} />
+                        <label className={lbl}>Each extra day ({unit === "pct" ? "%" : "₹"})
+                          <div className="relative">
+                            <input type="number" min={0} inputMode="decimal" value={e.extra ?? (unit === "pct" ? String(quote.extraDayPercent) : String(it.extraPerDay))} onChange={(ev) => setPlan(it.garmentId, { extra: ev.target.value })} className={`${box} pr-14`} aria-label={`Extra day charge for ${it.garmentId}`} />
+                            <select
+                              value={unit}
+                              onChange={(ev) => setPlan(it.garmentId, { unit: ev.target.value as "rs" | "pct", extra: undefined })}
+                              className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-12 rounded-lg border border-line bg-transparent px-1 text-xs font-bold text-plum cursor-pointer"
+                              aria-label="Extra day charge unit"
+                            >
+                              <option value="rs">₹</option>
+                              <option value="pct">%</option>
+                            </select>
+                          </div>
                         </label>
                       </div>
-                      <label className={lbl}>Security deposit (₹, refundable)
-                        <input
-                          type="number" min={0} inputMode="numeric"
-                          value={depositEdits[it.garmentId] ?? String(it.deposit)}
-                          onChange={(ev) => setDepositEdits((d) => ({ ...d, [it.garmentId]: ev.target.value }))}
-                          className={box}
-                          aria-label={`Security deposit for ${it.garmentId}`}
-                        />
-                        {it.deposit !== it.listedDeposit && <span className="block normal-case font-normal text-[10px] text-ink-soft mt-0.5">Inventory deposit is {formatINR(it.listedDeposit)}. Changed for this booking.</span>}
-                      </label>
+                      <div className="grid grid-cols-2 items-end gap-2">
+                        <label className={lbl}>Security deposit (₹, refundable)
+                          <input
+                            type="number" min={0} inputMode="numeric"
+                            value={depositEdits[it.garmentId] ?? String(it.deposit)}
+                            onChange={(ev) => setDepositEdits((d) => ({ ...d, [it.garmentId]: ev.target.value }))}
+                            className={box}
+                            aria-label={`Security deposit for ${it.garmentId}`}
+                          />
+                        </label>
+                        <div className="pb-2.5 text-[11px] text-ink-soft">
+                          {it.deposit !== it.listedDeposit
+                            ? `Inventory deposit is ${formatINR(it.listedDeposit)}. Changed for this booking.`
+                            : "Same as in Inventory. Given back after the costume is returned."}
+                        </div>
+                      </div>
                       <div className="flex items-center justify-between gap-2 text-[11px] text-ink-soft">
                         <span>
                           {formatINR(it.baseRent)} is the rent for the first {it.includedDays} day{it.includedDays === 1 ? "" : "s"}.
@@ -1273,22 +1290,11 @@ function NewBookingWizardContent() {
                             ? ` Then ${formatINR(it.extraPerDay)} for each extra day: ${it.extraDays} extra day${it.extraDays === 1 ? "" : "s"} × ${formatINR(it.extraPerDay)} = ${formatINR(it.extraDays * it.extraPerDay)}.`
                             : ` This booking is ${quote.days} day${quote.days === 1 ? "" : "s"}, so there is no extra day charge.`}
                         </span>
-                        <span className="flex items-center gap-1">
-                          <select
-                            value={unit}
-                            onChange={(ev) => setPlan(it.garmentId, { unit: ev.target.value as "rs" | "pct", extra: undefined })}
-                            className="rent-field min-h-11 rounded-lg px-1 text-[11px]"
-                            aria-label="Extra day charge unit"
-                          >
-                            <option value="rs">₹ per day</option>
-                            <option value="pct">% of rent</option>
-                          </select>
                           {changed && (
-                            <button type="button" onClick={() => setPlanEdits((r) => { const n = { ...r }; delete n[it.garmentId]; return n; })} className="min-h-11 px-2 font-semibold text-plum hover:underline cursor-pointer">
+                            <button type="button" onClick={() => { setPlanEdits((r) => { const n = { ...r }; delete n[it.garmentId]; return n; }); setDepositEdits((r) => { const n = { ...r }; delete n[it.garmentId]; return n; }); }} className="min-h-11 px-2 font-semibold text-plum hover:underline cursor-pointer shrink-0">
                               Reset
                             </button>
                           )}
-                        </span>
                       </div>
                     </div>
                   );
@@ -1298,12 +1304,16 @@ function NewBookingWizardContent() {
               {(() => {
                 const rentSum = quote.items.reduce((t, i) => t + i.baseRent, 0);
                 const extraSum = quote.items.reduce((t, i) => t + i.extraDays * i.extraPerDay, 0);
+                const covered = Array.from(new Set(quote.items.map((i) => Math.min(i.includedDays, quote.days))));
+                const extraCounts = Array.from(new Set(quote.items.filter((i) => i.extraDays > 0).map((i) => i.extraDays)));
+                const rentLabel = covered.length === 1 ? `Rent (${covered[0]} day${covered[0] === 1 ? "" : "s"})` : "Rent";
+                const extraLabel = extraCounts.length === 1 ? `Extra charge (${extraCounts[0]} extra day${extraCounts[0] === 1 ? "" : "s"})` : "Extra charge (extra days)";
                 const row = "flex justify-between text-ink-soft";
                 const val = "font-mono font-semibold text-ink";
                 return (
                   <>
-                    <div className={row}><span>Rent ({quote.days} day{quote.days === 1 ? "" : "s"}):</span><span className={val}>{formatINR(rentSum)}</span></div>
-                    {extraSum > 0 && <div className={row}><span>Extra charge (extra days):</span><span className={val}>{formatINR(extraSum)}</span></div>}
+                    <div className={row}><span>{rentLabel}:</span><span className={val}>{formatINR(rentSum)}</span></div>
+                    {extraSum > 0 && <div className={row}><span>{extraLabel}:</span><span className={val}>{formatINR(extraSum)}</span></div>}
                     {quote.dryCleanCharge > 0 && <div className={row}><span>Dry Clean Charge:</span><span className={val}>{formatINR(quote.dryCleanCharge)}</span></div>}
                     {quote.transitCharge > 0 && <div className={row}><span>Transit / Delivery:</span><span className={val}>{formatINR(quote.transitCharge)}</span></div>}
                     <div>
