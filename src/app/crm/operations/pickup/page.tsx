@@ -25,6 +25,7 @@ import type { BookingDto, PayMode } from "@/types/api";
 import { useAuth } from "@/context/AuthContext";
 import { PhotoCapture } from "@/components/operations/PhotoCapture";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { AmountBlock } from "@/components/booking/AmountBlock";
 
 function PickupOperationsContent() {
   const { user } = useAuth();
@@ -294,32 +295,13 @@ function PickupOperationsContent() {
 
                 {/* Financial Verification */}
                 <div className="p-4 bg-gold-soft rounded-xl border border-line space-y-2">
-                  <div className="font-bold text-plum text-xs">Payment &amp; Deposit Verification</div>
-                  <div className="grid grid-cols-3 gap-2 text-center pt-1">
-                    <div className="p-2 bg-white rounded-lg border border-line">
-                      <div className="text-[10px] text-mute">Total Rental</div>
-                      <div className="font-bold text-ink mt-0.5 font-mono">
-                        {formatINR(selectedBooking.rentalTotal)}
-                      </div>
-                    </div>
-                    <div className="p-2 bg-white rounded-lg border border-line">
-                      <div className="text-[10px] text-mute">Amount Paid</div>
-                      <div className="font-bold text-emerald-700 mt-0.5 font-mono">
-                        {formatINR(selectedBooking.amountPaid)}
-                      </div>
-                    </div>
-                    <div className="p-2 bg-white rounded-lg border border-gold">
-                      <div className="text-[10px] text-gold-dark font-bold">Security Deposit</div>
-                      <div className="font-bold text-gold mt-0.5 font-mono">
-                        {formatINR(selectedBooking.depositTotal)}
-                      </div>
-                    </div>
-                  </div>
+                  <div className="font-bold text-plum text-xs">Money at pickup</div>
+                  <AmountBlock b={selectedBooking} />
 
                   {selectedBooking.balanceDue > 0 && (
                     <div className="p-3 bg-amber-50 rounded-xl border border-amber-200 mt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <div className="text-amber-900 font-bold">
-                        Collect Remaining Balance: {formatINR(selectedBooking.balanceDue)}
+                        Final amount to collect: {formatINR(selectedBooking.balanceDue)}
                       </div>
                       <div className="flex items-center gap-2">
                         <span className="text-[10px] font-semibold text-ink-soft">Payment Mode:</span>

@@ -161,7 +161,7 @@ export function AddPaymentModal({
                   ? "Pending Deposit Refund to Customer:"
                   : isCompleted
                   ? "Total Amount Client Owes:"
-                  : "Current Balance Due:"}
+                  : "Final amount to collect:"}
               </span>
               <span
                 className={`font-mono font-bold text-sm ${

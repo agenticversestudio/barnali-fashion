@@ -35,6 +35,7 @@ import type { BookingDto, BookingStatus, PayMode, Settlement, NextAction } from 
 import { useAuth } from "@/context/AuthContext";
 import { PhotoCapture } from "@/components/operations/PhotoCapture";
 import { AddPaymentModal } from "@/components/operations/AddPaymentModal";
+import { AmountBlock } from "@/components/booking/AmountBlock";
 import { notify, askConfirm, askMasterCode } from "@/lib/notify";
 
 function BookingsContent() {
@@ -535,7 +536,7 @@ function BookingsContent() {
   const payPill = (b: BookingDto) =>
     b.status === "CANCELLED" ? null : b.balanceDue > 0 ? (
       <span className="num inline-flex text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200 [html[data-theme='dark']_&]:bg-[#E69D63]/14 [html[data-theme='dark']_&]:text-[#E69D63] [html[data-theme='dark']_&]:border-[#E69D63]/28">
-        Due {formatINR(b.balanceDue)}
+        To collect {formatINR(b.balanceDue)}
       </span>
     ) : (
       <span className="inline-flex text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 [html[data-theme='dark']_&]:bg-[#34D399]/12 [html[data-theme='dark']_&]:text-[#34D399] [html[data-theme='dark']_&]:border-[#34D399]/25">
@@ -683,9 +684,9 @@ function BookingsContent() {
                     {b.status !== "CANCELLED" && (
                       <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[11px]">
                         <div className="flex justify-between gap-2"><dt className="text-mute">Total</dt><dd className="num font-semibold text-ink">{formatINR(b.grandTotal)}</dd></div>
-                        <div className="flex justify-between gap-2"><dt className="text-mute">Paid</dt><dd className="num font-semibold text-emerald-800">{formatINR(b.amountPaid)}</dd></div>
-                        <div className="flex justify-between gap-2"><dt className="text-mute">Balance due</dt><dd className={`num font-semibold ${b.balanceDue > 0 ? "text-amber-900" : "text-ink"}`}>{formatINR(b.balanceDue)}</dd></div>
-                        <div className="flex justify-between gap-2"><dt className="text-mute">{b.status === "CONFIRMED" ? "Deposit due" : "Deposit held"}</dt><dd className="num font-semibold text-ink">{formatINR(b.status === "CONFIRMED" ? b.depositTotal : b.depositStatus === "HELD" ? b.depositTotal : 0)}</dd></div>
+                        <div className="flex justify-between gap-2"><dt className="text-mute">Received</dt><dd className="num font-semibold text-emerald-800">{formatINR(b.amountPaid)}</dd></div>
+                        <div className="col-span-2 flex justify-between gap-2 border-t border-line pt-1.5"><dt className="font-bold text-ink">{b.balanceDue > 0 ? "Final amount to collect" : "Fully paid"}</dt><dd className={`num font-bold ${b.balanceDue > 0 ? "text-amber-900" : "text-ink"}`}>{formatINR(b.balanceDue)}</dd></div>
+                        <div className="col-span-2 text-[10px] text-mute">Total includes the refundable security deposit of {formatINR(b.depositTotal)}.</div>
                       </dl>
                     )}
                   </div>
@@ -752,7 +753,7 @@ function BookingsContent() {
                               <div className="num text-[10px] text-amber-800 font-medium">Dep held: {formatINR(b.depositTotal)}</div>
                             )}
                             {b.depositStatus === "HELD" && b.status === "CONFIRMED" && (
-                              <div className="num text-[10px] text-stone-500 font-medium">Deposit due at pickup: {formatINR(b.depositTotal)}</div>
+                              <div className="num text-[10px] text-stone-500 font-medium">Deposit {formatINR(b.depositTotal)} (refundable, taken at pickup)</div>
                             )}
                             {b.depositStatus === "HELD" && b.status === "COMPLETED" && (b.refundAmount || 0) > 0 && (
                               <div className="num text-[10px] text-amber-800 font-medium">Refund pending: {formatINR(b.refundAmount)}</div>
@@ -805,9 +806,10 @@ function BookingsContent() {
               </div>
 
               {/* Balance Collection */}
+              <AmountBlock b={handoverBooking} compact />
               <div className="p-3 bg-amber-50/70 border border-amber-200/60 rounded-xl space-y-2">
                 <div className="flex items-center justify-between font-bold text-amber-950">
-                  <span>Balance Due Now:</span>
+                  <span>Final amount to collect now:</span>
                   <span className="num text-sm">{formatINR(handoverBooking.balanceDue)}</span>
                 </div>
                 {handoverBooking.balanceDue > 0 && (
@@ -1147,35 +1149,20 @@ function BookingsContent() {
               </div>
 
               <div className="grid grid-cols-2 gap-2 p-3 bg-stone-50 rounded-xl">
-                <div>
-                  <span className="text-stone-400 text-[10px] block">Grand Total</span>
-                  <span className="num font-bold text-stone-900 text-sm">{formatINR(selectedOrder.grandTotal)}</span>
-                </div>
-                <div>
-                  <span className="text-stone-400 text-[10px] block">Amount Paid</span>
-                  <span className="num font-bold text-emerald-800 text-sm">{formatINR(selectedOrder.amountPaid)}</span>
-                </div>
-                <div>
-                  <span className="text-stone-400 text-[10px] block">{selectedOrder.status === "CONFIRMED" ? "Deposit due at pickup" : "Deposit Held"}</span>
-                  <span className="num font-semibold text-amber-900">{formatINR(selectedOrder.depositTotal)}</span>
-                </div>
-                <div>
-                  <span className="text-stone-400 text-[10px] block">Balance Due</span>
-                  <div className="flex items-center justify-between">
-                    <span className="num font-bold text-rose-800">{formatINR(selectedOrder.balanceDue)}</span>
-                    {(selectedOrder.status === "CONFIRMED" || selectedOrder.status === "OUT_ON_RENT") && selectedOrder.balanceDue > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setPaymentModalBooking(selectedOrder);
-                          setPaymentModalKind("BALANCE");
-                        }}
-                        className="px-3 min-h-10 bg-amber-600 hover:bg-amber-700 text-white rounded-lg font-bold text-[11px] shadow-xs cursor-pointer"
-                      >
-                        Add Payment
-                      </button>
-                    )}
-                  </div>
+                <div className="col-span-2 space-y-2">
+                  <AmountBlock b={selectedOrder} />
+                  {(selectedOrder.status === "CONFIRMED" || selectedOrder.status === "OUT_ON_RENT") && selectedOrder.balanceDue > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPaymentModalBooking(selectedOrder);
+                        setPaymentModalKind("BALANCE");
+                      }}
+                      className="w-full min-h-11 bg-amber-600 hover:bg-amber-700 text-white rounded-xl font-bold text-xs shadow-xs cursor-pointer"
+                    >
+                      Add Payment
+                    </button>
+                  )}
                 </div>
 
                 {selectedOrder.additionalDue > 0 && (

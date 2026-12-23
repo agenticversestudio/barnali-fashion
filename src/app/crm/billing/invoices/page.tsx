@@ -1,4 +1,5 @@
 "use client";
+import { amountLines } from "@/lib/amounts";
 
 import React, { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
@@ -327,17 +328,17 @@ function InvoiceContent() {
             {/* Billing Totals */}
             <div className="p-4 bg-ivory rounded-xl border border-line space-y-2">
               <div className="flex justify-between font-bold text-ink-soft">
-                <span>Rental Service Fee:</span>
+                <span>Rent:</span>
                 <span className="font-mono text-ink">
-                  {formatINR(selectedBooking.rentalTotal)}
+                  {formatINR(amountLines(selectedBooking).rent)}
                 </span>
               </div>
-              <div className="flex justify-between font-bold text-gold">
-                <span>Refundable Security Deposit (Held):</span>
-                <span className="font-mono">
-                  {formatINR(selectedBooking.depositTotal)}
-                </span>
-              </div>
+              {amountLines(selectedBooking).extra > 0 && (
+                <div className="flex justify-between font-bold text-ink-soft">
+                  <span>Extra charge (extra days):</span>
+                  <span className="font-mono text-ink">{formatINR(amountLines(selectedBooking).extra)}</span>
+                </div>
+              )}
               {selectedBooking.dryCleanCharge > 0 && (
                 <div className="flex justify-between font-bold text-ink-soft">
                   <span>Dry Clean Charge:</span>
@@ -350,18 +351,24 @@ function InvoiceContent() {
                   <span className="font-mono text-ink">{formatINR(selectedBooking.transitCharge)}</span>
                 </div>
               )}
+              <div className="flex justify-between font-bold text-gold">
+                <span>Security Deposit (refundable):</span>
+                <span className="font-mono">
+                  {formatINR(selectedBooking.depositTotal)}
+                </span>
+              </div>
               <div className="border-t border-line pt-2 flex justify-between font-bold text-sm text-plum">
-                <span>Grand Total:</span>
+                <span>Total:</span>
                 <span className="font-mono">
                   {formatINR(selectedBooking.grandTotal)}
                 </span>
               </div>
               <div className="flex justify-between text-emerald-700 font-semibold pt-1">
-                <span>Received to date:</span>
+                <span>Received so far:</span>
                 <span className="font-mono">− {formatINR(advancePayment)}</span>
               </div>
               <div className="border-t-2 border-plum pt-2 flex justify-between font-black text-sm text-ink">
-                <span>Remaining Balance Due:</span>
+                <span>Final amount to collect:</span>
                 <span className="font-mono">
                   {formatINR(selectedBooking.balanceDue)}
                 </span>
@@ -444,13 +451,15 @@ function InvoiceContent() {
 
           <div className="py-1 border-b border-dashed border-gray-400 space-y-0.5 text-[10px]">
             <div className="flex justify-between">
-              <span>Rental Total:</span>
-              <span>{formatINR(selectedBooking.rentalTotal)}</span>
+              <span>Rent:</span>
+              <span>{formatINR(amountLines(selectedBooking).rent)}</span>
             </div>
-            <div className="flex justify-between font-bold">
-              <span>Security Deposit:</span>
-              <span>{formatINR(selectedBooking.depositTotal)}</span>
-            </div>
+            {amountLines(selectedBooking).extra > 0 && (
+              <div className="flex justify-between">
+                <span>Extra charge:</span>
+                <span>{formatINR(amountLines(selectedBooking).extra)}</span>
+              </div>
+            )}
             {selectedBooking.dryCleanCharge > 0 && (
               <div className="flex justify-between">
                 <span>Dry Clean:</span>
@@ -464,7 +473,11 @@ function InvoiceContent() {
               </div>
             )}
             <div className="flex justify-between font-bold">
-              <span>Grand Total:</span>
+              <span>Security Deposit (refundable):</span>
+              <span>{formatINR(selectedBooking.depositTotal)}</span>
+            </div>
+            <div className="flex justify-between font-bold">
+              <span>Total:</span>
               <span>{formatINR(selectedBooking.grandTotal)}</span>
             </div>
             <div className="flex justify-between">
@@ -472,7 +485,7 @@ function InvoiceContent() {
               <span>− {formatINR(advancePayment)}</span>
             </div>
             <div className="flex justify-between font-bold text-xs pt-1 border-t border-line">
-              <span>Balance Due:</span>
+              <span>Final amount to collect:</span>
               <span>{formatINR(selectedBooking.balanceDue)}</span>
             </div>
             {returned && (

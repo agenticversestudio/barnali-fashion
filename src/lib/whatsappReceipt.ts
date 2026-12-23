@@ -1,3 +1,4 @@
+import { amountLines } from "@/lib/amounts";
 import { formatINR, formatDate } from "./utils";
 import { todayIST } from "./dates";
 import type { BookingDto } from "@/types/api";
@@ -116,17 +117,13 @@ export function formatWhatsAppReceipt(booking: BookingDto, options: ReceiptOptio
 
   // 6. FINANCIAL BREAKDOWN
   lines.push(`💰 *BILLING & CHARGES*`);
-  lines.push(`• 👗 Total Rental Fee: ${formatINR(booking.rentalTotal)}`);
-  lines.push(`• 🛡️ Security Deposit (Refundable): ${formatINR(booking.depositTotal)}`);
-
-  if (booking.dryCleanCharge > 0) {
-    lines.push(`• 🧼 Dry Cleaning / Care: ${formatINR(booking.dryCleanCharge)}`);
-  }
-  if (booking.transitCharge > 0) {
-    lines.push(`• 🚚 Delivery / Transit: ${formatINR(booking.transitCharge)}`);
-  }
-
-  lines.push(`• *Net Grand Total:* *${formatINR(booking.grandTotal)}*`);
+  const amt = amountLines(booking);
+  lines.push(`• 👗 Rent: ${formatINR(amt.rent)}`);
+  if (amt.extra > 0) lines.push(`• ➕ Extra charge (extra days): ${formatINR(amt.extra)}`);
+  if (amt.dry > 0) lines.push(`• 🧼 Dry Cleaning / Care: ${formatINR(amt.dry)}`);
+  if (amt.transit > 0) lines.push(`• 🚚 Delivery / Transit: ${formatINR(amt.transit)}`);
+  lines.push(`• 🛡️ Security Deposit (Refundable): ${formatINR(amt.deposit)}`);
+  lines.push(`• *Total:* *${formatINR(amt.total)}*`);
   lines.push(subDivider);
   lines.push("");
 
@@ -134,7 +131,7 @@ export function formatWhatsAppReceipt(booking: BookingDto, options: ReceiptOptio
   const advancePaid = booking.amountPaid ?? 0;
 
   lines.push(`💳 *PAYMENT SUMMARY*`);
-  lines.push(`• 💵 Amount Paid so far: ${formatINR(advancePaid)}`);
+  lines.push(`• 💵 Received so far: − ${formatINR(advancePaid)}`);
 
   if (isCompleted) {
     lines.push(`• 📋 Order Status: *COMPLETED & CLOSED* ✅`);
@@ -149,7 +146,7 @@ export function formatWhatsAppReceipt(booking: BookingDto, options: ReceiptOptio
       lines.push(`⚠️ *Extra Amount Due (Damages/Late): ${formatINR(booking.additionalDue)}*`);
     }
   } else if (booking.balanceDue > 0) {
-    lines.push(`⚠️ *BALANCE DUE AT HANDOVER: ${formatINR(booking.balanceDue)}*`);
+    lines.push(`⚠️ *FINAL AMOUNT TO COLLECT: ${formatINR(booking.balanceDue)}* (includes refundable deposit)`);
   } else {
     lines.push(`✅ *PAYMENT STATUS: ALL CLEAR / FULLY PAID*`);
   }

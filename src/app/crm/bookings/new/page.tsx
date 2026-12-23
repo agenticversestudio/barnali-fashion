@@ -1185,10 +1185,6 @@ function NewBookingWizardContent() {
           ) : quote ? (
             // stays mounted while a new quote is fetched, so a box keeps its cursor and the characters being typed
             <div aria-busy={quoting} className={`p-4 bg-ivory border border-line rounded-xl space-y-2 text-xs transition-opacity ${quoting ? "opacity-70" : ""}`}>
-              <div className="flex justify-between text-ink-soft">
-                <span>Rental Service Tariff ({quote.days} day{quote.days === 1 ? "" : "s"}):</span>
-                <span className="font-mono font-semibold text-ink">{formatINR(quote.rentalTotal)}</span>
-              </div>
               <div className="space-y-2 py-1.5 border-y border-line/70">
                 <div className="text-[11px] font-bold uppercase text-ink-soft">Rent for each costume ({quote.days} day{quote.days === 1 ? "" : "s"})</div>
                 {quote.items.map((it) => {
@@ -1241,32 +1237,34 @@ function NewBookingWizardContent() {
                 })}
                 <div className="text-[11px] text-ink-soft">Standard rent would be {formatINR(quote.standardRentTotal)}. Change any box for this booking only (discount, special price, long rental).</div>
               </div>
-              <div className="flex justify-between text-ink-soft">
-                <span>Refundable Security Deposit:</span>
-                <span className="font-mono font-semibold text-ink">{formatINR(quote.depositTotal)}</span>
-              </div>
-              {quote.dryCleanCharge > 0 && (
-                <div className="flex justify-between text-ink-soft">
-                  <span>Dry Clean Charge:</span>
-                  <span className="font-mono">{formatINR(quote.dryCleanCharge)}</span>
-                </div>
-              )}
-              {quote.transitCharge > 0 && (
-                <div className="flex justify-between text-ink-soft">
-                  <span>Transit / Delivery:</span>
-                  <span className="font-mono">{formatINR(quote.transitCharge)}</span>
-                </div>
-              )}
+              {(() => {
+                const rentSum = quote.items.reduce((t, i) => t + i.baseRent, 0);
+                const extraSum = quote.items.reduce((t, i) => t + i.extraDays * i.extraPerDay, 0);
+                const row = "flex justify-between text-ink-soft";
+                const val = "font-mono font-semibold text-ink";
+                return (
+                  <>
+                    <div className={row}><span>Rent ({quote.days} day{quote.days === 1 ? "" : "s"}):</span><span className={val}>{formatINR(rentSum)}</span></div>
+                    {extraSum > 0 && <div className={row}><span>Extra charge (extra days):</span><span className={val}>{formatINR(extraSum)}</span></div>}
+                    {quote.dryCleanCharge > 0 && <div className={row}><span>Dry Clean Charge:</span><span className={val}>{formatINR(quote.dryCleanCharge)}</span></div>}
+                    {quote.transitCharge > 0 && <div className={row}><span>Transit / Delivery:</span><span className={val}>{formatINR(quote.transitCharge)}</span></div>}
+                    <div>
+                      <div className={row}><span>Security Deposit <b className="text-plum">(refundable)</b>:</span><span className={val}>{formatINR(quote.depositTotal)}</span></div>
+                      <div className="text-[10px] text-mute">Taken at pickup. Given back after the costume is returned.</div>
+                    </div>
+                  </>
+                );
+              })()}
               <div className="pt-2 border-t border-line flex justify-between font-bold text-sm text-ink">
-                <span>Grand Total:</span>
+                <span>Total:</span>
                 <span className="font-mono text-plum">{formatINR(quote.grandTotal)}</span>
               </div>
-              <div className="flex justify-between text-emerald-800 font-semibold pt-1">
-                <span>Advance Receipt:</span>
+              <div className="flex justify-between text-emerald-800 [html[data-theme='dark']_&]:text-[#8FC0A3] font-semibold pt-1">
+                <span>Advance received:</span>
                 <span className="font-mono">− {formatINR(quote.advance)}</span>
               </div>
               <div className="due-banner p-2.5 rounded-lg flex items-center justify-between font-bold mt-2">
-                <span>Balance Due at Pickup:</span>
+                <span>Final amount to collect:</span>
                 <span className="font-mono text-sm">{formatINR(quote.balanceDue)}</span>
               </div>
             </div>
