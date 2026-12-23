@@ -3,7 +3,7 @@ import { audit } from "../audit";
 import { db, tx, type Exec } from "../db";
 import { fail, isConflictError } from "../http";
 import { nextCounter, pad, todayIST } from "../ids";
-import { daysBetween, depositStatusAfter, lateDays, rentalDays, rentForDays, settle } from "../pricing";
+import { daysBetween, depositStatusAfter, lateDays, rentalDays, rentForDays, rentFromPlan, settle, type RentPlan } from "../pricing";
 import { PAY_MODES, int, obj, reqDate, reqInt, reqOneOf, str, strArray } from "../validate";
 import { MAX_DAYS } from "./bookingOps";
 import { conflictError, findConflicts, getBookingDto, getBookingRow, getRentRules, getSetting, totalPaidIn } from "./bookings";
@@ -288,14 +288,16 @@ export async function rescheduleBooking(admin: SessionUser, id: string, b: Recor
       if (newDays !== oldDays) {
         const rules = await getRentRules(x);
         const items = (await x.execute({
-          sql: `SELECT bi.id, bi.rental_price AS current, g.rental_price AS listed FROM booking_items bi JOIN garments g ON g.id = bi.garment_id WHERE bi.booking_id=? AND bi.active=1`,
+          sql: `SELECT bi.id, bi.rental_price AS current, bi.base_rent, bi.included_days, bi.extra_per_day, g.rental_price AS listed FROM booking_items bi JOIN garments g ON g.id = bi.garment_id WHERE bi.booking_id=? AND bi.active=1`,
           args: [id],
         })).rows;
         newRental = 0;
         for (const it of items) {
           // a rent the owner set by hand (different from the standard rent for the OLD number of days) is kept as it is
+          // a costume with a saved rent plan is repriced from that plan for the new number of days
+          const savedPlan = it.base_rent != null ? { baseRent: Number(it.base_rent), includedDays: Number(it.included_days), extraPerDay: Number(it.extra_per_day) } : null;
           const wasStandard = Number(it.current) === rentForDays(Number(it.listed), oldDays, rules);
-          const price = wasStandard ? rentForDays(Number(it.listed), newDays, rules) : Number(it.current);
+          const price = savedPlan ? rentFromPlan(savedPlan, newDays) : wasStandard ? rentForDays(Number(it.listed), newDays, rules) : Number(it.current);
           newRental += price;
           if (price !== Number(it.current)) await x.execute({ sql: "UPDATE booking_items SET rental_price=? WHERE id=?", args: [price, it.id] });
         }
@@ -338,7 +340,16 @@ export async function updateBooking(user: SessionUser, id: string, b: Record<str
     if (typeof v !== "number" || !Number.isInteger(v) || v < 0 || v > 1_000_000) fail("VALIDATION", `rentalPrices.${k}: must be a whole rupee amount (0 to 1000000)`, { field: "rentalPrices" });
     rentalPrices[k.toUpperCase()] = v as number;
   }
-  const rentTouched = Object.keys(rentalPrices).length > 0;
+  const plansIn = obj(b, "rentalPlans", true);
+  const rentalPlans: Record<string, RentPlan> = {};
+  for (const [k, v] of Object.entries(plansIn ?? {})) {
+    const p = (v ?? {}) as Record<string, unknown>;
+    const ok = (n: unknown, max: number, min = 0) => typeof n === "number" && Number.isInteger(n) && n >= min && n <= max;
+    if (!ok(p.baseRent, 1_000_000) || !ok(p.includedDays, 30) || !ok(p.extraPerDay, 1_000_000)) fail("VALIDATION", `rentalPlans.${k}: rent, days covered (0 to 30) and extra day charge must be whole numbers`, { field: "rentalPlans" });
+    if (rentalPrices[k.toUpperCase()] !== undefined) fail("VALIDATION", `rentalPlans.${k}: send either rentalPrices or rentalPlans for a costume, not both`, { field: "rentalPlans" });
+    rentalPlans[k.toUpperCase()] = { baseRent: p.baseRent as number, includedDays: p.includedDays as number, extraPerDay: p.extraPerDay as number };
+  }
+  const rentTouched = Object.keys(rentalPrices).length + Object.keys(rentalPlans).length > 0;
   const moneyTouched = [dry, transit, damage, cleaning].some((v) => v !== undefined) || rentTouched;
   if (moneyTouched && user.role !== "admin") fail("FORBIDDEN", "Only the owner can change money fields");
 
@@ -351,6 +362,8 @@ export async function updateBooking(user: SessionUser, id: string, b: Record<str
     const rentBefore: Record<string, number> = {};
     if (rentTouched) {
       const items = (await x.execute({ sql: "SELECT id,garment_id,rental_price FROM booking_items WHERE booking_id=? AND active=1", args: [id] })).rows;
+      const bookingDays = rentalDays(String(row.pickup_date), String(row.return_due_date));
+      for (const [g, p] of Object.entries(rentalPlans)) rentalPrices[g] = rentFromPlan(p, bookingDays);
       const unknown = Object.keys(rentalPrices).filter((g) => !items.some((i) => String(i.garment_id) === g));
       if (unknown.length) fail("VALIDATION", `Not in this booking: ${unknown.join(", ")}`, { field: "rentalPrices" });
       newRental = 0;
@@ -387,7 +400,12 @@ export async function updateBooking(user: SessionUser, id: string, b: Record<str
     }
     if (rentTouched) {
       for (const [g, price] of Object.entries(rentalPrices))
-        await x.execute({ sql: "UPDATE booking_items SET rental_price=? WHERE booking_id=? AND garment_id=? AND active=1", args: [price, id, g] });
+        await x.execute(
+          rentalPlans[g]
+            ? { sql: "UPDATE booking_items SET rental_price=?, base_rent=?, included_days=?, extra_per_day=? WHERE booking_id=? AND garment_id=? AND active=1", args: [price, rentalPlans[g].baseRent, rentalPlans[g].includedDays, rentalPlans[g].extraPerDay, id, g] }
+            // a flat total has no plan behind it
+            : { sql: "UPDATE booking_items SET rental_price=?, base_rent=NULL, included_days=NULL, extra_per_day=NULL WHERE booking_id=? AND garment_id=? AND active=1", args: [price, id, g] },
+        );
       await x.execute({ sql: "UPDATE bookings SET rental_total=? WHERE id=?", args: [newRental, id] });
     }
     const before = { rental: row.rental_total, dry: row.dry_clean_charge, transit: row.transit_charge, damage: row.damage_charge, cleaning: row.cleaning_charge, refund: row.refund_amount, additionalDue: row.additional_due };

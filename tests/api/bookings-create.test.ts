@@ -237,7 +237,7 @@ describe("rent plan per costume, typed in the quote (staff or owner)", () => {
     expect((await Qp(A, { "ZT-NOPE": { baseRent: 100 } })).status).toBe(400);
     expect((await Qp(A, { "ZT-GA": "x" })).status).toBe(400);
   });
-  it("create: staff can type the plan too; stored and audited; a custom price survives a reschedule", async () => {
+  it("create: staff can type the plan too; stored and audited; the saved plan is used again on reschedule", async () => {
     const dates = { pickupDate: "2027-11-01", returnDueDate: "2027-11-03" };
     const c = await mk(S, { ...dates, rentPlans: { "ZT-GA": { baseRent: 3000, includedDays: 3 } }, advance: { amount: 500, mode: "UPI" } });
     expect(c.status).toBe(201);
@@ -253,7 +253,25 @@ describe("rent plan per costume, typed in the quote (staff or owner)", () => {
       cookie: A, params: { id }, body: { pickupDate: "2027-11-01", returnDueDate: "2027-11-08", reason: "longer" },
     });
     expect(rs.status).toBe(200);
-    expect(rs.data.booking.rentalTotal).toBe(3000); // a hand-set price is not repriced automatically
+    expect(rs.data.booking.rentalTotal).toBe(3000 + 5 * 600); // 8 days: the saved plan (3000 for 3 days, 600 a day after) is applied to the new stay
+    expect(rs.data.booking.items[0].plan).toEqual({ baseRent: 3000, includedDays: 3, extraPerDay: 600 });
+  });
+  it("owner edits the plan after booking: total worked out on the server and the plan is kept; a flat price drops the plan", async () => {
+    const { PATCH } = await import("@/app/api/v1/bookings/[id]/route");
+    const patch = (cookie: string, id: string, b: object) => H("PATCH", PATCH, `/api/v1/bookings/${id}`, { cookie, params: { id }, body: b });
+    const c = await mk(A, { garmentIds: ["ZT-GB"], pickupDate: "2027-12-01", returnDueDate: "2027-12-05", advance: { amount: 500, mode: "UPI" } }); // 5 days
+    expect(c.status).toBe(201);
+    const id = c.data.booking.id;
+    const first = c.data.booking.items[0];
+    expect(first.plan).toBeTruthy();
+    expect((await patch(S, id, { rentalPlans: { "ZT-GB": { baseRent: 1000, includedDays: 5, extraPerDay: 0 } } })).status).toBe(403);
+    expect((await patch(A, id, { rentalPlans: { "ZT-GB": { baseRent: 1000, includedDays: 31, extraPerDay: 0 } } })).status).toBe(400);
+    const ok = await patch(A, id, { rentalPlans: { "ZT-GB": { baseRent: 2500, includedDays: 3, extraPerDay: 300 } } });
+    expect(ok.status).toBe(200);
+    expect(ok.data.booking.items[0]).toMatchObject({ rentalPrice: 2500 + 2 * 300, plan: { baseRent: 2500, includedDays: 3, extraPerDay: 300 } });
+    const flat = await patch(A, id, { rentalPrices: { "ZT-GB": 2000 } });
+    expect(flat.data.booking.items[0].rentalPrice).toBe(2000);
+    expect(flat.data.booking.items[0].plan).toBeUndefined();
   });
   it("edit an existing booking: owner only, audited, total recalculated, cannot fall below money already received", async () => {
     const { PATCH } = await import("@/app/api/v1/bookings/[id]/route");

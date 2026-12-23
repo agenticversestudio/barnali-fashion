@@ -163,7 +163,7 @@ export interface PaymentDto {
   id: number; kind: PaymentKind; amount: number; mode: PayMode; paidOn: string; note?: string; recordedBy: string;
 }
 export interface BookingItemDto {
-  garmentId: string; name: string; size: string; rack?: string; rentalPrice: number; securityDeposit: number; mainPhotoUrl?: string;
+  garmentId: string; name: string; size: string; rack?: string; rentalPrice: number; securityDeposit: number; plan?: { baseRent: number; includedDays: number; extraPerDay: number }; mainPhotoUrl?: string;
 }
 export interface BookingDto {
   id: string;
@@ -214,6 +214,8 @@ export interface UpdateBookingRequest { // money fields: admin only, audited
   damageCharge?: number; cleaningCharge?: number;
   /** owner only: new rent per costume id, e.g. { "BDL-02": 3000 } */
   rentalPrices?: Record<string, number>;
+  /** owner: rent plan per costume; the total is worked out on the server for the booking's days */
+  rentalPlans?: Record<string, { baseRent: number; includedDays: number; extraPerDay: number }>;
 }
 
 // ---------- care ----------

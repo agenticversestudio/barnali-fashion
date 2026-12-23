@@ -163,8 +163,8 @@ export async function createBooking(user: SessionUser, b: Record<string, unknown
       for (const [i, g] of garments.entries()) {
         // the trigger raises GARMENT_CONFLICT here if another active booking overlaps (the real double-booking guard)
         await x.execute({
-          sql: "INSERT INTO booking_items(booking_id,garment_id,rental_price,security_deposit,pickup_date,return_due_date) VALUES (?,?,?,?,?,?)",
-          args: [bookingId, String(g.id), items[i].rentalPrice, items[i].securityDeposit, cart.pickupDate, cart.returnDueDate],
+          sql: "INSERT INTO booking_items(booking_id,garment_id,rental_price,security_deposit,pickup_date,return_due_date,base_rent,included_days,extra_per_day) VALUES (?,?,?,?,?,?,?,?,?)",
+          args: [bookingId, String(g.id), items[i].rentalPrice, items[i].securityDeposit, cart.pickupDate, cart.returnDueDate, items[i].plan.baseRent, items[i].plan.includedDays, items[i].plan.extraPerDay],
         });
       }
       

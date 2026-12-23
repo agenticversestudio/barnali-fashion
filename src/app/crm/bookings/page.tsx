@@ -295,7 +295,10 @@ function BookingsContent() {
   const openEditDetails = (b: BookingDto) => {
     settingsApi.get().then((s) => setEdPct(s.extraDayPercent)).catch(() => {});
     // start from today's price: every day covered, so the total is unchanged until the owner edits a box
-    setEdRent(Object.fromEntries(b.items.map((i) => [i.garmentId, { rent: String(i.rentalPrice), days: String(edDays(b)), extra: String(Math.round((i.rentalPrice * edPct) / 100)) }])));
+    // a booking that has a saved plan opens with that plan; an older one opens with its final rent (every day covered)
+    setEdRent(Object.fromEntries(b.items.map((i) => [i.garmentId, i.plan
+      ? { rent: String(i.plan.baseRent), days: String(i.plan.includedDays), extra: String(i.plan.extraPerDay) }
+      : { rent: String(i.rentalPrice), days: String(edDays(b)), extra: String(Math.round((i.rentalPrice * edPct) / 100)) }])));
     setEditOrder(b);
     setEdName(b.eventName);
     setEdDate(b.eventDate);
@@ -306,12 +309,18 @@ function BookingsContent() {
     if (!editOrder) return;
     if (!edName.trim()) { setEdError("Event name is required."); return; }
     // owner: only the costumes whose rent was actually changed are sent
-    const rentalPrices: Record<string, number> = {};
+    const rentalPlans: Record<string, { baseRent: number; includedDays: number; extraPerDay: number }> = {};
     if (isAdmin && editOrder.status !== "COMPLETED") {
       for (const i of editOrder.items) {
         const n = edTotal(editOrder, i.garmentId);
         if (!Number.isInteger(n) || n < 0) { setEdError(`Check the rent, days covered and extra day charge of ${i.garmentId} (whole rupees, 0 or more).`); return; }
-        if (n !== i.rentalPrice) rentalPrices[i.garmentId] = n;
+        const e = edRent[i.garmentId];
+        const plan = { baseRent: Number(e.rent), includedDays: Number(e.days), extraPerDay: Number(e.extra) };
+        const same = i.plan && i.plan.baseRent === plan.baseRent && i.plan.includedDays === plan.includedDays && i.plan.extraPerDay === plan.extraPerDay;
+        if (n !== i.rentalPrice || (i.plan && !same)) {
+          if (!Number.isInteger(plan.includedDays) || plan.includedDays > 30) { setEdError(`Days covered of ${i.garmentId} must be 0 to 30.`); return; }
+          rentalPlans[i.garmentId] = plan;
+        }
       }
     }
     setEdSaving(true);
@@ -319,7 +328,7 @@ function BookingsContent() {
     try {
       const updated = await bookingsApi.update(editOrder.id, {
         eventName: edName.trim(), eventDate: edDate, notes: edNotes.trim(),
-        ...(Object.keys(rentalPrices).length ? { rentalPrices } : {}),
+        ...(Object.keys(rentalPlans).length ? { rentalPlans } : {}),
       });
       setEditOrder(null);
       setSelectedOrder(updated);
@@ -1116,16 +1125,24 @@ function BookingsContent() {
                   Booked Costumes ({selectedOrder.items.length})
                 </span>
                 <div className="divide-y divide-stone-100 border border-stone-200 rounded-xl bg-ivory p-2 space-y-1">
-                  {selectedOrder.items.map((i, idx) => (
+                  {selectedOrder.items.map((i, idx) => { const rentalDayCount = edDays(selectedOrder); return (
                     <div key={idx} className="flex items-center justify-between py-1 text-xs">
                       <div>
                         <span className="num font-bold text-plum mr-2">{i.garmentId}</span>
                         <span className="font-semibold">{i.name}</span>
                         {i.rack && <span className="text-stone-400 text-[10px] ml-1">({i.rack})</span>}
                       </div>
-                      <span className="num font-bold text-stone-800">{formatINR(i.rentalPrice)}</span>
+                      <span className="num font-bold text-stone-800 text-right">
+                        {formatINR(i.rentalPrice)}
+                        {i.plan && (
+                          <span className="block text-[10px] font-normal text-stone-500">
+                            {formatINR(i.plan.baseRent)} for {i.plan.includedDays} day{i.plan.includedDays === 1 ? "" : "s"}
+                            {Math.max(0, rentalDayCount - i.plan.includedDays) > 0 && ` + ${Math.max(0, rentalDayCount - i.plan.includedDays)} extra day${rentalDayCount - i.plan.includedDays === 1 ? "" : "s"} × ${formatINR(i.plan.extraPerDay)}`}
+                          </span>
+                        )}
+                      </span>
                     </div>
-                  ))}
+                  ); })}
                 </div>
               </div>
 

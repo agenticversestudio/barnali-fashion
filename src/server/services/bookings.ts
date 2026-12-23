@@ -81,7 +81,7 @@ export async function bookingDtos(ids: string[], x: Exec = db()): Promise<Bookin
       args: ids,
     },
     {
-      sql: `SELECT bi.booking_id, bi.garment_id, bi.rental_price, bi.security_deposit, g.name, g.size, g.rack
+      sql: `SELECT bi.booking_id, bi.garment_id, bi.rental_price, bi.security_deposit, bi.base_rent, bi.included_days, bi.extra_per_day, g.name, g.size, g.rack
             FROM booking_items bi JOIN garments g ON g.id = bi.garment_id WHERE bi.booking_id IN (${ph}) ORDER BY bi.id`,
       args: ids,
     },
@@ -100,6 +100,7 @@ export async function bookingDtos(ids: string[], x: Exec = db()): Promise<Bookin
     items.get(k)!.push({
       garmentId: String(r.garment_id), name: String(r.name), size: String(r.size), rack: opt(r.rack),
       rentalPrice: Number(r.rental_price), securityDeposit: Number(r.security_deposit),
+      ...(r.base_rent != null ? { plan: { baseRent: Number(r.base_rent), includedDays: Number(r.included_days), extraPerDay: Number(r.extra_per_day) } } : {}),
       ...(mains.has(String(r.garment_id)) ? { mainPhotoUrl: mains.get(String(r.garment_id)) } : {}),
     });
   }
