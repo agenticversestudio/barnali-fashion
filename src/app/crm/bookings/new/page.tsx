@@ -1172,7 +1172,7 @@ function NewBookingWizardContent() {
           </div>
 
           {/* Quote Breakdown Card */}
-          {quoting ? (
+          {quoting && !quote ? (
             <div className="p-4 bg-ivory border border-line rounded-xl text-center text-xs text-mute flex items-center justify-center gap-2">
               <Loader2 className="w-4 h-4 animate-spin text-plum" />
               <span>Fetching server-side quote...</span>
@@ -1183,7 +1183,8 @@ function NewBookingWizardContent() {
               <span>{quoteError}</span>
             </div>
           ) : quote ? (
-            <div className="p-4 bg-ivory border border-line rounded-xl space-y-2 text-xs">
+            // stays mounted while a new quote is fetched, so a box keeps its cursor and the characters being typed
+            <div aria-busy={quoting} className={`p-4 bg-ivory border border-line rounded-xl space-y-2 text-xs transition-opacity ${quoting ? "opacity-70" : ""}`}>
               <div className="flex justify-between text-ink-soft">
                 <span>Rental Service Tariff ({quote.days} day{quote.days === 1 ? "" : "s"}):</span>
                 <span className="font-mono font-semibold text-ink">{formatINR(quote.rentalTotal)}</span>
@@ -1194,10 +1195,10 @@ function NewBookingWizardContent() {
                   const e = planEdits[it.garmentId] ?? {};
                   const unit = e.unit ?? "rs";
                   const changed = Object.keys(rentPlans[it.garmentId] ?? {}).length > 0;
-                  const box = "w-full min-h-11 p-2 bg-white border border-line rounded-xl font-mono font-bold text-right";
+                  const box = "rent-field w-full min-h-11 p-2 rounded-xl font-mono font-bold text-right";
                   const lbl = "block text-[10px] font-bold uppercase text-ink-soft";
                   return (
-                    <div key={it.garmentId} className="rounded-xl border border-line bg-white/60 p-2.5 space-y-2">
+                    <div key={it.garmentId} className="rent-card rounded-xl p-2.5 space-y-2">
                       <div className="flex items-center justify-between gap-2">
                         <div className="min-w-0 font-medium text-ink truncate">{it.garmentId} · {it.name}</div>
                         <div className="font-mono font-bold text-ink shrink-0">{formatINR(it.total)}</div>
@@ -1209,11 +1210,11 @@ function NewBookingWizardContent() {
                         <label className={lbl}>Days covered
                           <input type="number" min={1} max={30} inputMode="numeric" value={e.days ?? String(it.includedDays)} onChange={(ev) => setPlan(it.garmentId, { days: ev.target.value })} className={box} aria-label={`Days covered by the rent of ${it.garmentId}`} />
                         </label>
-                        <label className={lbl}>Extra day
+                        <label className={lbl}>Extra day charge
                           <input type="number" min={0} inputMode="decimal" value={e.extra ?? (unit === "pct" ? String(quote.extraDayPercent) : String(it.extraPerDay))} onChange={(ev) => setPlan(it.garmentId, { extra: ev.target.value })} className={box} aria-label={`Extra day charge for ${it.garmentId}`} />
                         </label>
                       </div>
-                      <div className="flex items-center justify-between gap-2 text-[11px] text-mute">
+                      <div className="flex items-center justify-between gap-2 text-[11px] text-ink-soft">
                         <span>
                           {formatINR(it.baseRent)}
                           {it.extraDays > 0 ? ` + ${it.extraDays} extra day${it.extraDays === 1 ? "" : "s"} × ${formatINR(it.extraPerDay)}` : ` (all ${quote.days} day${quote.days === 1 ? "" : "s"} covered)`}
@@ -1222,7 +1223,7 @@ function NewBookingWizardContent() {
                           <select
                             value={unit}
                             onChange={(ev) => setPlan(it.garmentId, { unit: ev.target.value as "rs" | "pct", extra: undefined })}
-                            className="min-h-11 bg-white border border-line rounded-lg px-1 text-[11px]"
+                            className="rent-field min-h-11 rounded-lg px-1 text-[11px]"
                             aria-label="Extra day charge unit"
                           >
                             <option value="rs">₹ per day</option>
@@ -1238,7 +1239,7 @@ function NewBookingWizardContent() {
                     </div>
                   );
                 })}
-                <div className="text-[11px] text-mute">Standard rent would be {formatINR(quote.standardRentTotal)}. Change any box for this booking only (discount, special price, long rental).</div>
+                <div className="text-[11px] text-ink-soft">Standard rent would be {formatINR(quote.standardRentTotal)}. Change any box for this booking only (discount, special price, long rental).</div>
               </div>
               <div className="flex justify-between text-ink-soft">
                 <span>Refundable Security Deposit:</span>
@@ -1264,7 +1265,7 @@ function NewBookingWizardContent() {
                 <span>Advance Receipt:</span>
                 <span className="font-mono">− {formatINR(quote.advance)}</span>
               </div>
-              <div className="p-2.5 bg-amber-50 border border-amber-200 rounded-lg flex items-center justify-between font-bold text-amber-950 mt-2">
+              <div className="due-banner p-2.5 rounded-lg flex items-center justify-between font-bold mt-2">
                 <span>Balance Due at Pickup:</span>
                 <span className="font-mono text-sm">{formatINR(quote.balanceDue)}</span>
               </div>

@@ -303,4 +303,14 @@ describe("extra-day charge as a percent of the rent", () => {
     expect((await q({ extraPerDay: 100, extraPercent: 10 })).status).toBe(400);
     expect((await q({ extraPercent: 101 })).status).toBe(400);
   });
+  it("no rupee drift: whole-rupee extra day, total = rent + extra days x that rupee amount, for many rents", async () => {
+    for (const base of [3500, 3510, 2999, 4333, 1, 12345]) {
+      const r = await H("POST", quote, "/api/v1/bookings/quote", { cookie: S, body: { garmentIds: ["ZT-GA"], pickupDate: "2027-11-01", returnDueDate: "2027-11-05", rentPlans: { "ZT-GA": { baseRent: base, includedDays: 3, extraPercent: 20 } } } });
+      const it = r.data.items[0];
+      expect(Number.isInteger(it.extraPerDay)).toBe(true);
+      expect(it.extraPerDay).toBe(Math.round(base * 0.2));
+      expect(it.total).toBe(base + 2 * it.extraPerDay);
+      expect(r.data.rentalTotal).toBe(it.total);
+    }
+  });
 });

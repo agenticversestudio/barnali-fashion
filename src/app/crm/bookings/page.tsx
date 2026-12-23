@@ -1403,7 +1403,7 @@ function BookingsContent() {
       {/* RESCHEDULE MODAL (admin) */}
       {editOrder && (
         <div className="fixed inset-0 bg-stone-900/50 flex items-center justify-center p-4 z-[60]">
-          <div className="bg-surface rounded-3xl max-w-sm w-full p-5 border border-line shadow-2xl space-y-3 text-xs max-h-[90vh] overflow-y-auto">
+          <div className="modal-solid bg-surface rounded-3xl max-w-sm w-full p-5 border border-line shadow-2xl space-y-3 text-xs max-h-[90vh] overflow-y-auto">
             <h3 className="font-display font-semibold text-ink text-base">Edit booking details</h3>
             <p className="text-[11px] text-ink-soft">{editOrder.id} · to change pickup / return dates use Reschedule.</p>
             <label className="block font-bold text-ink-soft uppercase text-[11px]">Event name
@@ -1441,11 +1441,11 @@ function BookingsContent() {
                           <input type="number" min={0} inputMode="numeric" value={e.extra} onChange={(ev) => set({ extra: ev.target.value })} className={box} aria-label={`Extra day charge for ${i.garmentId}`} />
                         </label>
                       </div>
-                      <div className="text-[11px] text-mute">Now {formatINR(i.rentalPrice)}</div>
+                      <div className="text-[11px] text-ink-soft">Now {formatINR(i.rentalPrice)}</div>
                     </div>
                   );
                 })}
-                <div className="text-[11px] text-mute">Total = rent + (days beyond &quot;days covered&quot;) × extra day charge. Use it for a discount or a correction. The bill and balance update, and it is saved in the audit log.</div>
+                <div className="text-[11px] text-ink-soft">Total = rent + (days beyond &quot;days covered&quot;) × extra day charge. Use it for a discount or a correction. The bill and balance update, and it is saved in the audit log.</div>
               </div>
             )}
             {edError && <div className="p-2.5 bg-red-50 border border-red-200 rounded-lg text-red-700">{edError}</div>}
@@ -1468,7 +1468,7 @@ function BookingsContent() {
                 {formatDate(rescheduleOrder.returnDueDate)}.
               </p>
               <p className="text-[11px] text-stone-500 mt-1">
-                If the number of days changes, a costume with the standard rent is priced again. A costume whose rent was typed in the quote keeps its price: use Edit details to change it.
+                If the number of days changes, the rent of each costume is worked out again from its saved plan (rent, days covered, extra day charge). An older booking without a plan keeps a hand-set rent; use Edit details to change it.
               </p>
             </div>
             <div className="grid grid-cols-2 gap-3 text-xs">
