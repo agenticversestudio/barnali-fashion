@@ -1428,7 +1428,7 @@ function BookingsContent() {
                     </div>
                   );
                 })}
-                <div className="text-[11px] text-mute">Total = rent + (days beyond "days covered") × extra day charge. Use it for a discount or a correction. The bill and balance update, and it is saved in the audit log.</div>
+                <div className="text-[11px] text-mute">Total = rent + (days beyond &quot;days covered&quot;) × extra day charge. Use it for a discount or a correction. The bill and balance update, and it is saved in the audit log.</div>
               </div>
             )}
             {edError && <div className="p-2.5 bg-red-50 border border-red-200 rounded-lg text-red-700">{edError}</div>}

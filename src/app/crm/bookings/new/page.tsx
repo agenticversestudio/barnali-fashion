@@ -106,10 +106,6 @@ function NewBookingWizardContent() {
   const [planEdits, setPlanEdits] = useState<Record<string, PlanEdit>>({});
   const setPlan = (id: string, patch: PlanEdit) => setPlanEdits((p) => ({ ...p, [id]: { ...p[id], ...patch } }));
   const [quote, setQuote] = useState<QuoteResponse | null>(null);
-  const quoteRef = useRef<QuoteResponse | null>(null);
-  useEffect(() => {
-    quoteRef.current = quote;
-  }, [quote]);
   const [quoting, setQuoting] = useState(false);
   const [conflicts, setConflicts] = useState<ConflictInfo[]>([]);
 
@@ -243,8 +239,7 @@ function NewBookingWizardContent() {
       const extra = Number(e.extra);
       if (e.extra !== undefined && e.extra.trim() !== "" && Number.isFinite(extra) && extra >= 0) {
         if (e.unit === "pct") {
-          const baseNow = plan.baseRent ?? quoteRef.current?.items.find((i) => i.garmentId === id)?.baseRent;
-          if (baseNow !== undefined && extra <= 100) plan.extraPerDay = Math.round((baseNow * extra) / 100);
+          if (Number.isInteger(extra) && extra <= 100) plan.extraPercent = extra;
         } else if (Number.isInteger(extra)) plan.extraPerDay = extra;
       }
       if (Object.keys(plan).length) out[id] = plan;

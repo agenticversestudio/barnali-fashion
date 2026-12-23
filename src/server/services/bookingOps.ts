@@ -21,28 +21,34 @@ export interface DatesAndCart {
   dryCleanCharge: number;
   transitCharge: number;
   /** rent plan per costume typed in the quote (id -> any of baseRent / includedDays / extraPerDay); missing parts use the shop's starting values */
-  rentPlans: Record<string, Partial<RentPlan>>;
+  rentPlans: Record<string, PlanInput>;
 }
+
+/** What the quote may send per costume: the extra-day charge as rupees per day OR as % of the rent (not both). */
+export type PlanInput = Partial<RentPlan> & { extraPercent?: number };
 
 export const MAX_RENT = 1_000_000;
 
 /** Staff or owner: rent, days covered and extra-day charge of a costume can be set for this booking only (discount, special price, long rental). */
-function parseRentPlans(b: Record<string, unknown>, garmentIds: string[]): Record<string, Partial<RentPlan>> {
+function parseRentPlans(b: Record<string, unknown>, garmentIds: string[]): Record<string, PlanInput> {
   const o = obj(b, "rentPlans", true);
   if (!o) return {};
-  const out: Record<string, Partial<RentPlan>> = {};
+  const out: Record<string, PlanInput> = {};
   for (const [k, v] of Object.entries(o)) {
     const id = k.toUpperCase();
     if (!garmentIds.includes(id)) fail("VALIDATION", `rentPlans: ${k} is not in this booking`, { field: "rentPlans" });
     if (!v || typeof v !== "object" || Array.isArray(v)) fail("VALIDATION", `rentPlans.${k}: must be an object`, { field: "rentPlans" });
     const plan = obj(o, k)!;
-    const p: Partial<RentPlan> = {};
+    const p: PlanInput = {};
     const baseRent = int(plan, "baseRent", { optional: true, max: MAX_RENT });
     const includedDays = int(plan, "includedDays", { optional: true, min: 1, max: MAX_DAYS });
     const extraPerDay = int(plan, "extraPerDay", { optional: true, max: MAX_RENT });
     if (baseRent !== undefined) p.baseRent = baseRent;
     if (includedDays !== undefined) p.includedDays = includedDays;
+    const extraPercent = int(plan, "extraPercent", { optional: true, max: 100 });
+    if (extraPerDay !== undefined && extraPercent !== undefined) fail("VALIDATION", `rentPlans.${k}: give the extra day charge in rupees or in percent, not both`, { field: "rentPlans" });
     if (extraPerDay !== undefined) p.extraPerDay = extraPerDay;
+    if (extraPercent !== undefined) p.extraPercent = extraPercent;
     if (Object.keys(p).length) out[id] = p;
   }
   return out;
@@ -80,7 +86,7 @@ export async function loadBookableGarments(x: Exec, ids: string[]): Promise<Row[
 }
 
 /** Rent per costume for this many days. Every part comes from the DB price + the shop's starting values unless the quote set it (client prices are never trusted blindly: all parts are validated). */
-function priceItems(garments: Row[], days: number, rules: RentRules, plans: Record<string, Partial<RentPlan>> = {}) {
+function priceItems(garments: Row[], days: number, rules: RentRules, plans: Record<string, PlanInput> = {}) {
   return garments.map((g) => {
     const id = String(g.id);
     const listed = Number(g.rental_price);
@@ -91,7 +97,7 @@ function priceItems(garments: Row[], days: number, rules: RentRules, plans: Reco
     const plan: RentPlan = {
       baseRent,
       includedDays: given.includedDays ?? dflt.includedDays,
-      extraPerDay: given.extraPerDay ?? defaultPlan(baseRent, rules).extraPerDay,
+      extraPerDay: given.extraPerDay ?? (given.extraPercent !== undefined ? Math.round((baseRent * given.extraPercent) / 100) : defaultPlan(baseRent, rules).extraPerDay),
     };
     const standard = rentFromPlan(dflt, days);
     const total = rentFromPlan(plan, days);

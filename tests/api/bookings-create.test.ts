@@ -276,3 +276,13 @@ describe("rent plan per costume, typed in the quote (staff or owner)", () => {
     expect(JSON.parse(String(a[0].after)).rental).toBe(1500);
   });
 });
+
+describe("extra-day charge as a percent of the rent", () => {
+  it("percent is worked out on the rent actually used; rupees and percent together are refused", async () => {
+    const q = (plan: object) => H("POST", quote, "/api/v1/bookings/quote", { cookie: S, body: { garmentIds: ["ZT-GA"], pickupDate: "2027-11-01", returnDueDate: "2027-11-10", rentPlans: { "ZT-GA": plan } } });
+    const r = await q({ baseRent: 4000, includedDays: 3, extraPercent: 10 }); // 10 % of 4000 = 400 for each of 7 extra days
+    expect(r.data.items[0]).toMatchObject({ baseRent: 4000, extraPerDay: 400, extraDays: 7, total: 4000 + 7 * 400 });
+    expect((await q({ extraPerDay: 100, extraPercent: 10 })).status).toBe(400);
+    expect((await q({ extraPercent: 101 })).status).toBe(400);
+  });
+});

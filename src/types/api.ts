@@ -131,7 +131,7 @@ export type DepositStatus = "NOT_COLLECTED" | "HELD" | "REFUNDED" | "PARTIALLY_R
 export type PaymentKind = "ADVANCE" | "BALANCE" | "DEPOSIT" | "EXTRA" | "REFUND";
 
 /** How one costume is priced in a booking: baseRent covers includedDays; each further day costs extraPerDay rupees. */
-export interface RentPlanInput { baseRent?: number; includedDays?: number; extraPerDay?: number }
+export interface RentPlanInput { baseRent?: number; includedDays?: number; extraPerDay?: number; extraPercent?: number }
 export interface QuoteRequest {
   garmentIds: string[]; pickupDate: string; returnDueDate: string;
   dryCleanCharge?: number; transitCharge?: number; advance?: number;
