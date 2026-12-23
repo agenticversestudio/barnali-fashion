@@ -6,7 +6,7 @@ import type { BookingDto } from "@/types/api";
 export function AmountBlock({ b, compact = false }: { b: BookingDto; compact?: boolean }) {
   const a = amountLines(b);
   const depositNote =
-    b.status === "CONFIRMED" ? "Taken at pickup. Given back after the costume is returned."
+    b.status === "CONFIRMED" ? "Refundable. Given back after the costume is returned."
     : b.status === "OUT_ON_RENT" ? "Held. Given back after the costume is returned."
     : "Settled at return.";
   const row = "flex items-baseline justify-between gap-3";
@@ -22,6 +22,7 @@ export function AmountBlock({ b, compact = false }: { b: BookingDto; compact?: b
       </div>
       <div className={`${row} border-t border-line pt-1.5 font-bold text-ink`}><span>Total</span><span className="num">{formatINR(a.total)}</span></div>
       <div className={`${row} text-emerald-800 [html[data-theme='dark']_&]:text-[#8FC0A3]`}><span>Received so far</span><span className="num font-semibold">− {formatINR(a.paid)}</span></div>
+      {a.depositPaid > 0 && <div className="text-[10px] text-mute text-right">of which security deposit {formatINR(a.depositPaid)}, rent {formatINR(a.paid - a.depositPaid)}</div>}
       <div className={`${row} border-t-2 border-plum pt-1.5 font-black text-ink`}>
         <span>{a.due > 0 ? "Final amount to collect" : "Fully paid"}</span>
         <span className={`num ${compact ? "text-sm" : "text-base"}`}>{formatINR(a.due)}</span>

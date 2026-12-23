@@ -137,10 +137,11 @@ export interface QuoteRequest {
   dryCleanCharge?: number; transitCharge?: number; advance?: number;
   /** rent plan per costume id, typed in the quote: baseRent, includedDays, extraPerDay (any part may be left out) */
   rentPlans?: Record<string, RentPlanInput>;
+  deposits?: Record<string, number>; depositReceived?: number;
 }
 export interface QuoteResponse {
   rentalTotal: number; depositTotal: number; dryCleanCharge: number; transitCharge: number;
-  grandTotal: number; advance: number; balanceDue: number; conflicts: ConflictInfo[];
+  grandTotal: number; advance: number; depositReceived: number; balanceDue: number; conflicts: ConflictInfo[];
   /** rental length (days) and the shop's starting values; the rent of each costume is in `items` */
   days: number; includedDays: number; extraDayPercent: number;
   /** standard (starting-value) rent total, before anything typed in the quote */
@@ -148,6 +149,8 @@ export interface QuoteResponse {
   items: {
     garmentId: string; name: string; listedRent: number; baseRent: number; includedDays: number; extraPerDay: number;
     extraDays: number; total: number; standardTotal: number;
+    /** security deposit set in Inventory, and the one used in this quote */
+    listedDeposit: number; deposit: number;
   }[];
 }
 
@@ -157,6 +160,8 @@ export interface CreateBookingRequest {
   garmentIds: string[]; dryCleanCharge?: number; transitCharge?: number;
   advance: { amount: number; mode: PayMode }; notes?: string;
   rentPlans?: Record<string, RentPlanInput>;
+  /** security deposit per costume for this booking, and the part of it received now (same payment mode as the advance) */
+  deposits?: Record<string, number>; depositReceived?: number;
 }
 
 export interface PaymentDto {

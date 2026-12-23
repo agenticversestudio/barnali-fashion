@@ -313,4 +313,20 @@ describe("extra-day charge as a percent of the rent", () => {
       expect(r.data.rentalTotal).toBe(it.total);
     }
   });
+  it("security deposit at booking: per-costume correction, received amount stored as its own DEPOSIT payment", async () => {
+    const mk = (cookie: string, over: object) => H("POST", createB, "/api/v1/bookings", { cookie, body: body({ customer: { name: "Zt Friend", phone: "7999000067" }, ...over }) });
+    const q = (b: object) => H("POST", quote, "/api/v1/bookings/quote", { cookie: S, body: { garmentIds: ["ZT-GA"], pickupDate: "2027-12-01", returnDueDate: "2027-12-03", ...b } });
+    const r = await q({ deposits: { "ZT-GA": 2500 }, advance: 1000, depositReceived: 2500 });
+    expect(r.data).toMatchObject({ depositTotal: 2500, depositReceived: 2500, grandTotal: 5000 + 2500, balanceDue: 7500 - 1000 - 2500 });
+    expect(r.data.items[0]).toMatchObject({ listedDeposit: 3000, deposit: 2500 });
+    expect((await q({ deposits: { "ZT-NOPE": 1 } })).status).toBe(400);
+    const c = await mk(S, { pickupDate: "2027-12-01", returnDueDate: "2027-12-03", deposits: { "ZT-GA": 2500 }, depositReceived: 2500, advance: { amount: 1000, mode: "UPI" } });
+    expect(c.status).toBe(201);
+    expect(c.data.booking).toMatchObject({ depositTotal: 2500, amountPaid: 3500, balanceDue: 4000 });
+    expect(c.data.booking.payments.map((p: { kind: string; amount: number }) => `${p.kind}:${p.amount}`).sort()).toEqual(["ADVANCE:1000", "DEPOSIT:2500"]);
+    const au = (await db().execute({ sql: "SELECT before,after FROM audit_log WHERE action='booking.deposit_override' AND entity_id=?", args: [c.data.booking.id] })).rows;
+    expect(JSON.parse(String(au[0].before))).toEqual({ "ZT-GA": 3000 });
+    expect(JSON.parse(String(au[0].after))).toEqual({ "ZT-GA": 2500 });
+    expect((await mk(S, { pickupDate: "2027-12-05", returnDueDate: "2027-12-06", depositReceived: 3001, advance: { amount: 0, mode: "UPI" } })).status).toBe(422); // more than the deposit
+  });
 });

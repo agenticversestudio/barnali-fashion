@@ -131,7 +131,7 @@ export function formatWhatsAppReceipt(booking: BookingDto, options: ReceiptOptio
   const advancePaid = booking.amountPaid ?? 0;
 
   lines.push(`💳 *PAYMENT SUMMARY*`);
-  lines.push(`• 💵 Received so far: − ${formatINR(advancePaid)}`);
+  lines.push(`• 💵 Received so far: − ${formatINR(advancePaid)}${amt.depositPaid > 0 ? ` (security deposit ${formatINR(amt.depositPaid)} + rent ${formatINR(advancePaid - amt.depositPaid)})` : ""}`);
 
   if (isCompleted) {
     lines.push(`• 📋 Order Status: *COMPLETED & CLOSED* ✅`);

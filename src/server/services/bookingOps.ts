@@ -22,6 +22,8 @@ export interface DatesAndCart {
   transitCharge: number;
   /** rent plan per costume typed in the quote (id -> any of baseRent / includedDays / extraPerDay); missing parts use the shop's starting values */
   rentPlans: Record<string, PlanInput>;
+  /** security deposit per costume for this booking (id -> rupees); a costume not listed uses the deposit set in Inventory */
+  deposits: Record<string, number>;
 }
 
 /** What the quote may send per costume: the extra-day charge as rupees per day OR as % of the rent (not both). */
@@ -54,6 +56,18 @@ function parseRentPlans(b: Record<string, unknown>, garmentIds: string[]): Recor
   return out;
 }
 
+/** Staff or owner: the deposit of a costume can be corrected while booking (a different deposit for this customer). */
+function parseDeposits(b: Record<string, unknown>, garmentIds: string[]): Record<string, number> {
+  const o = obj(b, "deposits", true);
+  const out: Record<string, number> = {};
+  for (const [k] of Object.entries(o ?? {})) {
+    const id = k.toUpperCase();
+    if (!garmentIds.includes(id)) fail("VALIDATION", `deposits: ${k} is not in this booking`, { field: "deposits" });
+    out[id] = int(o!, k, { max: MAX_RENT })!;
+  }
+  return out;
+}
+
 export function parseCart(b: Record<string, unknown>): DatesAndCart {
   const garmentIds = strArray(b, "garmentIds", { min: 1, max: MAX_GARMENTS }).map((s) => s.toUpperCase());
   const pickupDate = reqDate(b, "pickupDate");
@@ -67,6 +81,7 @@ export function parseCart(b: Record<string, unknown>): DatesAndCart {
     dryCleanCharge: int(b, "dryCleanCharge", { optional: true, max: 1_000_000 }) ?? 0,
     transitCharge: int(b, "transitCharge", { optional: true, max: 1_000_000 }) ?? 0,
     rentPlans: parseRentPlans(b, garmentIds),
+    deposits: parseDeposits(b, garmentIds),
   };
 }
 
@@ -86,7 +101,7 @@ export async function loadBookableGarments(x: Exec, ids: string[]): Promise<Row[
 }
 
 /** Rent per costume for this many days. Every part comes from the DB price + the shop's starting values unless the quote set it (client prices are never trusted blindly: all parts are validated). */
-function priceItems(garments: Row[], days: number, rules: RentRules, plans: Record<string, PlanInput> = {}) {
+function priceItems(garments: Row[], days: number, rules: RentRules, plans: Record<string, PlanInput> = {}, deposits: Record<string, number> = {}) {
   return garments.map((g) => {
     const id = String(g.id);
     const listed = Number(g.rental_price);
@@ -101,32 +116,35 @@ function priceItems(garments: Row[], days: number, rules: RentRules, plans: Reco
     };
     const standard = rentFromPlan(dflt, days);
     const total = rentFromPlan(plan, days);
-    return { id, name: String(g.name), listed, plan, standard, rentalPrice: total, securityDeposit: Number(g.security_deposit) };
+    const listedDeposit = Number(g.security_deposit);
+    return { id, name: String(g.name), listed, plan, standard, rentalPrice: total, listedDeposit, securityDeposit: deposits[id] ?? listedDeposit };
   });
 }
 
 export async function quoteBooking(b: Record<string, unknown>): Promise<QuoteResponse> {
   const cart = parseCart(b);
   const advance = int(b, "advance", { optional: true, max: 10_000_000 }) ?? 0;
+  const depositReceived = int(b, "depositReceived", { optional: true, max: 10_000_000 }) ?? 0;
   const garments = await loadBookableGarments(db(), cart.garmentIds);
   const rules = await getRentRules(db());
   const days = rentalDays(cart.pickupDate, cart.returnDueDate);
-  const priced = priceItems(garments, days, rules, cart.rentPlans);
+  const priced = priceItems(garments, days, rules, cart.rentPlans, cart.deposits);
   const q = quote({
     items: priced,
     dryCleanCharge: cart.dryCleanCharge,
     transitCharge: cart.transitCharge,
-    paymentsIn: advance,
+    paymentsIn: advance + depositReceived,
   });
   const standardRent = priced.reduce((s, i) => s + i.standard, 0);
   const conflicts = await findConflicts(db(), cart.garmentIds, cart.pickupDate, cart.returnDueDate);
   return {
-    ...q, advance, conflicts,
+    ...q, advance, depositReceived, conflicts,
     days, includedDays: rules.includedDays, extraDayPercent: rules.extraDayPercent,
     standardRentTotal: standardRent,
     items: priced.map((i) => ({
       garmentId: i.id, name: i.name, listedRent: i.listed, baseRent: i.plan.baseRent, includedDays: i.plan.includedDays,
       extraPerDay: i.plan.extraPerDay, extraDays: Math.max(0, days - i.plan.includedDays), total: i.rentalPrice, standardTotal: i.standard,
+      listedDeposit: i.listedDeposit, deposit: i.securityDeposit,
     })),
   };
 }
@@ -139,6 +157,8 @@ export async function createBooking(user: SessionUser, b: Record<string, unknown
   const adv = obj(b, "advance")!;
   const advAmount = reqInt(adv, "amount", { max: 10_000_000 });
   const advMode = reqOneOf(adv, "mode", PAY_MODES);
+  // security deposit handed over with the booking (recorded as its own DEPOSIT payment)
+  const depReceived = int(b, "depositReceived", { optional: true, max: 10_000_000 }) ?? 0;
   const notes = str(b, "notes", { optional: true, max: 1000 }) ?? null;
   const today = todayIST();
   if (cart.pickupDate < today) fail("VALIDATION", "The pickup date cannot be in the past.", { field: "pickupDate" });
@@ -148,9 +168,10 @@ export async function createBooking(user: SessionUser, b: Record<string, unknown
     id = await tx(async (x) => {
       const garments = await loadBookableGarments(x, cart.garmentIds);
       const rules = await getRentRules(x);
-      const items = priceItems(garments, rentalDays(cart.pickupDate, cart.returnDueDate), rules, cart.rentPlans);
+      const items = priceItems(garments, rentalDays(cart.pickupDate, cart.returnDueDate), rules, cart.rentPlans, cart.deposits);
       const q = quote({ items, dryCleanCharge: cart.dryCleanCharge, transitCharge: cart.transitCharge });
-      if (advAmount > q.grandTotal) fail("RULE", `Advance ₹${advAmount} is more than the total ₹${q.grandTotal}`, { field: "advance.amount" });
+      if (depReceived > q.depositTotal) fail("RULE", `Security deposit received ₹${depReceived} is more than the deposit ₹${q.depositTotal}`, { field: "depositReceived" });
+      if (advAmount + depReceived > q.grandTotal) fail("RULE", `Advance ₹${advAmount} + deposit ₹${depReceived} is more than the total ₹${q.grandTotal}`, { field: "advance.amount" });
       const customerId = await upsertCustomer(x, customer);
       const year = today.slice(0, 4);
       const bookingId = `BF-BK-${year}-${pad(await nextCounter(x, `booking-${year}`), 3)}`;
@@ -168,17 +189,25 @@ export async function createBooking(user: SessionUser, b: Record<string, unknown
         });
       }
       
+      const depositsDiffer = items.filter((i) => i.securityDeposit !== i.listedDeposit);
       const custom = items.filter((i) => i.rentalPrice !== i.standard);
       if (custom.length)
         await audit(x, user.id, "booking.rent_override", "booking", bookingId,
           Object.fromEntries(custom.map((i) => [i.id, i.standard])), Object.fromEntries(custom.map((i) => [i.id, { total: i.rentalPrice, ...i.plan }])));
-      if (advAmount > 0 && advMode === "CASH" && (await closedOn(x, today))) {
+      if (depositsDiffer.length)
+        await audit(x, user.id, "booking.deposit_override", "booking", bookingId, Object.fromEntries(depositsDiffer.map((i) => [i.id, i.listedDeposit])), Object.fromEntries(depositsDiffer.map((i) => [i.id, i.securityDeposit])));
+      if ((advAmount > 0 || depReceived > 0) && advMode === "CASH" && (await closedOn(x, today))) {
         fail("RULE", "Today's cash register is already closed. Re-open cash closing to record new cash payments.");
       }
       if (advAmount > 0)
         await x.execute({
           sql: "INSERT INTO payments(booking_id,kind,amount,mode,paid_on,note,recorded_by) VALUES (?,?,?,?,?,?,?)",
           args: [bookingId, "ADVANCE", advAmount, advMode, today, "Advance at booking", user.id],
+        });
+      if (depReceived > 0)
+        await x.execute({
+          sql: "INSERT INTO payments(booking_id,kind,amount,mode,paid_on,note,recorded_by) VALUES (?,?,?,?,?,?,?)",
+          args: [bookingId, "DEPOSIT", depReceived, advMode, today, "Security deposit at booking", user.id],
         });
       return bookingId;
     });

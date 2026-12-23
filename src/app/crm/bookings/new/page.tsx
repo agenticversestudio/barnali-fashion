@@ -97,6 +97,9 @@ function NewBookingWizardContent() {
   const [transitCharge, setTransitCharge] = useState<number>(0);
   const [advanceAmount, setAdvanceAmount] = useState<number>(2000);
   const advanceEdited = useRef(false); // true once staff types their own advance
+  const [depositReceived, setDepositReceived] = useState<number>(0); // security deposit handed over now
+  // security deposit per costume for this booking (staff can correct it); empty = the deposit set in Inventory
+  const [depositEdits, setDepositEdits] = useState<Record<string, string>>({});
   const [paymentMode, setPaymentMode] = useState<PayMode>("UPI");
   const [bookingNotes, setBookingNotes] = useState("");
 
@@ -246,6 +249,15 @@ function NewBookingWizardContent() {
     }
     return out;
   }, [planEdits, selectedGarmentIds]);
+  const deposits = useMemo(() => {
+    const out: Record<string, number> = {};
+    for (const id of selectedGarmentIds) {
+      const raw = depositEdits[id];
+      const n = Number(raw);
+      if (raw !== undefined && raw.trim() !== "" && Number.isInteger(n) && n >= 0) out[id] = n;
+    }
+    return out;
+  }, [depositEdits, selectedGarmentIds]);
   const fetchQuote = useCallback(async () => {
     const seq = ++quoteSeq.current; // only the newest request may update state
     if (selectedGarmentIds.length === 0 || !pickupDate || !returnDueDate || returnDueDate < pickupDate) {
@@ -264,7 +276,9 @@ function NewBookingWizardContent() {
         dryCleanCharge: Math.max(0, Math.round(Number(dryCleanCharge) || 0)),
         transitCharge: Math.max(0, Math.round(Number(transitCharge) || 0)),
         advance: Math.max(0, Math.round(Number(advanceAmount) || 0)),
+        depositReceived: Math.max(0, Math.round(Number(depositReceived) || 0)),
         ...(Object.keys(rentPlans).length ? { rentPlans } : {}),
+        ...(Object.keys(deposits).length ? { deposits } : {}),
       });
       if (seq !== quoteSeq.current) return;
       setQuote(q);
@@ -279,7 +293,7 @@ function NewBookingWizardContent() {
     } finally {
       if (seq === quoteSeq.current) setQuoting(false);
     }
-  }, [selectedGarmentIds, pickupDate, returnDueDate, dryCleanCharge, transitCharge, advanceAmount, rentPlans]);
+  }, [selectedGarmentIds, pickupDate, returnDueDate, dryCleanCharge, transitCharge, advanceAmount, depositReceived, rentPlans, deposits]);
 
   useEffect(() => {
     fetchQuote();
@@ -323,8 +337,11 @@ function NewBookingWizardContent() {
       if (!quote) return "Wait for the quote to load.";
       const adv = Math.round(Number(advanceAmount) || 0);
       if (adv < 0) return "Advance cannot be negative.";
-      if (adv > quote.grandTotal) {
-        return `Advance cannot be more than the grand total (${formatINR(quote.grandTotal)}).`;
+      const dep = Math.round(Number(depositReceived) || 0);
+      if (dep < 0) return "Security deposit received cannot be negative.";
+      if (dep > quote.depositTotal) return `Security deposit received cannot be more than the deposit (${formatINR(quote.depositTotal)}).`;
+      if (adv + dep > quote.grandTotal) {
+        return `Advance + deposit cannot be more than the total (${formatINR(quote.grandTotal)}).`;
       }
     }
     return null;
@@ -377,6 +394,8 @@ function NewBookingWizardContent() {
         },
         notes: bookingNotes.trim() || undefined,
         ...(Object.keys(rentPlans).length ? { rentPlans } : {}),
+        ...(Object.keys(deposits).length ? { deposits } : {}),
+        ...(Math.round(Number(depositReceived) || 0) > 0 ? { depositReceived: Math.round(Number(depositReceived)) } : {}),
       });
 
       setCreatedBookingId(res.id);
@@ -1095,7 +1114,7 @@ function NewBookingWizardContent() {
           </div>
 
           {/* Optional Charges & Advance Inputs */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs pt-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-1">
             <div>
               <label className="block text-[11px] font-bold text-ink-soft uppercase tracking-wider mb-1">
                 Dry Clean Charge (₹)
@@ -1126,7 +1145,7 @@ function NewBookingWizardContent() {
 
             <div>
               <label className="block text-[11px] font-bold text-ink-soft uppercase tracking-wider mb-1">
-                Advance Paid Now (₹) *
+                Rent advance received now (₹) *
               </label>
               <input
                 type="number"
@@ -1138,12 +1157,39 @@ function NewBookingWizardContent() {
                 required
               />
             </div>
+
+            <div>
+              <label className="block text-[11px] font-bold text-ink-soft uppercase tracking-wider mb-1">
+                Security deposit received now (₹)
+              </label>
+              <div className="flex gap-2">
+                <input
+                  type="number"
+                  min={0}
+                  step={1}
+                  value={depositReceived}
+                  onChange={(e) => setDepositReceived(Number(e.target.value) || 0)}
+                  className="w-full p-2.5 bg-ivory border border-line rounded-xl font-mono font-bold text-plum focus:outline-none focus:ring-2 focus:ring-plum/30 focus:border-plum"
+                  aria-label="Security deposit received now"
+                />
+                {quote && quote.depositTotal > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setDepositReceived(quote.depositTotal)}
+                    className="shrink-0 min-h-11 px-3 rounded-xl border border-line font-semibold text-plum hover:bg-ivory cursor-pointer"
+                  >
+                    Full deposit
+                  </button>
+                )}
+              </div>
+              <div className="text-[10px] text-ink-soft mt-1">Refundable. Given back when the costume is returned.</div>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
             <div>
               <label className="block text-[11px] font-bold text-ink-soft uppercase tracking-wider mb-1">
-                Advance Payment Mode
+                Payment mode (for the money received now)
               </label>
               <select
                 value={paymentMode}
@@ -1186,7 +1232,7 @@ function NewBookingWizardContent() {
             // stays mounted while a new quote is fetched, so a box keeps its cursor and the characters being typed
             <div aria-busy={quoting} className={`p-4 bg-ivory border border-line rounded-xl space-y-2 text-xs transition-opacity ${quoting ? "opacity-70" : ""}`}>
               <div className="space-y-2 py-1.5 border-y border-line/70">
-                <div className="text-[11px] font-bold uppercase text-ink-soft">Rent for each costume ({quote.days} day{quote.days === 1 ? "" : "s"})</div>
+                <div className="text-[11px] font-bold uppercase text-ink-soft">Booked for {quote.days} day{quote.days === 1 ? "" : "s"} ({pickupDate} to {returnDueDate})</div>
                 {quote.items.map((it) => {
                   const e = planEdits[it.garmentId] ?? {};
                   const unit = e.unit ?? "rs";
@@ -1199,21 +1245,33 @@ function NewBookingWizardContent() {
                         <div className="min-w-0 font-medium text-ink truncate">{it.garmentId} · {it.name}</div>
                         <div className="font-mono font-bold text-ink shrink-0">{formatINR(it.total)}</div>
                       </div>
-                      <div className="grid grid-cols-3 gap-2">
-                        <label className={lbl}>Rent ₹
+                      <div className="grid grid-cols-3 items-end gap-2">
+                        <label className={lbl}>Rent (₹)
                           <input type="number" min={0} inputMode="numeric" value={e.rent ?? String(it.baseRent)} onChange={(ev) => setPlan(it.garmentId, { rent: ev.target.value })} className={box} aria-label={`Rent for ${it.garmentId}`} />
                         </label>
-                        <label className={lbl}>Days covered
-                          <input type="number" min={1} max={30} inputMode="numeric" value={e.days ?? String(it.includedDays)} onChange={(ev) => setPlan(it.garmentId, { days: ev.target.value })} className={box} aria-label={`Days covered by the rent of ${it.garmentId}`} />
+                        <label className={lbl}>Rent covers (days)
+                          <input type="number" min={1} max={30} inputMode="numeric" value={e.days ?? String(it.includedDays)} onChange={(ev) => setPlan(it.garmentId, { days: ev.target.value })} className={box} aria-label={`Number of days the rent of ${it.garmentId} is for`} />
                         </label>
-                        <label className={lbl}>Extra day charge
+                        <label className={lbl}>Each extra day (₹)
                           <input type="number" min={0} inputMode="decimal" value={e.extra ?? (unit === "pct" ? String(quote.extraDayPercent) : String(it.extraPerDay))} onChange={(ev) => setPlan(it.garmentId, { extra: ev.target.value })} className={box} aria-label={`Extra day charge for ${it.garmentId}`} />
                         </label>
                       </div>
+                      <label className={lbl}>Security deposit (₹, refundable)
+                        <input
+                          type="number" min={0} inputMode="numeric"
+                          value={depositEdits[it.garmentId] ?? String(it.deposit)}
+                          onChange={(ev) => setDepositEdits((d) => ({ ...d, [it.garmentId]: ev.target.value }))}
+                          className={box}
+                          aria-label={`Security deposit for ${it.garmentId}`}
+                        />
+                        {it.deposit !== it.listedDeposit && <span className="block normal-case font-normal text-[10px] text-ink-soft mt-0.5">Inventory deposit is {formatINR(it.listedDeposit)}. Changed for this booking.</span>}
+                      </label>
                       <div className="flex items-center justify-between gap-2 text-[11px] text-ink-soft">
                         <span>
-                          {formatINR(it.baseRent)}
-                          {it.extraDays > 0 ? ` + ${it.extraDays} extra day${it.extraDays === 1 ? "" : "s"} × ${formatINR(it.extraPerDay)}` : ` (all ${quote.days} day${quote.days === 1 ? "" : "s"} covered)`}
+                          {formatINR(it.baseRent)} is the rent for the first {it.includedDays} day{it.includedDays === 1 ? "" : "s"}.
+                          {it.extraDays > 0
+                            ? ` Then ${formatINR(it.extraPerDay)} for each extra day: ${it.extraDays} extra day${it.extraDays === 1 ? "" : "s"} × ${formatINR(it.extraPerDay)} = ${formatINR(it.extraDays * it.extraPerDay)}.`
+                            : ` This booking is ${quote.days} day${quote.days === 1 ? "" : "s"}, so there is no extra day charge.`}
                         </span>
                         <span className="flex items-center gap-1">
                           <select
@@ -1250,7 +1308,7 @@ function NewBookingWizardContent() {
                     {quote.transitCharge > 0 && <div className={row}><span>Transit / Delivery:</span><span className={val}>{formatINR(quote.transitCharge)}</span></div>}
                     <div>
                       <div className={row}><span>Security Deposit <b className="text-plum">(refundable)</b>:</span><span className={val}>{formatINR(quote.depositTotal)}</span></div>
-                      <div className="text-[10px] text-mute">Taken at pickup. Given back after the costume is returned.</div>
+                      <div className="text-[10px] text-mute">Refundable. Given back after the costume is returned.</div>
                     </div>
                   </>
                 );
@@ -1260,9 +1318,15 @@ function NewBookingWizardContent() {
                 <span className="font-mono text-plum">{formatINR(quote.grandTotal)}</span>
               </div>
               <div className="flex justify-between text-emerald-800 [html[data-theme='dark']_&]:text-[#8FC0A3] font-semibold pt-1">
-                <span>Advance received:</span>
+                <span>Rent advance received:</span>
                 <span className="font-mono">− {formatINR(quote.advance)}</span>
               </div>
+              {quote.depositReceived > 0 && (
+                <div className="flex justify-between text-emerald-800 [html[data-theme='dark']_&]:text-[#8FC0A3] font-semibold">
+                  <span>Security deposit received:</span>
+                  <span className="font-mono">− {formatINR(quote.depositReceived)}</span>
+                </div>
+              )}
               <div className="due-banner p-2.5 rounded-lg flex items-center justify-between font-bold mt-2">
                 <span>Final amount to collect:</span>
                 <span className="font-mono text-sm">{formatINR(quote.balanceDue)}</span>
@@ -1322,8 +1386,8 @@ function NewBookingWizardContent() {
               {createdBookingId}
             </h2>
             <p className="text-xs text-mute max-w-md mx-auto">
-              Garments locked in database for dates {formatDate(pickupDate)} to {formatDate(returnDueDate)}. Advance of{" "}
-              <strong className="text-ink">{formatINR(advanceAmount)}</strong> recorded in payment ledger.
+              Garments locked in database for dates {formatDate(pickupDate)} to {formatDate(returnDueDate)}. Received now:{" "}
+              <strong className="text-ink">{formatINR((Number(advanceAmount) || 0) + (Number(depositReceived) || 0))}</strong> (rent advance {formatINR(advanceAmount)}{Number(depositReceived) > 0 ? `, security deposit ${formatINR(depositReceived)}` : ""}) recorded in payment ledger.
             </p>
           </div>
 
@@ -1351,9 +1415,10 @@ function NewBookingWizardContent() {
                 .join("\n") +
               `\n────────────────────\n\n` +
               `💰 *PAYMENT SUMMARY*\n` +
-              `• Grand Total: ₹${quote?.grandTotal || 0}\n` +
-              `• ✅ *Advance Received:* ₹${advanceAmount} (${paymentMode})\n` +
-              `• ⚠️ *Balance Due at Handover:* *₹${quote?.balanceDue || 0}*\n` +
+              `• Total (rent + refundable deposit): ₹${quote?.grandTotal || 0}\n` +
+              `• ✅ *Rent Advance Received:* ₹${advanceAmount} (${paymentMode})\n` +
+              (Number(depositReceived) > 0 ? `• 🛡️ *Security Deposit Received (refundable):* ₹${depositReceived}\n` : ``) +
+              `• ⚠️ *Final Amount to Collect:* *₹${quote?.balanceDue || 0}*\n` +
               `━━━━━━━━━━━━━━━━━━━━\n\n` +
               noRefundPolicyWhatsAppLines().join("\n") + `\n\n` +
               `🛡️ *STUDIO POLICY HIGHLIGHTS*\n` +
