@@ -451,7 +451,7 @@ export default function SettingsPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4 pb-4 border-b border-line">
             <div>
               <label className="block text-[11px] font-bold text-ink-soft uppercase mb-1">
-                Days Covered by Listed Rent
+                Starting Value: Days Covered by Rent
               </label>
               <div className="flex items-center gap-2">
                 <input
@@ -464,11 +464,11 @@ export default function SettingsPage() {
                 />
                 <span className="text-ink-soft font-semibold">Days</span>
               </div>
-              <div className="text-[10px] text-mute mt-1">A costume&apos;s rent covers this many days (booking can be 1 to 30 days)</div>
+              <div className="text-[10px] text-mute mt-1">Only the starting value in a new quote. Staff can write a different number in every booking (1 to 30 days).</div>
             </div>
             <div>
               <label className="block text-[11px] font-bold text-ink-soft uppercase mb-1">
-                Extra Day Charge
+                Starting Value: Extra Day Charge
               </label>
               <div className="flex items-center gap-2">
                 <input
@@ -481,7 +481,7 @@ export default function SettingsPage() {
                 />
                 <span className="text-ink-soft font-semibold">%</span>
               </div>
-              <div className="text-[10px] text-mute mt-1">Each day beyond that costs this % of the costume&apos;s rent. Applies to new bookings and reschedules.</div>
+              <div className="text-[10px] text-mute mt-1">Each extra day costs this % of the rent at the start. Staff can change it in every booking.</div>
             </div>
           </div>
 

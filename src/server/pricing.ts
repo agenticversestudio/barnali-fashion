@@ -36,6 +36,16 @@ export function rentForDays(baseRent: number, days: number, rules: RentRules): n
   return baseRent + Math.round((baseRent * rules.extraDayPercent) / 100) * extra;
 }
 
+/** One costume's rent for this booking: `baseRent` covers `includedDays`; each day beyond costs `extraPerDay` rupees. All three are set in the quote. */
+export interface RentPlan { baseRent: number; includedDays: number; extraPerDay: number }
+export function rentFromPlan(plan: RentPlan, days: number): number {
+  return plan.baseRent + plan.extraPerDay * Math.max(0, days - plan.includedDays);
+}
+/** The shop's starting values for a costume (Settings): listed rent, default days covered, default extra-day charge as % of that rent. */
+export function defaultPlan(baseRent: number, rules: RentRules): RentPlan {
+  return { baseRent, includedDays: rules.includedDays, extraPerDay: Math.round((baseRent * rules.extraDayPercent) / 100) };
+}
+
 export function quote({ items, dryCleanCharge = 0, transitCharge = 0, paymentsIn = 0 }: QuoteInput): Quote {
   const rentalTotal = items.reduce((s, i) => s + i.rentalPrice, 0);
   const depositTotal = items.reduce((s, i) => s + i.securityDeposit, 0);

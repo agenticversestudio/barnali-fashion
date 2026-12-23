@@ -182,9 +182,9 @@ describe("rent follows the number of days (any length 1-30)", () => {
   const Q = (g: string[], p: string, r: string) =>
     H("POST", quote, "/api/v1/bookings/quote", { cookie: S, body: { garmentIds: g, pickupDate: p, returnDueDate: r } });
   it("1 day and 3 days cost the listed rent; longer stays add 20% per extra day", async () => {
-    expect((await Q(["ZT-GA"], "2027-07-01", "2027-07-01")).data).toMatchObject({ rentalTotal: 5000, days: 1, extraDays: 0 });
-    expect((await Q(["ZT-GA"], "2027-07-01", "2027-07-03")).data).toMatchObject({ rentalTotal: 5000, days: 3, extraDays: 0 });
-    expect((await Q(["ZT-GA"], "2027-07-01", "2027-07-10")).data).toMatchObject({ rentalTotal: 12000, days: 10, extraDays: 7, extraRentTotal: 7000 });
+    expect((await Q(["ZT-GA"], "2027-07-01", "2027-07-01")).data).toMatchObject({ rentalTotal: 5000, days: 1 });
+    expect((await Q(["ZT-GA"], "2027-07-01", "2027-07-03")).data).toMatchObject({ rentalTotal: 5000, days: 3 });
+    expect((await Q(["ZT-GA"], "2027-07-01", "2027-07-10")).data).toMatchObject({ rentalTotal: 12000, days: 10, standardRentTotal: 12000 });
     expect((await Q(["ZT-GA", "ZT-GB"], "2027-07-01", "2027-07-30")).data).toMatchObject({ rentalTotal: 5000 + 1000 * 27 + 2000 + 400 * 27, days: 30 });
   });
   it("create stores the day-based rent per item and on the booking; reschedule reprices", async () => {
@@ -210,40 +210,50 @@ describe("rent follows the number of days (any length 1-30)", () => {
   });
 });
 
-describe("owner can set the rent by hand (friends / relatives / corrections)", () => {
-  const Qo = (cookie: string, over: Record<string, number>, g = ["ZT-GA"]) =>
-    H("POST", quote, "/api/v1/bookings/quote", { cookie, body: { garmentIds: g, pickupDate: "2027-11-01", returnDueDate: "2027-11-03", rentOverrides: over } });
+describe("rent plan per costume, typed in the quote (staff or owner)", () => {
+  const Qp = (cookie: string, plans: object, g = ["ZT-GA"], to = "2027-11-03") =>
+    H("POST", quote, "/api/v1/bookings/quote", { cookie, body: { garmentIds: g, pickupDate: "2027-11-01", returnDueDate: to, rentPlans: plans } });
   const mk = (cookie: string, over: object, extra: object = {}) =>
     H("POST", createB, "/api/v1/bookings", { cookie, body: body({ customer: { name: "Zt Friend", phone: "7999000066" }, ...extra, ...over }) });
 
-  it("quote: owner's price replaces the standard rent; the standard stays visible; staff and bad input refused", async () => {
-    const r = await Qo(A, { "ZT-GA": 3000 });
+  it("quote: rent, days covered and extra-day charge can each be typed; parts left out use the starting values", async () => {
+    // 10 days, rent 3500 covers 4 days, 600 per extra day -> 3500 + 6 x 600
+    const r = await Qp(S, { "ZT-GA": { baseRent: 3500, includedDays: 4, extraPerDay: 600 } }, ["ZT-GA"], "2027-11-10");
     expect(r.status).toBe(200);
-    expect(r.data).toMatchObject({ rentalTotal: 3000, standardRentTotal: 5000, grandTotal: 6000 });
-    expect(r.data.items).toEqual([{ garmentId: "ZT-GA", name: "Zt Red Lehenga", listedRent: 5000, standardRent: 5000, rent: 3000 }]);
-    expect((await Qo(A, { "ZT-GA": 0 })).data.rentalTotal).toBe(0); // free is allowed
-    expect((await Qo(S, { "ZT-GA": 3000 })).status).toBe(403);
-    expect((await Qo(A, { "ZT-GA": -5 })).status).toBe(400);
-    expect((await Qo(A, { "ZT-GA": 10.5 })).status).toBe(400);
-    expect((await Qo(A, { "ZT-NOPE": 100 })).status).toBe(400);
+    expect(r.data.rentalTotal).toBe(3500 + 6 * 600);
+    expect(r.data.standardRentTotal).toBe(12000); // 5000 + 7 x 1000 (3 days, 20 %)
+    expect(r.data.items[0]).toMatchObject({ garmentId: "ZT-GA", listedRent: 5000, baseRent: 3500, includedDays: 4, extraPerDay: 600, extraDays: 6, total: 7100, standardTotal: 12000 });
+    // only the rent typed: days covered stay 3, extra-day charge follows the NEW rent (20 % of 3500 = 700)
+    const only = await Qp(A, { "ZT-GA": { baseRent: 3500 } }, ["ZT-GA"], "2027-11-10");
+    expect(only.data.items[0]).toMatchObject({ baseRent: 3500, includedDays: 3, extraPerDay: 700, total: 3500 + 7 * 700 });
+    // rent covers every day -> total is exactly the typed rent (a flat price); free is allowed
+    expect((await Qp(A, { "ZT-GA": { baseRent: 3000, includedDays: 30 } }, ["ZT-GA"], "2027-11-10")).data.rentalTotal).toBe(3000);
+    expect((await Qp(A, { "ZT-GA": { baseRent: 0 } })).data.rentalTotal).toBe(0);
   });
-  it("create: stored and audited; staff cannot; reschedule keeps a hand-set price", async () => {
+  it("quote: bad input refused", async () => {
+    for (const bad of [{ baseRent: -5 }, { baseRent: 10.5 }, { includedDays: 0 }, { includedDays: 31 }, { extraPerDay: -1 }]) {
+      expect((await Qp(A, { "ZT-GA": bad })).status).toBe(400);
+    }
+    expect((await Qp(A, { "ZT-NOPE": { baseRent: 100 } })).status).toBe(400);
+    expect((await Qp(A, { "ZT-GA": "x" })).status).toBe(400);
+  });
+  it("create: staff can type the plan too; stored and audited; a custom price survives a reschedule", async () => {
     const dates = { pickupDate: "2027-11-01", returnDueDate: "2027-11-03" };
-    expect((await mk(S, { ...dates, rentOverrides: { "ZT-GA": 3000 } })).status).toBe(403);
-    const c = await mk(A, { ...dates, rentOverrides: { "ZT-GA": 3000 }, advance: { amount: 500, mode: "UPI" } });
+    const c = await mk(S, { ...dates, rentPlans: { "ZT-GA": { baseRent: 3000, includedDays: 3 } }, advance: { amount: 500, mode: "UPI" } });
     expect(c.status).toBe(201);
     const id = c.data.booking.id;
     expect(c.data.booking.rentalTotal).toBe(3000);
     expect(Number((await db().execute({ sql: "SELECT rental_price FROM booking_items WHERE booking_id=?", args: [id] })).rows[0].rental_price)).toBe(3000);
-    const a = (await db().execute({ sql: "SELECT before,after FROM audit_log WHERE action='booking.rent_override' AND entity_id=?", args: [id] })).rows;
+    const a = (await db().execute({ sql: "SELECT before,after,user_id FROM audit_log WHERE action='booking.rent_override' AND entity_id=?", args: [id] })).rows;
     expect(a).toHaveLength(1);
+    expect(a[0].user_id).toBe("ZT-S1");
     expect(JSON.parse(String(a[0].before))).toEqual({ "ZT-GA": 5000 });
-    expect(JSON.parse(String(a[0].after))).toEqual({ "ZT-GA": 3000 });
+    expect(JSON.parse(String(a[0].after))["ZT-GA"]).toMatchObject({ total: 3000, baseRent: 3000, includedDays: 3 });
     const rs = await H("POST", (await import("@/app/api/v1/bookings/[id]/reschedule/route")).POST as never, `/api/v1/bookings/${id}/reschedule`, {
       cookie: A, params: { id }, body: { pickupDate: "2027-11-01", returnDueDate: "2027-11-08", reason: "longer" },
     });
     expect(rs.status).toBe(200);
-    expect(rs.data.booking.rentalTotal).toBe(3000); // manual price survives a longer stay
+    expect(rs.data.booking.rentalTotal).toBe(3000); // a hand-set price is not repriced automatically
   });
   it("edit an existing booking: owner only, audited, total recalculated, cannot fall below money already received", async () => {
     const { PATCH } = await import("@/app/api/v1/bookings/[id]/route");

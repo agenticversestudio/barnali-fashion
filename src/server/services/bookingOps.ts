@@ -3,7 +3,7 @@ import { audit } from "../audit";
 import { db, tx, type Exec } from "../db";
 import { fail, isConflictError } from "../http";
 import { nextCounter, pad, todayIST } from "../ids";
-import { daysBetween, quote, rentalDays, rentForDays, type RentRules } from "../pricing";
+import { daysBetween, defaultPlan, quote, rentalDays, rentFromPlan, type RentPlan, type RentRules } from "../pricing";
 import { PAY_MODES, int, obj, reqDate, reqInt, reqOneOf, str, strArray } from "../validate";
 import { parseCustomer, upsertCustomer } from "./customers";
 import { conflictError, findConflicts, getBookingDto, getRentRules } from "./bookings";
@@ -20,22 +20,30 @@ export interface DatesAndCart {
   returnDueDate: string;
   dryCleanCharge: number;
   transitCharge: number;
-  /** owner-set rent per costume (id -> rupees); replaces the standard day-based rent for that costume */
-  rentOverrides: Record<string, number>;
+  /** rent plan per costume typed in the quote (id -> any of baseRent / includedDays / extraPerDay); missing parts use the shop's starting values */
+  rentPlans: Record<string, Partial<RentPlan>>;
 }
 
 export const MAX_RENT = 1_000_000;
 
-/** Owner only: manual rent per costume (discount for a friend / relative, or any special price). */
-function parseRentOverrides(b: Record<string, unknown>, garmentIds: string[]): Record<string, number> {
-  const o = obj(b, "rentOverrides", true);
+/** Staff or owner: rent, days covered and extra-day charge of a costume can be set for this booking only (discount, special price, long rental). */
+function parseRentPlans(b: Record<string, unknown>, garmentIds: string[]): Record<string, Partial<RentPlan>> {
+  const o = obj(b, "rentPlans", true);
   if (!o) return {};
-  const out: Record<string, number> = {};
+  const out: Record<string, Partial<RentPlan>> = {};
   for (const [k, v] of Object.entries(o)) {
     const id = k.toUpperCase();
-    if (!garmentIds.includes(id)) fail("VALIDATION", `rentOverrides: ${k} is not in this booking`, { field: "rentOverrides" });
-    if (typeof v !== "number" || !Number.isInteger(v) || v < 0 || v > MAX_RENT) fail("VALIDATION", `rentOverrides.${k}: must be a whole rupee amount (0 to ${MAX_RENT})`, { field: "rentOverrides" });
-    out[id] = v as number;
+    if (!garmentIds.includes(id)) fail("VALIDATION", `rentPlans: ${k} is not in this booking`, { field: "rentPlans" });
+    if (!v || typeof v !== "object" || Array.isArray(v)) fail("VALIDATION", `rentPlans.${k}: must be an object`, { field: "rentPlans" });
+    const plan = obj(o, k)!;
+    const p: Partial<RentPlan> = {};
+    const baseRent = int(plan, "baseRent", { optional: true, max: MAX_RENT });
+    const includedDays = int(plan, "includedDays", { optional: true, min: 1, max: MAX_DAYS });
+    const extraPerDay = int(plan, "extraPerDay", { optional: true, max: MAX_RENT });
+    if (baseRent !== undefined) p.baseRent = baseRent;
+    if (includedDays !== undefined) p.includedDays = includedDays;
+    if (extraPerDay !== undefined) p.extraPerDay = extraPerDay;
+    if (Object.keys(p).length) out[id] = p;
   }
   return out;
 }
@@ -52,12 +60,8 @@ export function parseCart(b: Record<string, unknown>): DatesAndCart {
     returnDueDate,
     dryCleanCharge: int(b, "dryCleanCharge", { optional: true, max: 1_000_000 }) ?? 0,
     transitCharge: int(b, "transitCharge", { optional: true, max: 1_000_000 }) ?? 0,
-    rentOverrides: parseRentOverrides(b, garmentIds),
+    rentPlans: parseRentPlans(b, garmentIds),
   };
-}
-
-function assertOwnerForOverrides(user: SessionUser, cart: DatesAndCart) {
-  if (Object.keys(cart.rentOverrides).length && user.role !== "admin") fail("FORBIDDEN", "Only the owner can change the rent of a costume");
 }
 
 /** Load garments with prices FROM THE DB (client prices are never used) and check they can be booked. */
@@ -75,44 +79,54 @@ export async function loadBookableGarments(x: Exec, ids: string[]): Promise<Row[
   return ids.map((id) => byId.get(id)!);
 }
 
-/** Rent per costume for this many days, from the DB price and the shop's rent rule (client prices are never used). */
-function priceItems(garments: Row[], days: number, rules: RentRules, overrides: Record<string, number> = {}) {
+/** Rent per costume for this many days. Every part comes from the DB price + the shop's starting values unless the quote set it (client prices are never trusted blindly: all parts are validated). */
+function priceItems(garments: Row[], days: number, rules: RentRules, plans: Record<string, Partial<RentPlan>> = {}) {
   return garments.map((g) => {
-    const standard = rentForDays(Number(g.rental_price), days, rules);
-    const custom = overrides[String(g.id)];
-    return { id: String(g.id), name: String(g.name), listed: Number(g.rental_price), standard, rentalPrice: custom ?? standard, securityDeposit: Number(g.security_deposit) };
+    const id = String(g.id);
+    const listed = Number(g.rental_price);
+    const dflt = defaultPlan(listed, rules);
+    const given = plans[id] ?? {};
+    const baseRent = given.baseRent ?? listed;
+    // an extra-day charge the quote did not set follows the rent actually used (20 % of Rs 3000, not of the listed Rs 4900)
+    const plan: RentPlan = {
+      baseRent,
+      includedDays: given.includedDays ?? dflt.includedDays,
+      extraPerDay: given.extraPerDay ?? defaultPlan(baseRent, rules).extraPerDay,
+    };
+    const standard = rentFromPlan(dflt, days);
+    const total = rentFromPlan(plan, days);
+    return { id, name: String(g.name), listed, plan, standard, rentalPrice: total, securityDeposit: Number(g.security_deposit) };
   });
 }
 
-export async function quoteBooking(user: SessionUser, b: Record<string, unknown>): Promise<QuoteResponse> {
+export async function quoteBooking(b: Record<string, unknown>): Promise<QuoteResponse> {
   const cart = parseCart(b);
-  assertOwnerForOverrides(user, cart);
   const advance = int(b, "advance", { optional: true, max: 10_000_000 }) ?? 0;
   const garments = await loadBookableGarments(db(), cart.garmentIds);
   const rules = await getRentRules(db());
   const days = rentalDays(cart.pickupDate, cart.returnDueDate);
-  const priced = priceItems(garments, days, rules, cart.rentOverrides);
+  const priced = priceItems(garments, days, rules, cart.rentPlans);
   const q = quote({
     items: priced,
     dryCleanCharge: cart.dryCleanCharge,
     transitCharge: cart.transitCharge,
     paymentsIn: advance,
   });
-  const baseRent = priced.reduce((s, i) => s + i.listed, 0);
   const standardRent = priced.reduce((s, i) => s + i.standard, 0);
   const conflicts = await findConflicts(db(), cart.garmentIds, cart.pickupDate, cart.returnDueDate);
   return {
     ...q, advance, conflicts,
-    days, includedDays: rules.includedDays, extraDays: Math.max(0, days - rules.includedDays),
-    extraDayPercent: rules.extraDayPercent, extraRentTotal: standardRent - baseRent,
+    days, includedDays: rules.includedDays, extraDayPercent: rules.extraDayPercent,
     standardRentTotal: standardRent,
-    items: priced.map((i) => ({ garmentId: i.id, name: i.name, listedRent: i.listed, standardRent: i.standard, rent: i.rentalPrice })),
+    items: priced.map((i) => ({
+      garmentId: i.id, name: i.name, listedRent: i.listed, baseRent: i.plan.baseRent, includedDays: i.plan.includedDays,
+      extraPerDay: i.plan.extraPerDay, extraDays: Math.max(0, days - i.plan.includedDays), total: i.rentalPrice, standardTotal: i.standard,
+    })),
   };
 }
 
 export async function createBooking(user: SessionUser, b: Record<string, unknown>): Promise<BookingDto> {
   const cart = parseCart(b);
-  assertOwnerForOverrides(user, cart);
   const customer = parseCustomer(obj(b, "customer")!);
   const eventName = str(b, "eventName", { max: 150 })!;
   const eventDate = reqDate(b, "eventDate");
@@ -128,7 +142,7 @@ export async function createBooking(user: SessionUser, b: Record<string, unknown
     id = await tx(async (x) => {
       const garments = await loadBookableGarments(x, cart.garmentIds);
       const rules = await getRentRules(x);
-      const items = priceItems(garments, rentalDays(cart.pickupDate, cart.returnDueDate), rules, cart.rentOverrides);
+      const items = priceItems(garments, rentalDays(cart.pickupDate, cart.returnDueDate), rules, cart.rentPlans);
       const q = quote({ items, dryCleanCharge: cart.dryCleanCharge, transitCharge: cart.transitCharge });
       if (advAmount > q.grandTotal) fail("RULE", `Advance ₹${advAmount} is more than the total ₹${q.grandTotal}`, { field: "advance.amount" });
       const customerId = await upsertCustomer(x, customer);
@@ -151,7 +165,7 @@ export async function createBooking(user: SessionUser, b: Record<string, unknown
       const custom = items.filter((i) => i.rentalPrice !== i.standard);
       if (custom.length)
         await audit(x, user.id, "booking.rent_override", "booking", bookingId,
-          Object.fromEntries(custom.map((i) => [i.id, i.standard])), Object.fromEntries(custom.map((i) => [i.id, i.rentalPrice])));
+          Object.fromEntries(custom.map((i) => [i.id, i.standard])), Object.fromEntries(custom.map((i) => [i.id, { total: i.rentalPrice, ...i.plan }])));
       if (advAmount > 0 && advMode === "CASH" && (await closedOn(x, today))) {
         fail("RULE", "Today's cash register is already closed. Re-open cash closing to record new cash payments.");
       }

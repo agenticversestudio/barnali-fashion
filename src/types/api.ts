@@ -130,20 +130,25 @@ export type BookingStatus = "CONFIRMED" | "OUT_ON_RENT" | "COMPLETED" | "CANCELL
 export type DepositStatus = "NOT_COLLECTED" | "HELD" | "REFUNDED" | "PARTIALLY_REFUNDED" | "FORFEITED";
 export type PaymentKind = "ADVANCE" | "BALANCE" | "DEPOSIT" | "EXTRA" | "REFUND";
 
+/** How one costume is priced in a booking: baseRent covers includedDays; each further day costs extraPerDay rupees. */
+export interface RentPlanInput { baseRent?: number; includedDays?: number; extraPerDay?: number }
 export interface QuoteRequest {
   garmentIds: string[]; pickupDate: string; returnDueDate: string;
   dryCleanCharge?: number; transitCharge?: number; advance?: number;
-  /** owner only: custom rent per costume id (replaces the standard rent) */
-  rentOverrides?: Record<string, number>;
+  /** rent plan per costume id, typed in the quote: baseRent, includedDays, extraPerDay (any part may be left out) */
+  rentPlans?: Record<string, RentPlanInput>;
 }
 export interface QuoteResponse {
   rentalTotal: number; depositTotal: number; dryCleanCharge: number; transitCharge: number;
   grandTotal: number; advance: number; balanceDue: number; conflicts: ConflictInfo[];
-  /** rental length and how the rent was built: listed rent covers includedDays, extra days add extraDayPercent % each */
-  days: number; includedDays: number; extraDays: number; extraDayPercent: number; extraRentTotal: number;
-  /** standard (day-based) rent total before any owner override */
+  /** rental length (days) and the shop's starting values; the rent of each costume is in `items` */
+  days: number; includedDays: number; extraDayPercent: number;
+  /** standard (starting-value) rent total, before anything typed in the quote */
   standardRentTotal: number;
-  items: { garmentId: string; name: string; listedRent: number; standardRent: number; rent: number }[];
+  items: {
+    garmentId: string; name: string; listedRent: number; baseRent: number; includedDays: number; extraPerDay: number;
+    extraDays: number; total: number; standardTotal: number;
+  }[];
 }
 
 export interface CreateBookingRequest {
@@ -151,8 +156,7 @@ export interface CreateBookingRequest {
   eventName: string; eventDate: string; pickupDate: string; returnDueDate: string;
   garmentIds: string[]; dryCleanCharge?: number; transitCharge?: number;
   advance: { amount: number; mode: PayMode }; notes?: string;
-  /** owner only */
-  rentOverrides?: Record<string, number>;
+  rentPlans?: Record<string, RentPlanInput>;
 }
 
 export interface PaymentDto {
