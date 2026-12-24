@@ -42,7 +42,7 @@ Number boxes start blank (placeholder 0). Totals are worked out in the browser o
 - [x] T6 Order list: big "amount to collect", small recap
 - [x] T7 Owner Edit details: deposit and extra toggle on saved bookings
 - [x] T8 Settings: username locked, password reset only
-- [ ] T9 Test each task locally, then live with ZT data, then clean up
+- [x] T9 Test each task locally, then live with ZT data, then clean up
 
 ## Draft decision (owner, 2026-12-24)
 
