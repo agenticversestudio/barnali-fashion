@@ -77,6 +77,8 @@ import type {
   PhotoDto,
   AlertDto,
   ExpenseDto,
+  BookingDraftDto,
+  SaveBookingDraftRequest,
   CashClosingDto,
   CashTodayDto,
   CloseCashRequest,
@@ -351,6 +353,15 @@ export const careApi = {
 // ======================== ALERTS ========================
 export const alertsApi = {
   list: () => cachedGet("alerts", () => api.get<{ alerts: AlertDto[] }>("/alerts"), 20_000),
+};
+
+// ======================== BOOKING DRAFTS ========================
+export const draftsApi = {
+  list: async () => (await api.get<{ drafts: BookingDraftDto[] }>("/booking-drafts")).drafts,
+  get: (id: string) => unwrap<BookingDraftDto>(api.get(`/booking-drafts/${id}`), "draft"),
+  create: (data: SaveBookingDraftRequest) => unwrap<BookingDraftDto>(api.post("/booking-drafts", data), "draft"),
+  update: (id: string, data: SaveBookingDraftRequest) => unwrap<BookingDraftDto>(api.patch(`/booking-drafts/${id}`, data), "draft"),
+  delete: (id: string) => api.del<{ ok: boolean }>(`/booking-drafts/${id}`),
 };
 
 // ======================== EXPENSES ========================

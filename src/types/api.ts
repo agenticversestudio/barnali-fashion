@@ -279,3 +279,10 @@ export interface ReportSummary {
 // ---------- sheets sync (admin) ----------
 export interface SyncStatus { lastSyncAt?: string; lastStatus?: "OK" | "FAILED"; lastMessage?: string; configured: boolean }
 export interface SettingsDto { lateFeePercent: number; includedDays: number; extraDayPercent: number; masterCodeSet: boolean; bufferDays: number; shopName: string; shopAddress: string; shopPhone: string; defaultCareVendor: string; shopLogo?: string }
+
+/** An unfinished booking saved from the New Booking screen. `data` is only sent when one draft is opened. */
+export interface BookingDraftDto {
+  id: string; ownerId: string; ownerName: string; title: string; updatedAt: string; updatedByName: string;
+  data?: Record<string, unknown>;
+}
+export interface SaveBookingDraftRequest { title: string; data: Record<string, unknown> }

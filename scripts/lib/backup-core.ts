@@ -6,7 +6,8 @@ export const TABLE_ORDER = [
   "users", "settings", "counters", "customers", "garments", "bookings", "booking_items", "payments",
   "care_jobs", "photos", "expenses", "cash_closings", "audit_log", "sync_log",
 ] as const;
-export const SKIPPED_TABLES = ["sessions", "login_attempts", "_migrations"];
+/** booking_drafts: unfinished forms that expire after 14 days, not worth backing up. */
+export const SKIPPED_TABLES = ["sessions", "login_attempts", "booking_drafts", "_migrations"];
 const CHUNK = 200;
 
 export interface Backup {

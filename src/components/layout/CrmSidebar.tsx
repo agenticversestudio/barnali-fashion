@@ -22,6 +22,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Plus,
+  FileClock,
 } from "lucide-react";
 import { BrandMark } from "@/components/ui/BrandMark";
 import { cn } from "@/lib/utils";
@@ -32,6 +33,7 @@ import { alertsApi } from "@/lib/api";
 const OPERATIONS_NAV = [
   { label: "Dashboard", href: "/crm/dashboard", icon: LayoutDashboard, color: "text-[#E11D48] bg-[#FFE4E6] [html[data-theme='dark']_&]:bg-[#2563EB]/16 [html[data-theme='dark']_&]:text-[#60A5FA]" },
   { label: "Orders", href: "/crm/bookings", icon: ClipboardList, color: "text-[#4F46E5] bg-[#E0E7FF] [html[data-theme='dark']_&]:bg-[#6366F1]/16 [html[data-theme='dark']_&]:text-[#A5B4FC]" },
+  { label: "Drafts", href: "/crm/drafts", icon: FileClock, color: "text-[#7C3AED] bg-[#EDE9FE] [html[data-theme='dark']_&]:bg-[#06B6D4]/16 [html[data-theme='dark']_&]:text-[#22D3EE]" },
   { label: "Calendar", href: "/crm/calendar", icon: CalendarDays, color: "text-[#D97706] bg-[#FEF3C7] [html[data-theme='dark']_&]:bg-[#0EA5E9]/16 [html[data-theme='dark']_&]:text-[#38BDF8]" },
   { label: "Care & Laundry", href: "/crm/operations/laundry", icon: Sparkles, color: "text-[#0284C7] bg-[#E0F2FE] [html[data-theme='dark']_&]:bg-[#8B5CF6]/16 [html[data-theme='dark']_&]:text-[#C084FC]" },
 ];

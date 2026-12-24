@@ -24,8 +24,10 @@ import {
   Check,
   ArrowRight,
   Filter,
+  Save,
 } from "lucide-react";
-import { bookingsApi, customersApi, garmentsApi } from "@/lib/api";
+import { bookingsApi, customersApi, draftsApi, garmentsApi } from "@/lib/api";
+import { useAuth } from "@/context/AuthContext";
 import { formatINR, formatDate, errMsg } from "@/lib/utils";
 import { todayIST, addDaysISO } from "@/lib/dates";
 import { buildWhatsAppLink, getGarmentEmoji, noRefundPolicyWhatsAppLines } from "@/lib/whatsappReceipt";
@@ -39,6 +41,7 @@ import { PRODUCT_CATEGORIES } from "@/types";
 function NewBookingWizardContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { user } = useAuth();
 
   // Wizard Step:
   // 1 = Costumes (Visual Selection & Wardrobe Inspection)
@@ -296,6 +299,118 @@ function NewBookingWizardContent() {
   // the server's totals must be the same as the screen's; if they ever differ the booking is blocked rather than saved with a surprise
   const inSync = !!quote && quoteFresh && !quoting && quote.rentalTotal === bill.rentalTotal && quote.depositTotal === bill.depositTotal && quote.grandTotal === bill.grandTotal;
 
+  // ---- Drafts -------------------------------------------------------------------------------------------------
+  // 1) What is typed is kept in this browser for this user (nothing goes to the server while typing), so a refresh or Back loses nothing.
+  // 2) "Save as draft" puts an unfinished booking in the Drafts list (a small separate table, not a booking) so the owner can look at it, fix the rates and save it.
+  const [draftId, setDraftId] = useState<string | null>(null);
+  const [draftBanner, setDraftBanner] = useState<{ text: string } | null>(null);
+  const [draftMsg, setDraftMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [draftBusy, setDraftBusy] = useState(false);
+  const [wipReady, setWipReady] = useState(false);
+  const stopSaving = useRef(false);
+  const wipKey = user ? `bf_wip_v1_${user.id}` : "";
+  const draftParam = searchParams.get("draft");
+  const snapshot = {
+    v: 1, step: Math.min(step, 4), selectedGarmentIds, selectedCustomerId, customerName, customerPhone, customerWhatsapp, customerAddress, customerCity,
+    eventName, eventDate, pickupDate, returnDueDate, extraOn, planEdits, depositEdits, advanceStr, depositStr, receivedOn, paymentMode, bookingNotes,
+  };
+  const snapKey = JSON.stringify(snapshot);
+  const hasContent = selectedGarmentIds.length > 0 || customerName.trim() !== "" || customerPhone.trim() !== "";
+
+  const applyDraft = useCallback((d: Record<string, unknown>) => {
+    const str = (k: string) => (typeof d[k] === "string" ? (d[k] as string) : undefined);
+    const rec = <T,>(k: string) => (d[k] && typeof d[k] === "object" && !Array.isArray(d[k]) ? (d[k] as Record<string, T>) : {});
+    const ids = Array.isArray(d.selectedGarmentIds) ? (d.selectedGarmentIds as unknown[]).filter((x): x is string => typeof x === "string").slice(0, 30) : [];
+    const v = (k: string, set: (x: string) => void) => { const x = str(k); if (x !== undefined) set(x); };
+    v("selectedCustomerId", setSelectedCustomerId); v("customerName", setCustomerName); v("customerPhone", setCustomerPhone);
+    v("customerWhatsapp", setCustomerWhatsapp); v("customerAddress", setCustomerAddress); v("customerCity", setCustomerCity);
+    v("eventName", setEventName); v("eventDate", setEventDate); v("pickupDate", setPickupDate); v("returnDueDate", setReturnDueDate);
+    v("advanceStr", setAdvanceStr); v("depositStr", setDepositStr); v("receivedOn", setReceivedOn); v("bookingNotes", setBookingNotes);
+    const pm = str("paymentMode");
+    if (pm === "CASH" || pm === "UPI" || pm === "CARD" || pm === "BANK_TRANSFER") setPaymentMode(pm as PayMode);
+    setExtraOn(d.extraOn === true);
+    setPlanEdits(rec<PlanEdit>("planEdits"));
+    setDepositEdits(rec<string>("depositEdits"));
+    const st = typeof d.step === "number" && d.step >= 1 && d.step <= 4 ? d.step : 1;
+    setStep(st);
+    setSelectedGarmentIds(ids);
+    // the costumes must be known again (name, photo, rent): ask for each; one that no longer exists is dropped
+    ids.forEach((id) =>
+      garmentsApi.getById(id).then(
+        (g: GarmentDto) => {
+          garmentCache.current.set(g.id, g);
+          setGarments((prev) => (prev.some((x) => x.id === g.id) ? prev : [g, ...prev]));
+        },
+        () => setSelectedGarmentIds((prev) => prev.filter((x) => x !== id)),
+      ),
+    );
+  }, []);
+
+  useEffect(() => {
+    if (!user || wipReady) return;
+    let alive = true;
+    (async () => {
+      try {
+        if (draftParam) {
+          const d = await draftsApi.get(draftParam);
+          if (!alive || !d.data) return;
+          applyDraft(d.data);
+          setDraftId(d.id);
+          setDraftBanner({ text: `Draft by ${d.ownerName}, last saved ${new Date(d.updatedAt).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}. Change anything, then press Save as draft, or finish the booking.` });
+        } else if (!searchParams.get("sku") && !searchParams.get("customerId")) {
+          const raw = localStorage.getItem(wipKey);
+          const w = raw ? (JSON.parse(raw) as { savedAt?: number; data?: Record<string, unknown> }) : null;
+          if (w?.data && typeof w.savedAt === "number" && Date.now() - w.savedAt < 24 * 3600_000) {
+            applyDraft(w.data);
+            setDraftBanner({ text: `We brought back what you were typing (saved ${new Date(w.savedAt).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })}).` });
+          }
+        }
+      } catch {
+        if (draftParam && alive) setDraftMsg({ ok: false, text: "That draft could not be opened. It may have been deleted." });
+      } finally {
+        if (alive) setWipReady(true);
+      }
+    })();
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id]);
+
+  // keep a copy in this browser one second after typing stops
+  useEffect(() => {
+    if (!wipReady || !wipKey || step === 5 || stopSaving.current) return;
+    const t = setTimeout(() => {
+      if (stopSaving.current) return;
+      try {
+        if (hasContent) localStorage.setItem(wipKey, JSON.stringify({ savedAt: Date.now(), data: JSON.parse(snapKey) }));
+        else localStorage.removeItem(wipKey);
+      } catch { /* storage full or blocked: the form still works */ }
+    }, 1000);
+    return () => clearTimeout(t);
+  }, [snapKey, wipReady, wipKey, step, hasContent]);
+
+  const startFresh = () => {
+    stopSaving.current = true;
+    try { localStorage.removeItem(wipKey); } catch { /* ignore */ }
+    window.location.assign("/crm/bookings/new");
+  };
+
+  const saveDraft = async () => {
+    if (!hasContent) return setDraftMsg({ ok: false, text: "Pick a costume or enter the customer first." });
+    setDraftBusy(true);
+    setDraftMsg(null);
+    try {
+      const title = [customerName.trim() || "No customer yet", selectedGarmentIds.slice(0, 2).join(", ") + (selectedGarmentIds.length > 2 ? "…" : ""), pickupDate ? formatDate(pickupDate) : ""].filter(Boolean).join(" · ").slice(0, 120);
+      const body = { title, data: JSON.parse(snapKey) as Record<string, unknown> };
+      const d = draftId ? await draftsApi.update(draftId, body) : await draftsApi.create(body);
+      setDraftId(d.id);
+      setDraftMsg({ ok: true, text: "Draft saved. Find it under Drafts in the menu." });
+    } catch (err) {
+      setDraftMsg({ ok: false, text: errMsg(err, "Could not save the draft.") });
+    } finally {
+      setDraftBusy(false);
+    }
+  };
+
   // "Checking availability" is only a momentary notice: it disappears as soon as the check finishes
   const waiting = stepErrorRaw === "Checking availability, wait a moment." || stepErrorRaw === "Checking, wait a moment.";
   const stepError = waiting && !quoting && quoteFresh ? null : stepErrorRaw;
@@ -389,6 +504,9 @@ function NewBookingWizardContent() {
         ...(receivedOn && (advanceAmount > 0 || depositReceived > 0) ? { receivedOn } : {}),
       });
 
+      stopSaving.current = true;
+      try { localStorage.removeItem(wipKey); } catch { /* ignore */ }
+      if (draftId) draftsApi.delete(draftId).catch(() => undefined); // the draft has become a real booking
       setCreatedBookingId(res.id);
       setStep(5);
     } catch (err) {
@@ -449,11 +567,32 @@ function NewBookingWizardContent() {
         </div>
 
         {step < 5 && (
-          <div className="text-xs font-semibold text-plum bg-plum/10 border border-plum/20 px-3 py-1.5 rounded-full font-mono shrink-0">
-            Step {step} of 4
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={saveDraft}
+              disabled={draftBusy}
+              className="min-h-11 px-3 rounded-xl border border-line hover:bg-ivory text-ink-soft text-xs font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+            >
+              {draftBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
+              <span>Save as draft</span>
+            </button>
+            <div className="hidden sm:block text-xs font-semibold text-plum bg-plum/10 border border-plum/20 px-3 py-1.5 rounded-full font-mono">
+              Step {step} of 4
+            </div>
           </div>
         )}
       </div>
+
+      {step < 5 && draftBanner && (
+        <div className="p-3 rounded-xl border border-line bg-ivory text-xs text-ink-soft flex items-center justify-between gap-3">
+          <span>{draftBanner.text}</span>
+          <button type="button" onClick={startFresh} className="shrink-0 min-h-11 px-3 font-semibold text-plum hover:underline cursor-pointer">Start fresh</button>
+        </div>
+      )}
+      {step < 5 && draftMsg && (
+        <div role="status" className={`p-3 rounded-xl border text-xs ${draftMsg.ok ? "border-emerald-300 bg-emerald-50 text-emerald-900" : "border-rose-200 bg-rose-50 text-rose-800"}`}>{draftMsg.text}</div>
+      )}
 
       {/* Wizard Progress Steps Indicator: 1. Costumes -> 2. Customer -> 3. Dates -> 4. Billing */}
       {step < 5 && (

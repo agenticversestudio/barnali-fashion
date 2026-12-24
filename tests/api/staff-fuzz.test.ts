@@ -26,6 +26,8 @@ const STAFF_OK = new Set([
   "GET /api/v1/care", "POST /api/v1/care", "POST /api/v1/care/[id]/receive",
   "GET /api/v1/alerts", "GET /api/v1/settings",
   "POST /api/v1/photos/presign", "POST /api/v1/photos", "PUT /api/v1/photos/upload", "DELETE /api/v1/photos/[id]", "PATCH /api/v1/photos/[id]",
+  // drafts: staff may keep their own (the service hides other people's drafts, tested in booking-drafts.test.ts)
+  "GET /api/v1/booking-drafts", "POST /api/v1/booking-drafts", "GET /api/v1/booking-drafts/[id]", "PATCH /api/v1/booking-drafts/[id]", "DELETE /api/v1/booking-drafts/[id]",
   "POST /api/v1/garments", // staff may add stock; editing prices/details (PATCH /garments/[id]) stays admin-only
 ]);
 /** callable without a session */

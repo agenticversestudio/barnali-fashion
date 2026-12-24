@@ -123,6 +123,7 @@ export function CrmHeader() {
       ["/crm/operations/returns", "Return Counter"],
       ["/crm/operations/inspection", "Inspection"],
       ["/crm/operations/maintenance", "Alterations"],
+      ["/crm/drafts", "Drafts"],
       ["/crm/calendar", "Calendar"],
       ["/crm/customers", "Customers"],
       ["/crm/billing/cash-closing", "Cash Closing"],
