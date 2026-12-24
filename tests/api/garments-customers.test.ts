@@ -251,7 +251,12 @@ describe("customers", () => {
     const a = await H("GET", getC, "/api/v1/customers/ZT-CA", { cookie: A, params: { id } });
     expect(s.data.customer).toMatchObject({ totalBookings: 1, activeRentals: 1, depositsHeld: 3000 });
     expect(s.data.customer.totalSpent).toBeUndefined();
-    expect(a.data.customer.totalSpent).toBe(7500);
+    expect(a.data.customer.totalSpent).toBe(7500 - 3000); // the ₹3,000 deposit still held is the customer's money, not spent
+    // a confirmed booking that already took its deposit: held, and not "spent" either
+    await db().execute("INSERT INTO bookings(id,customer_id,event_name,event_date,pickup_date,return_due_date,status,rental_total,deposit_total,created_by) VALUES ('ZT-B10','ZT-CA','E','2027-06-02','2027-06-01','2027-06-03','CONFIRMED',2000,2000,'ZT-A1')");
+    await db().execute("INSERT INTO payments(booking_id,kind,amount,mode,paid_on,recorded_by) VALUES ('ZT-B10','ADVANCE',500,'CASH','2027-05-02','ZT-A1'),('ZT-B10','DEPOSIT',2000,'CASH','2027-05-02','ZT-A1')");
+    const a2 = await H("GET", getC, "/api/v1/customers/ZT-CA", { cookie: A, params: { id } });
+    expect(a2.data.customer).toMatchObject({ depositsHeld: 5000, totalSpent: 4500 + 500 });
   });
   it("patch updates fields; changing phone to another customer's → 422", async () => {
     await H("POST", createC, "/api/v1/customers", { cookie: S, body: { name: "Zt Other", phone: "9000033333" } });

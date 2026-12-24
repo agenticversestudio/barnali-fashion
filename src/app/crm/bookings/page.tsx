@@ -36,6 +36,7 @@ import { useAuth } from "@/context/AuthContext";
 import { PhotoCapture } from "@/components/operations/PhotoCapture";
 import { AddPaymentModal } from "@/components/operations/AddPaymentModal";
 import { AmountBlock } from "@/components/booking/AmountBlock";
+import { SettlementBlock } from "@/components/booking/SettlementBlock";
 import { amountLines } from "@/lib/amounts";
 import { notify, askConfirm, askMasterCode } from "@/lib/notify";
 
@@ -1167,6 +1168,7 @@ function BookingsContent() {
               <div className="grid grid-cols-2 gap-2 p-3 bg-stone-50 rounded-xl">
                 <div className="col-span-2 space-y-2">
                   <AmountBlock b={selectedOrder} />
+                  <SettlementBlock b={selectedOrder} />
                   {(selectedOrder.status === "CONFIRMED" || selectedOrder.status === "OUT_ON_RENT") && selectedOrder.balanceDue > 0 && (
                     <button
                       type="button"

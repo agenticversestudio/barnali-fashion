@@ -30,12 +30,19 @@ async function stats(ids: string[], x: Exec) {
     s.active = Number(r.active);
     s.deposits = Number(r.deposits);
   }
+  // money in minus money out, but the security deposit still held is the customer's, not spent: leave it out ("Total spent")
   const p = await x.execute({
-    sql: `SELECT b.customer_id, SUM(CASE WHEN p.kind = 'REFUND' THEN -p.amount ELSE p.amount END) net
+    sql: `SELECT b.customer_id,
+            SUM(CASE WHEN p.kind = 'REFUND' THEN -p.amount ELSE p.amount END) net,
+            SUM(CASE WHEN b.status = 'CONFIRMED' AND p.kind = 'DEPOSIT' THEN p.amount ELSE 0 END) held_at_booking
           FROM payments p JOIN bookings b ON b.id = p.booking_id WHERE b.customer_id IN (${ph}) GROUP BY b.customer_id`,
     args: ids,
   });
-  for (const r of p.rows) m.get(String(r.customer_id))!.spent = Number(r.net);
+  for (const r of p.rows) {
+    const s = m.get(String(r.customer_id))!;
+    s.deposits += Number(r.held_at_booking); // deposit taken at booking, before pickup
+    s.spent = Number(r.net) - s.deposits;
+  }
   return m;
 }
 
