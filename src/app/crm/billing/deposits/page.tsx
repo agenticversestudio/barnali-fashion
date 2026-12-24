@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { bookingsApi } from "@/lib/api";
 import { formatINR, formatDate } from "@/lib/utils";
+import { amountLines } from "@/lib/amounts";
 import type { BookingDto, DepositStatus } from "@/types/api";
 import { EmptyState } from "@/components/ui/EmptyState";
 
@@ -50,9 +51,14 @@ export default function DepositsLedgerPage() {
     return matchesStatus && matchesSearch;
   });
 
-  const totalDepositsHeld = bookings
-    .filter((b) => b.depositStatus === "HELD" && (b.status === "OUT_ON_RENT" || (b.status === "COMPLETED" && (b.refundAmount || 0) > 0)))
-    .reduce((acc, b) => acc + (b.status === "OUT_ON_RENT" ? b.depositTotal : b.refundAmount || 0), 0);
+  // Deposit the shop is holding: taken at booking (confirmed), kept while out on rent, or waiting to be refunded after return.
+  const heldOf = (b: BookingDto) =>
+    b.status === "CONFIRMED" ? amountLines(b).depositPaid
+    : b.status === "OUT_ON_RENT" ? b.depositTotal
+    : b.status === "COMPLETED" && b.depositStatus === "HELD" ? b.refundAmount || 0
+    : 0;
+  const totalDepositsHeld = bookings.reduce((acc, b) => acc + heldOf(b), 0);
+  const heldCount = bookings.filter((b) => heldOf(b) > 0).length;
 
   const totalRefunded = bookings
     .filter((b) => b.depositStatus === "REFUNDED" || b.depositStatus === "PARTIALLY_REFUNDED")
@@ -86,7 +92,7 @@ export default function DepositsLedgerPage() {
             {formatINR(totalDepositsHeld)}
           </div>
           <div className="text-ink-soft text-[11px] mt-0.5">
-            Held against {bookings.filter((b) => b.depositStatus === "HELD" && b.status === "OUT_ON_RENT").length} bookings out on rent
+            Held against {heldCount} booking{heldCount === 1 ? "" : "s"} (deposit taken at booking, out on rent, or waiting to be returned)
           </div>
         </div>
 
@@ -194,7 +200,9 @@ export default function DepositsLedgerPage() {
                             : "bg-subtle text-ink-soft border-line"
                         }`}
                       >
-                        {b.depositStatus === "HELD" && b.status === "CONFIRMED" ? "DUE AT PICKUP" : b.depositStatus}
+                        {b.depositStatus === "HELD" && b.status === "CONFIRMED"
+                          ? amountLines(b).depositPaid > 0 ? `RECEIVED ${formatINR(amountLines(b).depositPaid)}` : "DUE AT PICKUP"
+                          : b.depositStatus}
                       </span>
                     </td>
                     <td className="py-3 px-3 font-mono text-rose-600 font-semibold">

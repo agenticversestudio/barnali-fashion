@@ -36,6 +36,7 @@ import { useAuth } from "@/context/AuthContext";
 import { PhotoCapture } from "@/components/operations/PhotoCapture";
 import { AddPaymentModal } from "@/components/operations/AddPaymentModal";
 import { AmountBlock } from "@/components/booking/AmountBlock";
+import { amountLines } from "@/lib/amounts";
 import { notify, askConfirm, askMasterCode } from "@/lib/notify";
 
 function BookingsContent() {
@@ -428,18 +429,21 @@ function BookingsContent() {
     if (!cancelOrder) return;
     const refund = cnRefund.trim() === "" ? 0 : Number(cnRefund);
     if (!Number.isInteger(refund) || refund < 0) return setCnError("Refund must be a whole rupee amount (0 if nothing is returned).");
-    if (refund > cancelOrder.amountPaid) return setCnError(`Only ₹${cancelOrder.amountPaid} was received, so the refund cannot be more than that.`);
+    const rentReceived = cancelOrder.amountPaid - amountLines(cancelOrder).depositPaid;
+    if (refund > rentReceived) return setCnError(`Only ₹${rentReceived} of rent advance was received, so you cannot give back more than that. The security deposit is returned in full on its own.`);
     setCnBusy(true);
     setCnError(null);
     try {
       await bookingsApi.cancel(cancelOrder.id, {
         reason: cnReason.trim() || undefined,
         refundAdvance: refund > 0 ? { amount: refund, mode: cnMode } : undefined,
+        depositRefundMode: cnMode,
       });
       setCancelOrder(null);
       closeDetails();
       await loadBookings();
-      notify(refund > 0 ? `Booking cancelled. ₹${refund} refunded.` : "Booking cancelled. The advance was kept.", "ok");
+      const dep = amountLines(cancelOrder).depositPaid;
+      notify(`Booking cancelled.${dep > 0 ? ` Security deposit ₹${dep} returned.` : ""} ${refund > 0 ? `Rent advance ₹${refund} given back.` : "Rent advance kept."}`.trim(), "ok");
     } catch (err) {
       setCnError(errMsg(err, "Failed to cancel booking"));
     } finally {
@@ -1323,8 +1327,14 @@ function BookingsContent() {
               <span className="num text-xs text-plum font-bold">{cancelOrder.id}</span>
               <h3 className="section-title text-lg">Cancel booking</h3>
               <p className="text-[11px] text-stone-500 mt-1">
-                This frees the outfit dates immediately. Received so far: <strong>{formatINR(cancelOrder.amountPaid)}</strong>. Anything not refunded below is kept by the shop.
+                This frees the outfit dates immediately. Received so far: <strong>{formatINR(cancelOrder.amountPaid)}</strong>.
               </p>
+              {amountLines(cancelOrder).depositPaid > 0 && (
+                <p className="text-[11px] mt-2 p-2 rounded-lg border border-emerald-300 bg-emerald-50 text-emerald-900">
+                  Security deposit <strong>{formatINR(amountLines(cancelOrder).depositPaid)}</strong> is the customer&apos;s money. It is returned in full.
+                </p>
+              )}
+              <p className="text-[11px] text-stone-500 mt-2">Rent advance not given back below is kept by the shop.</p>
             </div>
             <input
               type="text"
@@ -1337,19 +1347,19 @@ function BookingsContent() {
             {cancelOrder.amountPaid > 0 && (
               <div className="grid grid-cols-2 gap-3 text-xs">
                 <label className="block">
-                  <span className="block text-[11px] font-bold text-stone-700 uppercase mb-1">Refund to customer (₹)</span>
+                  <span className="block text-[11px] font-bold text-stone-700 uppercase mb-1">Rent advance to give back (₹)</span>
                   <input
                     type="number"
                     min={0}
-                    max={cancelOrder.amountPaid}
+                    max={cancelOrder.amountPaid - amountLines(cancelOrder).depositPaid}
                     value={cnRefund}
                     onChange={(e) => { setCnRefund(e.target.value); setCnError(null); }}
-                    placeholder="0 = keep advance"
+                    placeholder="0 = keep rent advance"
                     className="w-full p-2.5 min-h-11 bg-ivory border border-line rounded-xl num"
                   />
                 </label>
                 <label className="block">
-                  <span className="block text-[11px] font-bold text-stone-700 uppercase mb-1">Refund mode</span>
+                  <span className="block text-[11px] font-bold text-stone-700 uppercase mb-1">Money given back by</span>
                   <select
                     value={cnMode}
                     onChange={(e) => { setCnMode(e.target.value as PayMode); setCnError(null); }}

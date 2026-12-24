@@ -237,18 +237,28 @@ export async function cancelBooking(admin: SessionUser, id: string, b: Record<st
   const reason = str(b, "reason", { optional: true, max: 300 });
   const ra = b.refundAdvance === undefined ? undefined : obj(b, "refundAdvance")!;
   const refund = ra ? { amount: reqInt(ra, "amount", { min: 0, max: 10_000_000 }), mode: reqOneOf(ra, "mode", PAY_MODES) } : undefined;
+  // The security deposit is the customer's money, never the shop's: it always goes back in full.
+  // `refundAdvance` is only the owner's decision about the RENT advance. `depositRefundMode` is how the deposit goes back (default: same as the advance refund, else cash).
+  const depositMode = b.depositRefundMode === undefined ? (refund?.mode ?? "CASH") : reqOneOf(b, "depositRefundMode", PAY_MODES);
   await tx(async (x) => {
     const row = await getBookingRow(id, x);
     if (row.status !== "CONFIRMED") fail("RULE", `Only a CONFIRMED booking can be cancelled (this one is ${row.status})`);
     const paid = await totalPaidIn(x, id);
-    if (refund && refund.amount > paid) fail("RULE", `Cannot refund ₹${refund.amount}; only ₹${paid} was received`);
+    const depositIn = Number((await x.execute({ sql: "SELECT COALESCE(SUM(amount),0) s FROM payments WHERE booking_id=? AND kind='DEPOSIT'", args: [id] })).rows[0].s);
+    const rentPaid = paid - depositIn; // advance / balance money, not the deposit
+    if (refund && refund.amount > rentPaid)
+      fail("RULE", depositIn > 0
+        ? `Cannot refund ₹${refund.amount} of the rent advance; only ₹${rentPaid} of rent was received (the ₹${depositIn} security deposit is returned in full automatically)`
+        : `Cannot refund ₹${refund.amount}; only ₹${paid} was received`);
     await x.execute({ sql: "UPDATE booking_items SET active=0 WHERE booking_id=?", args: [id] });
     await x.execute({
-      sql: "UPDATE bookings SET status='CANCELLED', deposit_status='NOT_COLLECTED', return_notes=COALESCE(?,return_notes), updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?",
-      args: [reason ? `Cancelled: ${reason}` : null, id],
+      sql: "UPDATE bookings SET status='CANCELLED', deposit_status=?, return_notes=COALESCE(?,return_notes), updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?",
+      args: [depositIn > 0 ? "REFUNDED" : "NOT_COLLECTED", reason ? `Cancelled: ${reason}` : null, id],
     });
     if (refund && refund.amount > 0) await insertPayment(x, id, "REFUND", refund.amount, refund.mode, "Advance refund on cancellation", admin.id);
-    await audit(x, admin.id, "booking.cancel", "booking", id, { status: "CONFIRMED", paid }, { status: "CANCELLED", refunded: refund?.amount ?? 0, advanceKept: paid - (refund?.amount ?? 0), reason });
+    if (depositIn > 0) await insertPayment(x, id, "REFUND", depositIn, depositMode as PayMode, "Security deposit returned on cancellation", admin.id);
+    await audit(x, admin.id, "booking.cancel", "booking", id, { status: "CONFIRMED", paid },
+      { status: "CANCELLED", refunded: refund?.amount ?? 0, advanceKept: rentPaid - (refund?.amount ?? 0), depositReturned: depositIn, reason });
   });
   return getBookingDto(id);
 }

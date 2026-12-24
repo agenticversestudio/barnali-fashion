@@ -213,7 +213,13 @@ export interface Settlement {
 }
 export interface ReturnResponse { booking: BookingDto; settlement: Settlement }
 export interface RescheduleRequest { pickupDate: string; returnDueDate: string; reason: string }
-export interface CancelRequest { reason?: string; refundAdvance?: { amount: number; mode: PayMode } }
+export interface CancelRequest {
+  reason?: string;
+  /** how much of the RENT advance goes back. The security deposit always goes back in full, automatically. */
+  refundAdvance?: { amount: number; mode: PayMode };
+  /** how the security deposit is returned (default: same as the advance refund, else cash) */
+  depositRefundMode?: PayMode;
+}
 export interface UpdateBookingRequest { // money fields: admin only, audited
   eventName?: string; eventDate?: string; notes?: string; dryCleanCharge?: number; transitCharge?: number;
   damageCharge?: number; cleaningCharge?: number;

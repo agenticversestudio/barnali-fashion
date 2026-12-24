@@ -4,6 +4,8 @@ import { POST as login } from "@/app/api/v1/auth/login/route";
 import { POST as quote } from "@/app/api/v1/bookings/quote/route";
 import { GET as listB, POST as createB } from "@/app/api/v1/bookings/route";
 import { GET as getB } from "@/app/api/v1/bookings/[id]/route";
+import { POST as cancelB } from "@/app/api/v1/bookings/[id]/cancel/route";
+import { GET as summary } from "@/app/api/v1/reports/summary/route";
 import { call, cleanup, cookieOf, mkUser } from "../helpers";
 
 let custId = "";
@@ -328,5 +330,29 @@ describe("extra-day charge as a percent of the rent", () => {
     expect(JSON.parse(String(au[0].before))).toEqual({ "ZT-GA": 3000 });
     expect(JSON.parse(String(au[0].after))).toEqual({ "ZT-GA": 2500 });
     expect((await mk(S, { pickupDate: "2027-12-05", returnDueDate: "2027-12-06", depositReceived: 3001, advance: { amount: 0, mode: "UPI" } })).status).toBe(422); // more than the deposit
+  });
+  it("cancel: deposit received at booking goes back in full, never becomes shop income; deposits held counts it while confirmed", async () => {
+    const held = async () => (await H("GET", summary, "/api/v1/reports/summary?from=2028-01-01&to=2028-01-31", { cookie: A })).data.depositsHeld as number;
+    const before = await held();
+    const c = await H("POST", createB, "/api/v1/bookings", {
+      cookie: S,
+      body: body({ customer: { name: "Zt Cancel", phone: "7999000071" }, pickupDate: "2028-01-10", returnDueDate: "2028-01-12", deposits: { "ZT-GA": 2000 }, depositReceived: 2000, advance: { amount: 500, mode: "CASH" } }),
+    });
+    expect(c.status).toBe(201);
+    const id = c.data.booking.id as string;
+    expect(await held()).toBe(before + 2000); // deposit taken at booking is already "held"
+    // refunding more rent advance than was received (500) is refused, even though 2,500 came in altogether
+    expect((await H("POST", cancelB, `/api/v1/bookings/${id}/cancel`, { cookie: A, params: { id }, body: { refundAdvance: { amount: 600, mode: "CASH" } } })).status).toBe(422);
+    const r = await H("POST", cancelB, `/api/v1/bookings/${id}/cancel`, { cookie: A, params: { id }, body: { reason: "Changed mind", refundAdvance: { amount: 0, mode: "CASH" } } });
+    expect(r.status).toBe(200);
+    const b = r.data.booking;
+    expect(b).toMatchObject({ status: "CANCELLED", depositStatus: "REFUNDED" });
+    const refunds = b.payments.filter((p: { kind: string }) => p.kind === "REFUND");
+    expect(refunds.map((p: { amount: number }) => p.amount)).toEqual([2000]); // only the deposit went back; rent advance kept
+    expect(await held()).toBe(before); // nothing held any more
+    const rep = (await H("GET", summary, "/api/v1/reports/summary?from=2028-01-01&to=2028-01-31", { cookie: A })).data;
+    expect(rep.revenue.cancellationIncome).toBe(500); // only the rent advance is income, not the deposit
+    const au = JSON.parse(String((await db().execute({ sql: "SELECT after FROM audit_log WHERE action='booking.cancel' AND entity_id=?", args: [id] })).rows[0].after));
+    expect(au).toMatchObject({ depositReturned: 2000, advanceKept: 500 });
   });
 });

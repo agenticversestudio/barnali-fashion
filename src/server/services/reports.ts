@@ -32,6 +32,7 @@ export async function reportSummary(from?: string, to?: string): Promise<ReportS
     q("SELECT COALESCE(SUM(CASE WHEN kind='REFUND' THEN -amount ELSE amount END),0) s FROM payments WHERE paid_on BETWEEN ? AND ?", [f, t]),
     q(
       `SELECT (SELECT COALESCE(SUM(deposit_total),0) FROM bookings WHERE status='OUT_ON_RENT')
+            + (SELECT COALESCE(SUM(p.amount),0) FROM payments p JOIN bookings b ON b.id=p.booking_id WHERE b.status='CONFIRMED' AND p.kind='DEPOSIT')
             + (SELECT COALESCE(SUM(refund_amount),0) FROM bookings WHERE status='COMPLETED' AND deposit_status='HELD' AND refund_amount > 0) AS s`, []),
     q("SELECT status, COUNT(*) c FROM bookings WHERE pickup_date BETWEEN ? AND ? GROUP BY status", [f, t]),
     q(
