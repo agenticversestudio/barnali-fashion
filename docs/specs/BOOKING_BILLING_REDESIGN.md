@@ -35,16 +35,20 @@ Number boxes start blank (placeholder 0). Totals are worked out in the browser o
 ## Tasks
 
 - [x] T1 Cancel: security deposit always returned in full; owner chooses only the rent advance. Report no longer counts deposit as cancellation income. "Deposits held" counts deposit taken at booking.
-- [ ] T2 Billing step: new labels, blocks, blank boxes, toggle, reasons in summary, remove dry clean / transit
-- [ ] T3 Instant client-side math
-- [ ] T4 Advance "received on" memo date
-- [ ] T5 Drafts + sidebar "Drafts" page
-- [ ] T6 Order list: big "amount to collect", small recap
-- [ ] T7 Owner Edit details: deposit and extra toggle on saved bookings
-- [ ] T8 Settings: username locked, password reset only
+- [x] T2 Billing step: new labels, blocks, blank boxes, toggle, reasons in summary, remove dry clean / transit
+- [x] T3 Instant client-side math
+- [x] T4 Advance "received on" memo date
+- [x] T5 Drafts + sidebar "Drafts" page
+- [x] T6 Order list: big "amount to collect", small recap
+- [x] T7 Owner Edit details: deposit and extra toggle on saved bookings
+- [x] T8 Settings: username locked, password reset only
 - [ ] T9 Test each task locally, then live with ZT data, then clean up
 
-## Open question
+## Draft decision (owner, 2026-12-24)
+
+Browser autosave per user (nothing sent while typing) plus a 'Save as draft' button that stores one small row in `booking_drafts` (not a booking). Staff see their own, the owner sees all. Max 10 per person, removed after 14 days.
+
+## Old open question
 
 Drafts "not in the database" and "owner sees staff drafts" cannot both hold across different phones. Options:
 A. Browser only. Owner sees staff drafts only when staff and owner use the same device.

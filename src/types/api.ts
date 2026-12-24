@@ -229,6 +229,8 @@ export interface UpdateBookingRequest { // money fields: admin only, audited
   rentalPrices?: Record<string, number>;
   /** owner: rent plan per costume; the total is worked out on the server for the booking's days */
   rentalPlans?: Record<string, { baseRent: number; includedDays: number; extraPerDay: number }>;
+  /** owner: security deposit per costume id (not below what was already received as deposit) */
+  deposits?: Record<string, number>;
 }
 
 // ---------- care ----------

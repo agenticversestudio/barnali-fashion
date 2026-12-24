@@ -282,25 +282,28 @@ function BookingsContent() {
   const [edNotes, setEdNotes] = useState("");
   const [edError, setEdError] = useState<string | null>(null);
   const [edSaving, setEdSaving] = useState(false);
-  // owner: rent per costume = rent + extra-day charge for days beyond "days covered" (all typed as text; total is shown live)
-  type EdPlan = { rent: string; days: string; extra: string };
+  // owner: rent, deposit and (if switched on) extra-day charge per costume. All typed as text; the total is shown live.
+  type EdPlan = { rent: string; days: string; extra: string; dep: string };
   const [edRent, setEdRent] = useState<Record<string, EdPlan>>({});
+  const [edExtraOn, setEdExtraOn] = useState(false);
+  const [edInc, setEdInc] = useState(3); // the shop's starting "days covered" (Settings)
   const [edPct, setEdPct] = useState(20);
   const edDays = (b: BookingDto) => daysBetween(b.pickupDate, b.returnDueDate) + 1;
+  const isNum = (t: string) => /^\d+$/.test(t.trim());
   const edTotal = (b: BookingDto, id: string) => {
     const p = edRent[id];
-    if (!p) return 0;
-    const rent = Number(p.rent), covered = Number(p.days), extra = Number(p.extra);
-    if (![rent, covered, extra].every((n) => Number.isFinite(n) && n >= 0) || p.rent.trim() === "" || p.days.trim() === "" || p.extra.trim() === "") return NaN;
-    return rent + extra * Math.max(0, edDays(b) - covered);
+    if (!p || !isNum(p.rent)) return NaN;
+    if (!edExtraOn) return Number(p.rent);
+    if (!isNum(p.days) || !isNum(p.extra)) return NaN;
+    return Number(p.rent) + Number(p.extra) * Math.max(0, edDays(b) - Number(p.days));
   };
   const openEditDetails = (b: BookingDto) => {
-    settingsApi.get().then((s) => setEdPct(s.extraDayPercent)).catch(() => {});
-    // start from today's price: every day covered, so the total is unchanged until the owner edits a box
-    // a booking that has a saved plan opens with that plan; an older one opens with its final rent (every day covered)
+    settingsApi.get().then((s) => { setEdPct(s.extraDayPercent); setEdInc(s.includedDays); }).catch(() => {});
+    // a booking with a saved plan opens with that plan; an older one opens with its final rent as a flat rent (extra days off)
+    setEdExtraOn(b.items.some((i) => (i.plan?.extraPerDay ?? 0) > 0));
     setEdRent(Object.fromEntries(b.items.map((i) => [i.garmentId, i.plan
-      ? { rent: String(i.plan.baseRent), days: String(i.plan.includedDays), extra: String(i.plan.extraPerDay) }
-      : { rent: String(i.rentalPrice), days: String(edDays(b)), extra: String(Math.round((i.rentalPrice * edPct) / 100)) }])));
+      ? { rent: String(i.plan.baseRent), days: String(i.plan.includedDays), extra: String(i.plan.extraPerDay), dep: String(i.securityDeposit) }
+      : { rent: String(i.rentalPrice), days: String(edInc), extra: String(Math.round((i.rentalPrice * edPct) / 100)), dep: String(i.securityDeposit) }])));
     setEditOrder(b);
     setEdName(b.eventName);
     setEdDate(b.eventDate);
@@ -310,19 +313,22 @@ function BookingsContent() {
   const submitEditDetails = async () => {
     if (!editOrder) return;
     if (!edName.trim()) { setEdError("Event name is required."); return; }
-    // owner: only the costumes whose rent was actually changed are sent
+    // owner: only what was actually changed is sent
     const rentalPlans: Record<string, { baseRent: number; includedDays: number; extraPerDay: number }> = {};
+    const deposits: Record<string, number> = {};
     if (isAdmin && editOrder.status !== "COMPLETED") {
       for (const i of editOrder.items) {
-        const n = edTotal(editOrder, i.garmentId);
-        if (!Number.isInteger(n) || n < 0) { setEdError(`Check the rent, days covered and extra day charge of ${i.garmentId} (whole rupees, 0 or more).`); return; }
         const e = edRent[i.garmentId];
-        const plan = { baseRent: Number(e.rent), includedDays: Number(e.days), extraPerDay: Number(e.extra) };
+        const n = edTotal(editOrder, i.garmentId);
+        if (!Number.isInteger(n) || n < 0) { setEdError(`Check the rent${edExtraOn ? ", days covered and extra day charge" : ""} of ${i.garmentId} (whole rupees, 0 or more).`); return; }
+        if (!isNum(e.dep)) { setEdError(`Check the security deposit of ${i.garmentId} (whole rupees, 0 or more).`); return; }
+        const plan = edExtraOn
+          ? { baseRent: Number(e.rent), includedDays: Number(e.days), extraPerDay: Number(e.extra) }
+          : { baseRent: Number(e.rent), includedDays: i.plan?.includedDays ?? edInc, extraPerDay: 0 };
+        if (plan.includedDays < 1 || plan.includedDays > 30) { setEdError(`Days covered of ${i.garmentId} must be 1 to 30.`); return; }
         const same = i.plan && i.plan.baseRent === plan.baseRent && i.plan.includedDays === plan.includedDays && i.plan.extraPerDay === plan.extraPerDay;
-        if (n !== i.rentalPrice || (i.plan && !same)) {
-          if (!Number.isInteger(plan.includedDays) || plan.includedDays > 30) { setEdError(`Days covered of ${i.garmentId} must be 0 to 30.`); return; }
-          rentalPlans[i.garmentId] = plan;
-        }
+        if (n !== i.rentalPrice || (i.plan && !same)) rentalPlans[i.garmentId] = plan;
+        if (Number(e.dep) !== i.securityDeposit) deposits[i.garmentId] = Number(e.dep);
       }
     }
     setEdSaving(true);
@@ -331,6 +337,7 @@ function BookingsContent() {
       const updated = await bookingsApi.update(editOrder.id, {
         eventName: edName.trim(), eventDate: edDate, notes: edNotes.trim(),
         ...(Object.keys(rentalPlans).length ? { rentalPlans } : {}),
+        ...(Object.keys(deposits).length ? { deposits } : {}),
       });
       setEditOrder(null);
       setSelectedOrder(updated);
@@ -536,17 +543,23 @@ function BookingsContent() {
     );
   };
 
-  /** Payment state pill shown under the status pill. */
-  const payPill = (b: BookingDto) =>
-    b.status === "CANCELLED" ? null : b.balanceDue > 0 ? (
-      <span className="num inline-flex text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200 [html[data-theme='dark']_&]:bg-[#E69D63]/14 [html[data-theme='dark']_&]:text-[#E69D63] [html[data-theme='dark']_&]:border-[#E69D63]/28">
-        To collect {formatINR(b.balanceDue)}
-      </span>
-    ) : (
-      <span className="inline-flex text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 [html[data-theme='dark']_&]:bg-[#34D399]/12 [html[data-theme='dark']_&]:text-[#34D399] [html[data-theme='dark']_&]:border-[#34D399]/25">
-        Paid in full
-      </span>
+  /**
+   * The amount that matters, big: how much to collect from the customer now. Under it the recap: how much the whole booking is and how much came in already.
+   * A cancelled booking collects nothing, so it shows nothing here.
+   */
+  const collectBlock = (b: BookingDto, align: "left" | "right") => {
+    if (b.status === "CANCELLED") return <span className="text-[11px] text-mute">Cancelled</span>;
+    const due = b.balanceDue > 0;
+    return (
+      <div className={`${due ? "due-banner" : "paid-banner"} rounded-xl px-3 py-2 ${align === "right" ? "text-right ml-auto" : "text-left"} w-full sm:w-auto sm:min-w-40 inline-block`}>
+        <div className="text-[10px] font-bold uppercase tracking-wide opacity-80">{due ? "Collect from customer" : "Fully paid"}</div>
+        <div className="num font-display font-bold text-xl leading-tight">{due ? formatINR(b.balanceDue) : formatINR(b.grandTotal)}</div>
+        <div className="num text-[11px] opacity-90 mt-0.5">
+          {due ? `of ${formatINR(b.grandTotal)} total · ${formatINR(b.amountPaid)} received` : `${formatINR(b.amountPaid)} received`}
+        </div>
+      </div>
     );
+  };
 
   return (
     <div className="space-y-5 md:space-y-6 animate-in fade-in">
@@ -661,7 +674,6 @@ function BookingsContent() {
                     </div>
                     <div className="flex flex-col items-end gap-1.5 shrink-0">
                       <StatusBadge status={b.status} />
-                      {payPill(b)}
                     </div>
                   </div>
 
@@ -685,13 +697,9 @@ function BookingsContent() {
                         </span>
                       )}
                     </div>
-                    {b.status !== "CANCELLED" && (
-                      <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[11px]">
-                        <div className="flex justify-between gap-2"><dt className="text-mute">Total</dt><dd className="num font-semibold text-ink">{formatINR(b.grandTotal)}</dd></div>
-                        <div className="flex justify-between gap-2"><dt className="text-mute">Received</dt><dd className="num font-semibold text-emerald-800">{formatINR(b.amountPaid)}</dd></div>
-                        <div className="col-span-2 flex justify-between gap-2 border-t border-line pt-1.5"><dt className="font-bold text-ink">{b.balanceDue > 0 ? "Final amount to collect" : "Fully paid"}</dt><dd className={`num font-bold ${b.balanceDue > 0 ? "text-amber-900" : "text-ink"}`}>{formatINR(b.balanceDue)}</dd></div>
-                        <div className="col-span-2 text-[10px] text-mute">Total includes the refundable security deposit of {formatINR(b.depositTotal)}.</div>
-                      </dl>
+                    {collectBlock(b, "left")}
+                    {b.status !== "CANCELLED" && b.depositTotal > 0 && (
+                      <div className="text-[10px] text-mute">Total includes the refundable security deposit of {formatINR(b.depositTotal)}.</div>
                     )}
                   </div>
 
@@ -707,7 +715,7 @@ function BookingsContent() {
               <table className="w-full text-left text-xs border-collapse min-w-[860px]">
                 <thead>
                   <tr className="bg-ivory-deep border-b border-line">
-                    {["Order & Customer", "Costumes", "Pickup → Return Due", "Status", "Tariff / Balance", "Actions"].map((h, i) => (
+                    {["Order & Customer", "Costumes", "Pickup → Return Due", "Status", "Amount to collect", "Actions"].map((h, i) => (
                       <th key={h} className={`py-3.5 px-4 text-[11px] font-semibold uppercase tracking-wider text-ink-soft ${i >= 4 ? "text-right" : ""}`}>
                         {h}
                       </th>
@@ -757,7 +765,9 @@ function BookingsContent() {
                               <div className="num text-[10px] text-amber-800 font-medium">Dep held: {formatINR(b.depositTotal)}</div>
                             )}
                             {b.depositStatus === "HELD" && b.status === "CONFIRMED" && (
-                              <div className="num text-[10px] text-stone-500 font-medium">Deposit {formatINR(b.depositTotal)} (refundable, taken at pickup)</div>
+                              <div className="num text-[10px] text-stone-500 font-medium">
+                                Deposit {formatINR(b.depositTotal)} (refundable, {amountLines(b).depositPaid >= b.depositTotal ? "received" : amountLines(b).depositPaid > 0 ? `${formatINR(amountLines(b).depositPaid)} received` : "due at pickup"})
+                              </div>
                             )}
                             {b.depositStatus === "HELD" && b.status === "COMPLETED" && (b.refundAmount || 0) > 0 && (
                               <div className="num text-[10px] text-amber-800 font-medium">Refund pending: {formatINR(b.refundAmount)}</div>
@@ -766,8 +776,10 @@ function BookingsContent() {
                         </td>
 
                         <td className="py-4 px-4 text-right">
-                          <div className="num font-display font-semibold text-ink text-base leading-tight">{formatINR(b.grandTotal)}</div>
-                          <div className="mt-1">{payPill(b)}</div>
+                          {collectBlock(b, "right")}
+                          {b.status !== "CANCELLED" && b.depositTotal > 0 && (
+                            <div className="text-[10px] text-mute mt-1">Total includes refundable deposit {formatINR(b.depositTotal)}</div>
+                          )}
                         </td>
 
                         <td className="py-4 px-4 text-right max-w-xs">{renderActions(b, "end")}</td>
@@ -1400,7 +1412,7 @@ function BookingsContent() {
       {/* RESCHEDULE MODAL (admin) */}
       {editOrder && (
         <div className="fixed inset-0 bg-stone-900/50 flex items-center justify-center p-4 z-[60]">
-          <div className="modal-solid bg-surface rounded-3xl max-w-sm w-full p-5 border border-line shadow-2xl space-y-3 text-xs max-h-[90vh] overflow-y-auto">
+          <div className="modal-solid bg-surface rounded-3xl max-w-md w-full p-5 border border-line shadow-2xl space-y-3 text-xs max-h-[90vh] overflow-y-auto">
             <h3 className="font-display font-semibold text-ink text-base">Edit booking details</h3>
             <p className="text-[11px] text-ink-soft">{editOrder.id} · to change pickup / return dates use Reschedule.</p>
             <label className="block font-bold text-ink-soft uppercase text-[11px]">Event name
@@ -1414,35 +1426,61 @@ function BookingsContent() {
             </label>
             {isAdmin && editOrder.status !== "COMPLETED" && (
               <div className="space-y-2 pt-1">
-                <div className="font-bold text-ink-soft uppercase text-[11px]">Rent per costume ({edDays(editOrder)} day{edDays(editOrder) === 1 ? "" : "s"})</div>
+                <div className="font-bold text-ink-soft uppercase text-[11px]">Booked for {edDays(editOrder)} day{edDays(editOrder) === 1 ? "" : "s"}</div>
+                <div className="rent-card rounded-xl p-2.5 flex items-start gap-3">
+                  <button
+                    type="button" role="switch" aria-checked={edExtraOn} aria-label="Charge extra for extra days" onClick={() => setEdExtraOn((v) => !v)}
+                    className={`relative mt-0.5 h-7 w-12 shrink-0 rounded-full transition-colors cursor-pointer ${edExtraOn ? "bg-plum" : "bg-stone-400"}`}
+                  >
+                    <span className={`absolute top-1 left-1 h-5 w-5 rounded-full bg-white shadow transition-transform ${edExtraOn ? "translate-x-5" : ""}`} />
+                  </button>
+                  <div>
+                    <div className="font-bold text-ink">Charge extra for extra days {edExtraOn ? "(ON)" : "(OFF)"}</div>
+                    <div className="text-ink-soft mt-0.5">{edExtraOn ? "Set how many days the rent covers and the charge for each extra day." : "OFF: the rent stays the same for all booked days."}</div>
+                  </div>
+                </div>
                 {editOrder.items.map((i) => {
                   const e = edRent[i.garmentId];
                   if (!e) return null;
                   const t = edTotal(editOrder, i.garmentId);
-                  const box = "w-full min-h-11 p-2 bg-ivory border border-line rounded-xl font-mono font-bold text-right";
+                  const box = "rent-field w-full min-h-11 p-2 rounded-xl font-mono font-bold text-right";
+                  const digits = (v: string) => v.replace(/\D/g, "").slice(0, 8);
                   const set = (patch: Partial<EdPlan>) => setEdRent((r) => ({ ...r, [i.garmentId]: { ...r[i.garmentId], ...patch } }));
+                  const extraDays = edExtraOn && isNum(e.days) ? Math.max(0, edDays(editOrder) - Number(e.days)) : 0;
                   return (
-                    <div key={i.garmentId} className="rounded-xl border border-line p-2.5 space-y-2">
+                    <div key={i.garmentId} className="rent-card rounded-xl p-2.5 space-y-2">
                       <div className="flex items-center justify-between gap-2">
                         <div className="min-w-0 truncate font-medium text-ink">{i.garmentId} · {i.name}</div>
                         <div className="font-mono font-bold text-ink shrink-0">{Number.isFinite(t) ? formatINR(t) : "—"}</div>
                       </div>
-                      <div className="grid grid-cols-3 gap-2">
-                        <label className="block text-[10px] font-bold uppercase text-ink-soft">Rent ₹
-                          <input type="number" min={0} inputMode="numeric" value={e.rent} onChange={(ev) => set({ rent: ev.target.value })} className={box} aria-label={`Rent for ${i.garmentId}`} />
+                      <div className="grid grid-cols-2 gap-2">
+                        <label className="block text-[10px] font-bold uppercase text-ink-soft">Rent (₹)
+                          <input type="text" inputMode="numeric" placeholder="0" value={e.rent} onChange={(ev) => set({ rent: digits(ev.target.value) })} className={box} aria-label={`Rent for ${i.garmentId}`} />
                         </label>
-                        <label className="block text-[10px] font-bold uppercase text-ink-soft">Days covered
-                          <input type="number" min={0} inputMode="numeric" value={e.days} onChange={(ev) => set({ days: ev.target.value })} className={box} aria-label={`Days covered by the rent of ${i.garmentId}`} />
-                        </label>
-                        <label className="block text-[10px] font-bold uppercase text-ink-soft">Extra day ₹
-                          <input type="number" min={0} inputMode="numeric" value={e.extra} onChange={(ev) => set({ extra: ev.target.value })} className={box} aria-label={`Extra day charge for ${i.garmentId}`} />
+                        <label className="block text-[10px] font-bold uppercase text-ink-soft">Deposit (₹)
+                          <input type="text" inputMode="numeric" placeholder="0" value={e.dep} onChange={(ev) => set({ dep: digits(ev.target.value) })} className={box} aria-label={`Security deposit for ${i.garmentId}`} />
                         </label>
                       </div>
-                      <div className="text-[11px] text-ink-soft">Now {formatINR(i.rentalPrice)}</div>
+                      {edExtraOn && (
+                        <div className="grid grid-cols-2 gap-2">
+                          <label className="block text-[10px] font-bold uppercase text-ink-soft">Rent covers first (days)
+                            <input type="text" inputMode="numeric" placeholder="0" value={e.days} onChange={(ev) => set({ days: digits(ev.target.value).slice(0, 2) })} className={box} aria-label={`Days the rent of ${i.garmentId} covers`} />
+                          </label>
+                          <label className="block text-[10px] font-bold uppercase text-ink-soft">Each extra day (₹)
+                            <input type="text" inputMode="numeric" placeholder="0" value={e.extra} onChange={(ev) => set({ extra: digits(ev.target.value) })} className={box} aria-label={`Extra day charge for ${i.garmentId}`} />
+                          </label>
+                        </div>
+                      )}
+                      <div className="text-[11px] text-ink-soft">
+                        {edExtraOn
+                          ? `${extraDays} extra day${extraDays === 1 ? "" : "s"} × ${formatINR(Number(e.extra) || 0)} = ${formatINR(extraDays * (Number(e.extra) || 0))}. `
+                          : `Rent for all ${edDays(editOrder)} day${edDays(editOrder) === 1 ? "" : "s"}. `}
+                        Now {formatINR(i.rentalPrice)}. Deposit now {formatINR(i.securityDeposit)} (refundable).
+                      </div>
                     </div>
                   );
                 })}
-                <div className="text-[11px] text-ink-soft">Total = rent + (days beyond &quot;days covered&quot;) × extra day charge. Use it for a discount or a correction. The bill and balance update, and it is saved in the audit log.</div>
+                <div className="text-[11px] text-ink-soft">Use this for a discount, a correction or a different deposit. The bill and balance update, and every change is saved in the audit log. The deposit cannot go below what was already received as deposit.</div>
               </div>
             )}
             {edError && <div className="p-2.5 bg-red-50 border border-red-200 rounded-lg text-red-700">{edError}</div>}

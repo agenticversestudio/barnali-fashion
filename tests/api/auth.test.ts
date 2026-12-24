@@ -179,6 +179,14 @@ describe("users API (admin only)", () => {
     const r2 = await call(patchUser as never, "PATCH", "/api/v1/users/ZT-A1", { cookie: adminCookie, params: { id: "ZT-A1" }, body: { role: "staff" } });
     expect(r2.status).toBe(422);
   });
+  it("a username can never be changed (only the password is reset); sending the same one is harmless", async () => {
+    const p = { cookie: adminCookie, params: { id: "ZT-S1" } };
+    const r = await call(patchUser as never, "PATCH", "/api/v1/users/ZT-S1", { ...p, body: { username: "somebody_else" } });
+    expect(r.status).toBe(422);
+    const same = await call(patchUser as never, "PATCH", "/api/v1/users/ZT-S1", { ...p, body: { username: "ZT_STAFF", name: "Same Login" } });
+    expect(same.status).toBe(200);
+    expect(same.data.user.username).toBe("zt_staff");
+  });
   it("unknown user → 404", async () => {
     const r = await call(patchUser as never, "PATCH", "/api/v1/users/NOPE", { cookie: adminCookie, params: { id: "NOPE" }, body: { name: "Z" } });
     expect(r.status).toBe(404);

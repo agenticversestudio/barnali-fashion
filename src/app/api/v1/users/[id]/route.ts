@@ -18,6 +18,8 @@ export const PATCH = route(async (req: Request, ctx: { params: Promise<{ id: str
   const row = await tx(async (t) => {
     const cur = (await t.execute({ sql: `SELECT ${USER_COLS} FROM users WHERE id=?`, args: [id] })).rows[0];
     if (!cur) fail("NOT_FOUND", "User not found");
+    // a login name is for life (it appears in the audit log and on every record); only the password can be reset
+    if (b.username !== undefined && String(b.username).trim().toLowerCase() !== String(cur.username)) fail("RULE", "A username cannot be changed. Only the password can be reset.", { field: "username" });
     const removingAdmin = cur.role === "admin" && ((role && role !== "admin") || active === false);
     if (removingAdmin) {
       if (id === admin.id) fail("RULE", "You cannot demote or disable your own admin account");

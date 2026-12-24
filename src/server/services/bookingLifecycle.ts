@@ -360,7 +360,15 @@ export async function updateBooking(user: SessionUser, id: string, b: Record<str
     rentalPlans[k.toUpperCase()] = { baseRent: p.baseRent as number, includedDays: p.includedDays as number, extraPerDay: p.extraPerDay as number };
   }
   const rentTouched = Object.keys(rentalPrices).length + Object.keys(rentalPlans).length > 0;
-  const moneyTouched = [dry, transit, damage, cleaning].some((v) => v !== undefined) || rentTouched;
+  // owner: security deposit per costume (a correction of what was entered or taken from stock)
+  const depIn = obj(b, "deposits", true);
+  const newDeposits: Record<string, number> = {};
+  for (const [k, v] of Object.entries(depIn ?? {})) {
+    if (typeof v !== "number" || !Number.isInteger(v) || v < 0 || v > 1_000_000) fail("VALIDATION", `deposits.${k}: must be a whole rupee amount (0 to 1000000)`, { field: "deposits" });
+    newDeposits[k.toUpperCase()] = v as number;
+  }
+  const depositTouched = Object.keys(newDeposits).length > 0;
+  const moneyTouched = [dry, transit, damage, cleaning].some((v) => v !== undefined) || rentTouched || depositTouched;
   if (moneyTouched && user.role !== "admin") fail("FORBIDDEN", "Only the owner can change money fields");
 
   await tx(async (x) => {
@@ -368,6 +376,7 @@ export async function updateBooking(user: SessionUser, id: string, b: Record<str
     const status = String(row.status);
     if (status === "CANCELLED") fail("RULE", "A cancelled booking cannot be edited");
     if ((dry !== undefined || transit !== undefined || rentTouched) && status === "COMPLETED") fail("RULE", "Charges cannot be changed after the booking is completed");
+    if (depositTouched && status === "COMPLETED") fail("RULE", "The security deposit cannot be changed after the booking is completed");
     let newRental = Number(row.rental_total);
     const rentBefore: Record<string, number> = {};
     if (rentTouched) {
@@ -384,10 +393,27 @@ export async function updateBooking(user: SessionUser, id: string, b: Record<str
         newRental += price;
       }
     }
-    if (dry !== undefined || transit !== undefined || rentTouched) {
+    let newDepositTotal = Number(row.deposit_total);
+    const depBefore: Record<string, number> = {};
+    if (depositTouched) {
+      const items = (await x.execute({ sql: "SELECT garment_id,security_deposit FROM booking_items WHERE booking_id=? AND active=1", args: [id] })).rows;
+      const unknown = Object.keys(newDeposits).filter((g) => !items.some((i) => String(i.garment_id) === g));
+      if (unknown.length) fail("VALIDATION", `Not in this booking: ${unknown.join(", ")}`, { field: "deposits" });
+      newDepositTotal = 0;
+      for (const it of items) {
+        const g = String(it.garment_id);
+        const d = newDeposits[g] ?? Number(it.security_deposit);
+        if (newDeposits[g] !== undefined && d !== Number(it.security_deposit)) depBefore[g] = Number(it.security_deposit);
+        newDepositTotal += d;
+      }
+      const taken = Number((await x.execute({ sql: "SELECT COALESCE(SUM(amount),0) s FROM payments WHERE booking_id=? AND kind='DEPOSIT'", args: [id] })).rows[0].s);
+      if (newDepositTotal < taken)
+        fail("RULE", `The security deposit cannot be less than the ₹${taken} already received as deposit. To give deposit money back, cancel the booking (the deposit returns in full) or settle it at return.`, { taken });
+    }
+    if (dry !== undefined || transit !== undefined || rentTouched || depositTouched) {
       // never let the total drop below what the customer has already paid: that money would be stranded (no refund path before return)
       const newTotal =
-        newRental + Number(row.deposit_total) + (dry ?? Number(row.dry_clean_charge)) + (transit ?? Number(row.transit_charge));
+        newRental + newDepositTotal + (dry ?? Number(row.dry_clean_charge)) + (transit ?? Number(row.transit_charge));
       const paid = await totalPaidIn(x, id);
       if (newTotal < paid)
         fail(
@@ -417,6 +443,16 @@ export async function updateBooking(user: SessionUser, id: string, b: Record<str
             : { sql: "UPDATE booking_items SET rental_price=?, base_rent=NULL, included_days=NULL, extra_per_day=NULL WHERE booking_id=? AND garment_id=? AND active=1", args: [price, id, g] },
         );
       await x.execute({ sql: "UPDATE bookings SET rental_total=? WHERE id=?", args: [newRental, id] });
+    }
+    if (depositTouched) {
+      for (const [g, d] of Object.entries(newDeposits))
+        await x.execute({ sql: "UPDATE booking_items SET security_deposit=? WHERE booking_id=? AND garment_id=? AND active=1", args: [d, id, g] });
+      await x.execute({
+        sql: "UPDATE bookings SET deposit_total=?, deposit_status=CASE WHEN ?=0 THEN 'NOT_COLLECTED' WHEN deposit_status='NOT_COLLECTED' THEN 'HELD' ELSE deposit_status END WHERE id=?",
+        args: [newDepositTotal, newDepositTotal, id],
+      });
+      if (Object.keys(depBefore).length)
+        await audit(x, user.id, "booking.deposit_edit", "booking", id, depBefore, Object.fromEntries(Object.keys(depBefore).map((g) => [g, newDeposits[g]])));
     }
     const before = { rental: row.rental_total, dry: row.dry_clean_charge, transit: row.transit_charge, damage: row.damage_charge, cleaning: row.cleaning_charge, refund: row.refund_amount, additionalDue: row.additional_due };
     await x.execute({

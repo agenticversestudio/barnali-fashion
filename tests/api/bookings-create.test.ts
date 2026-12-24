@@ -370,4 +370,30 @@ describe("extra-day charge as a percent of the rent", () => {
     expect((await mkOn("2999-01-01", "7999000082", "2028-02-12")).status).toBe(400);
     expect((await mkOn(undefined, "7999000083", "2028-02-14")).data.booking.payments[0].note).toBe("Advance at booking");
   });
+  it("owner can correct the security deposit of a saved booking: audited, never below the deposit already received, staff refused", async () => {
+    const { PATCH } = await import("@/app/api/v1/bookings/[id]/route");
+    const patch = (cookie: string, id: string, b: object) => H("PATCH", PATCH, `/api/v1/bookings/${id}`, { cookie, params: { id }, body: b });
+    const c = await H("POST", createB, "/api/v1/bookings", {
+      cookie: S, body: body({ customer: { name: "Zt Dep", phone: "7999000091" }, pickupDate: "2028-03-10", returnDueDate: "2028-03-10", eventDate: "2028-03-10", depositReceived: 2500, advance: { amount: 500, mode: "CASH" } }),
+    });
+    const id = c.data.booking.id as string;
+    expect(c.data.booking).toMatchObject({ depositTotal: 3000, grandTotal: 8000, balanceDue: 5000 });
+    expect((await patch(S, id, { deposits: { "ZT-GA": 100 } })).status).toBe(403);
+    expect((await patch(A, id, { deposits: { "ZT-GA": 2000 } })).status).toBe(422); // 2,500 was already received as deposit
+    expect((await patch(A, id, { deposits: { "ZT-GA": -1 } })).status).toBe(400);
+    expect((await patch(A, id, { deposits: { "ZT-NOPE": 100 } })).status).toBe(400);
+    const up = await patch(A, id, { deposits: { "ZT-GA": 4000 } });
+    expect(up.status).toBe(200);
+    expect(up.data.booking).toMatchObject({ depositTotal: 4000, grandTotal: 9000, balanceDue: 6000 });
+    expect(up.data.booking.items[0].securityDeposit).toBe(4000);
+    const down = await patch(A, id, { deposits: { "ZT-GA": 2500 } });
+    expect(down.data.booking).toMatchObject({ depositTotal: 2500, grandTotal: 7500, balanceDue: 4500 });
+    const au = (await db().execute({ sql: "SELECT before,after FROM audit_log WHERE action='booking.deposit_edit' AND entity_id=? ORDER BY id DESC LIMIT 1", args: [id] })).rows[0];
+    expect(JSON.parse(String(au.before))).toEqual({ "ZT-GA": 4000 });
+    expect(JSON.parse(String(au.after))).toEqual({ "ZT-GA": 2500 });
+    // the cancel rule still returns exactly what was received as deposit
+    const { POST: cancelRoute } = await import("@/app/api/v1/bookings/[id]/cancel/route");
+    const cx = await H("POST", cancelRoute, `/api/v1/bookings/${id}/cancel`, { cookie: A, params: { id }, body: {} });
+    expect(cx.data.booking.payments.filter((p: { kind: string }) => p.kind === "REFUND").map((p: { amount: number }) => p.amount)).toEqual([2500]);
+  });
 });

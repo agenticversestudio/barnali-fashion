@@ -440,6 +440,8 @@ html[data-theme="dark"] .bg-white\/50 {
 html[data-theme="dark"] .bg-surface.modal-solid { background: #0e1626; backdrop-filter: none; -webkit-backdrop-filter: none; }
 /* "Balance due" banner: fixed, readable colours in both themes (light: dark brown on pale amber; dark: pale cream on deep amber glass) */
 .due-banner { background-color: #fffbeb; border: 1px solid #fcd34d; color: #451a03; }
+.paid-banner { background-color: #ecfdf5; border: 1px solid #6ee7b7; color: #064e3b; }
+html[data-theme="dark"] .paid-banner { background: rgba(16, 120, 80, 0.28); border-color: rgba(52, 211, 153, 0.5); color: #d6fbe9; }
 html[data-theme="dark"] .due-banner { background: rgba(120, 72, 20, 0.42); border-color: rgba(251, 191, 36, 0.55); color: #fff3dc; }
 /* Rent plan card + its boxes (new booking quote). Light: clean white boxes on a pale card. Dark: recessed glass. */
 .rent-card { background-color: var(--bg-subtle); border: 1px solid var(--border-default); }
