@@ -31,7 +31,9 @@ import { todayIST, addDaysISO } from "@/lib/dates";
 import { buildWhatsAppLink, getGarmentEmoji, noRefundPolicyWhatsAppLines } from "@/lib/whatsappReceipt";
 import { CostumeThumb } from "@/components/ui/CostumeThumb";
 import { StatusBadge } from "@/components/ui/StatusBadge";
-import type { CustomerDto, GarmentDto, QuoteResponse, PayMode, ConflictInfo, RentPlanInput } from "@/types/api";
+import type { CustomerDto, GarmentDto, QuoteResponse, PayMode, ConflictInfo } from "@/types/api";
+import { calcBilling, depositPayload, planPayload, START_RULES, whole, type BillingInput, type PlanEdit } from "@/lib/billing";
+import type { RentRules } from "@/server/pricing";
 import { PRODUCT_CATEGORIES } from "@/types";
 
 function NewBookingWizardContent() {
@@ -53,7 +55,7 @@ function NewBookingWizardContent() {
   const [loadingGarments, setLoadingGarments] = useState(false);
   const [garmentsError, setGarmentsError] = useState<string | null>(null);
   const [garmentsReload, setGarmentsReload] = useState(0);
-  const [stepError, setStepError] = useState<string | null>(null);
+  const [stepErrorRaw, setStepError] = useState<string | null>(null);
   const [quoteError, setQuoteError] = useState<string | null>(null);
   const [garmentSearch, setGarmentSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("ALL");
@@ -73,6 +75,7 @@ function NewBookingWizardContent() {
   const [pickupDate, setPickupDate] = useState("");
   const [returnDueDate, setReturnDueDate] = useState("");
   const [today, setToday] = useState("");
+  const [receivedOn, setReceivedOn] = useState(""); // memo only: the day the customer handed the money over
 
   useEffect(() => {
     const todayStr = todayIST();
@@ -80,6 +83,7 @@ function NewBookingWizardContent() {
     const inTwoDays = addDaysISO(todayIST(), 2);
     const inFourDays = addDaysISO(todayIST(), 4);
     setToday(todayStr);
+    setReceivedOn(todayStr);
     setPickupDate(tomorrow);
     setEventDate(inTwoDays);
     setReturnDueDate(inFourDays);
@@ -93,11 +97,13 @@ function NewBookingWizardContent() {
   });
 
   // Charges & Payments (Step 4)
-  const [dryCleanCharge, setDryCleanCharge] = useState<number>(0);
-  const [transitCharge, setTransitCharge] = useState<number>(0);
-  const [advanceAmount, setAdvanceAmount] = useState<number>(2000);
-  const advanceEdited = useRef(false); // true once staff types their own advance
-  const [depositReceived, setDepositReceived] = useState<number>(0); // security deposit handed over now
+  // money boxes are text so an empty box stays empty (no stuck "0"); digits only
+  const [advanceStr, setAdvanceStr] = useState("");
+  const [depositStr, setDepositStr] = useState(""); // security deposit handed over now
+  const [extraOn, setExtraOn] = useState(false); // extra-day charge is off until the owner/staff switches it on
+  const [rules, setRules] = useState<RentRules>(START_RULES); // the shop's starting values, learned from the server
+  const advanceAmount = whole(advanceStr) ?? 0;
+  const depositReceived = whole(depositStr) ?? 0;
   // security deposit per costume for this booking (staff can correct it); empty = the deposit set in Inventory
   const [depositEdits, setDepositEdits] = useState<Record<string, string>>({});
   const [paymentMode, setPaymentMode] = useState<PayMode>("UPI");
@@ -105,7 +111,6 @@ function NewBookingWizardContent() {
 
   // Server Quote & Conflicts
   // rent plan per costume typed in the quote (staff or owner): rent, days covered, extra-day charge (in rupees or % of rent)
-  type PlanEdit = { rent?: string; days?: string; extra?: string; unit?: "rs" | "pct" };
   const [planEdits, setPlanEdits] = useState<Record<string, PlanEdit>>({});
   const setPlan = (id: string, patch: PlanEdit) => setPlanEdits((p) => ({ ...p, [id]: { ...p[id], ...patch } }));
   const [quote, setQuote] = useState<QuoteResponse | null>(null);
@@ -226,86 +231,77 @@ function NewBookingWizardContent() {
     }
   };
 
-  // Fetch Server Quote whenever garments, dates or charges change
+  // picked costumes (garmentCache is only written in loaders/effects, never during render, so reading it here is safe)
+  const selectedCostumes = selectedGarmentIds
+    // eslint-disable-next-line react-hooks/refs
+    .map((id) => garmentCache.current.get(id) || garments.find((g) => g.id === id))
+    .filter((g): g is GarmentDto => !!g);
+
+  // Billing is worked out right here on every key press. The server is only asked about availability and to double-check the totals.
+  const billInput: BillingInput = {
+    costumes: selectedCostumes.map((g) => ({ id: g.id, name: g.name, rentalPrice: g.rentalPrice, securityDeposit: g.securityDeposit })),
+    pickup: pickupDate, returnDue: returnDueDate, extraOn, rules, planEdits, depositEdits, advance: advanceAmount, depositReceived,
+  };
+  const bill = calcBilling(billInput);
+
+  // what the server is asked (the same numbers the screen shows). Money received is not sent: typing it never needs the network.
+  const quoteReq = useMemo(() => {
+    if (selectedGarmentIds.length === 0 || !pickupDate || !returnDueDate || returnDueDate < pickupDate) return null;
+    const costumes = selectedCostumes.map((g) => ({ id: g.id, name: g.name, rentalPrice: g.rentalPrice, securityDeposit: g.securityDeposit }));
+    const inp: BillingInput = { costumes, pickup: pickupDate, returnDue: returnDueDate, extraOn, rules, planEdits, depositEdits, advance: 0, depositReceived: 0 };
+    const req = { garmentIds: selectedGarmentIds, pickupDate, returnDueDate, rentPlans: planPayload(inp), deposits: depositPayload(inp) };
+    return { req, key: JSON.stringify(req) };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedGarmentIds, pickupDate, returnDueDate, extraOn, rules, planEdits, depositEdits, garments]);
+  const [quotedKey, setQuotedKey] = useState("");
   const quoteSeq = useRef(0);
-  // only valid edits for costumes still in the cart are sent (the server validates again and rejects the rest)
-  const rentPlans = useMemo(() => {
-    const out: Record<string, RentPlanInput> = {};
-    for (const id of selectedGarmentIds) {
-      const e = planEdits[id];
-      if (!e) continue;
-      const plan: RentPlanInput = {};
-      const rent = Number(e.rent);
-      if (e.rent !== undefined && e.rent.trim() !== "" && Number.isInteger(rent) && rent >= 0) plan.baseRent = rent;
-      const days = Number(e.days);
-      if (e.days !== undefined && e.days.trim() !== "" && Number.isInteger(days) && days >= 1 && days <= 30) plan.includedDays = days;
-      const extra = Number(e.extra);
-      if (e.extra !== undefined && e.extra.trim() !== "" && Number.isFinite(extra) && extra >= 0) {
-        if (e.unit === "pct") {
-          if (Number.isInteger(extra) && extra <= 100) plan.extraPercent = extra;
-        } else if (Number.isInteger(extra)) plan.extraPerDay = extra;
-      }
-      if (Object.keys(plan).length) out[id] = plan;
-    }
-    return out;
-  }, [planEdits, selectedGarmentIds]);
-  const deposits = useMemo(() => {
-    const out: Record<string, number> = {};
-    for (const id of selectedGarmentIds) {
-      const raw = depositEdits[id];
-      const n = Number(raw);
-      if (raw !== undefined && raw.trim() !== "" && Number.isInteger(n) && n >= 0) out[id] = n;
-    }
-    return out;
-  }, [depositEdits, selectedGarmentIds]);
-  const fetchQuote = useCallback(async () => {
+  const reqRef = useRef(quoteReq);
+  useEffect(() => {
+    reqRef.current = quoteReq;
+  });
+  const quoteKey = quoteReq?.key ?? "";
+  useEffect(() => {
     const seq = ++quoteSeq.current; // only the newest request may update state
-    if (selectedGarmentIds.length === 0 || !pickupDate || !returnDueDate || returnDueDate < pickupDate) {
+    const cur = reqRef.current;
+    if (!cur) {
       setQuote(null);
       setConflicts([]);
       setQuoteError(null);
+      setQuotedKey("");
       return;
     }
+    const t = setTimeout(async () => {
+      setQuoting(true);
+      try {
+        const q = await bookingsApi.quote(cur.req);
+        if (seq !== quoteSeq.current) return;
+        setQuote(q);
+        setConflicts(q.conflicts || []);
+        setQuoteError(null);
+        setQuotedKey(cur.key);
+        setRules((r) => (r.includedDays === q.includedDays && r.extraDayPercent === q.extraDayPercent ? r : { includedDays: q.includedDays, extraDayPercent: q.extraDayPercent }));
+      } catch (err) {
+        if (seq !== quoteSeq.current) return;
+        setQuote(null);
+        setQuoteError(errMsg(err, "Could not check the dates and amounts."));
+        setQuotedKey(cur.key);
+      } finally {
+        if (seq === quoteSeq.current) setQuoting(false);
+      }
+    }, 300);
+    return () => clearTimeout(t);
+  }, [quoteKey]);
+  // true once the server has answered for exactly what is on the screen now
+  const quoteFresh = !quoteReq || quotedKey === quoteReq.key;
+  // the server's totals must be the same as the screen's; if they ever differ the booking is blocked rather than saved with a surprise
+  const inSync = !!quote && quoteFresh && !quoting && quote.rentalTotal === bill.rentalTotal && quote.depositTotal === bill.depositTotal && quote.grandTotal === bill.grandTotal;
 
-    setQuoting(true);
-    try {
-      const q = await bookingsApi.quote({
-        garmentIds: selectedGarmentIds,
-        pickupDate,
-        returnDueDate,
-        dryCleanCharge: Math.max(0, Math.round(Number(dryCleanCharge) || 0)),
-        transitCharge: Math.max(0, Math.round(Number(transitCharge) || 0)),
-        advance: Math.max(0, Math.round(Number(advanceAmount) || 0)),
-        depositReceived: Math.max(0, Math.round(Number(depositReceived) || 0)),
-        ...(Object.keys(rentPlans).length ? { rentPlans } : {}),
-        ...(Object.keys(deposits).length ? { deposits } : {}),
-      });
-      if (seq !== quoteSeq.current) return;
-      setQuote(q);
-      setConflicts(q.conflicts || []);
-      setQuoteError(null);
-      // the pre-filled advance must never exceed the bill (cheap pieces): trim it unless staff typed their own
-      if (!advanceEdited.current && q.grandTotal > 0 && Number(advanceAmount) > q.grandTotal) setAdvanceAmount(q.grandTotal);
-    } catch (err) {
-      if (seq !== quoteSeq.current) return;
-      setQuote(null);
-      setQuoteError(errMsg(err, "Could not calculate the quote."));
-    } finally {
-      if (seq === quoteSeq.current) setQuoting(false);
-    }
-  }, [selectedGarmentIds, pickupDate, returnDueDate, dryCleanCharge, transitCharge, advanceAmount, depositReceived, rentPlans, deposits]);
-
-  useEffect(() => {
-    fetchQuote();
-  }, [fetchQuote]);
-
-  // "Checking availability" is only a momentary notice: remove it as soon as the check finishes
-  useEffect(() => {
-    if (!quoting) setStepError((e) => (e === "Checking availability, wait a moment." ? null : e));
-  }, [quoting]);
+  // "Checking availability" is only a momentary notice: it disappears as soon as the check finishes
+  const waiting = stepErrorRaw === "Checking availability, wait a moment." || stepErrorRaw === "Checking, wait a moment.";
+  const stepError = waiting && !quoting && quoteFresh ? null : stepErrorRaw;
 
   // Per-step validation
-  // Step 1 = Costumes, Step 2 = Customer, Step 3 = Dates, Step 4 = Quote
+  // Step 1 = Costumes, Step 2 = Customer, Step 3 = Dates, Step 4 = Billing
   const validateStep = (s: number): string | null => {
     if (s >= 1) {
       if (selectedGarmentIds.length === 0) return "Please select at least one costume or jewellery piece.";
@@ -318,7 +314,7 @@ function NewBookingWizardContent() {
       }
     }
     if (s >= 3) {
-      if (quoting) return "Checking availability, wait a moment.";
+      if (quoting || !quoteFresh) return "Checking availability, wait a moment.";
       if (!eventDate || !pickupDate || !returnDueDate) return "Event, pickup and return dates are required.";
       if (today && pickupDate < today) return "Pickup date cannot be in the past.";
       if (returnDueDate < pickupDate) return "Return date cannot be before pickup date.";
@@ -334,15 +330,14 @@ function NewBookingWizardContent() {
         return "A selected costume is already reserved for these dates. Remove it or change the dates.";
       }
       if (quoteError) return quoteError;
-      if (!quote) return "Wait for the quote to load.";
-      const adv = Math.round(Number(advanceAmount) || 0);
-      if (adv < 0) return "Advance cannot be negative.";
-      const dep = Math.round(Number(depositReceived) || 0);
-      if (dep < 0) return "Security deposit received cannot be negative.";
-      if (dep > quote.depositTotal) return `Security deposit received cannot be more than the deposit (${formatINR(quote.depositTotal)}).`;
-      if (adv + dep > quote.grandTotal) {
-        return `Advance + deposit cannot be more than the total (${formatINR(quote.grandTotal)}).`;
+      if (quoting || !quoteFresh) return "Checking, wait a moment.";
+      if (!quote) return "Wait for the amounts to load.";
+      if (!inSync) return "The amounts on this screen and on the server are not the same. Refresh the page and try again, and tell the developer.";
+      if (depositReceived > bill.depositTotal) return `Security deposit received cannot be more than the deposit (${formatINR(bill.depositTotal)}).`;
+      if (advanceAmount + depositReceived > bill.grandTotal) {
+        return `Advance + deposit cannot be more than the total (${formatINR(bill.grandTotal)}).`;
       }
+      if (receivedOn && today && receivedOn > today) return "The 'received on' date cannot be in the future.";
     }
     return null;
   };
@@ -386,16 +381,12 @@ function NewBookingWizardContent() {
         pickupDate,
         returnDueDate,
         garmentIds: selectedGarmentIds,
-        dryCleanCharge: Math.max(0, Math.round(Number(dryCleanCharge) || 0)),
-        transitCharge: Math.max(0, Math.round(Number(transitCharge) || 0)),
-        advance: {
-          amount: Math.max(0, Math.round(Number(advanceAmount) || 0)),
-          mode: paymentMode,
-        },
+        advance: { amount: advanceAmount, mode: paymentMode },
         notes: bookingNotes.trim() || undefined,
-        ...(Object.keys(rentPlans).length ? { rentPlans } : {}),
-        ...(Object.keys(deposits).length ? { deposits } : {}),
-        ...(Math.round(Number(depositReceived) || 0) > 0 ? { depositReceived: Math.round(Number(depositReceived)) } : {}),
+        rentPlans: quoteReq?.req.rentPlans,
+        ...(quoteReq && Object.keys(quoteReq.req.deposits).length ? { deposits: quoteReq.req.deposits } : {}),
+        ...(depositReceived > 0 ? { depositReceived } : {}),
+        ...(receivedOn && (advanceAmount > 0 || depositReceived > 0) ? { receivedOn } : {}),
       });
 
       setCreatedBookingId(res.id);
@@ -406,12 +397,6 @@ function NewBookingWizardContent() {
       setSubmitting(false);
     }
   };
-
-  // garmentCache is only written in loaders/effects (never during render), so reading it here is safe: it keeps picked costumes visible when the list filter changes.
-  const selectedCostumes = selectedGarmentIds
-    // eslint-disable-next-line react-hooks/refs
-    .map((id) => garmentCache.current.get(id) || garments.find((g) => g.id === id))
-    .filter((g): g is GarmentDto => !!g);
 
   // listed rent (before extra-day charges); the final amount comes from the server quote
   const totalBaseRent = selectedCostumes.reduce((s, g) => s + (g.rentalPrice || 0), 0);
@@ -470,14 +455,14 @@ function NewBookingWizardContent() {
         )}
       </div>
 
-      {/* Wizard Progress Steps Indicator: 1. Costumes -> 2. Customer -> 3. Dates -> 4. Quote */}
+      {/* Wizard Progress Steps Indicator: 1. Costumes -> 2. Customer -> 3. Dates -> 4. Billing */}
       {step < 5 && (
         <div className="grid grid-cols-4 gap-1.5 sm:gap-2.5 text-center text-xs">
           {[
             { s: 1, title: "1. Costumes", icon: Shirt },
             { s: 2, title: "2. Customer", icon: UserCheck },
             { s: 3, title: "3. Dates", icon: Calendar },
-            { s: 4, title: "4. Quote", icon: Wallet },
+            { s: 4, title: "4. Billing", icon: Wallet },
           ].map((item) => {
             const Icon = item.icon;
             const isDone = step > item.s;
@@ -1026,7 +1011,7 @@ function NewBookingWizardContent() {
               disabled={conflicts.length > 0}
               className="px-6 py-2.5 bg-plum hover:bg-plum-dark disabled:opacity-40 text-white font-semibold rounded-xl text-xs shadow-xs min-h-11 cursor-pointer"
             >
-              Next: Financial Quote &rarr;
+              Next: Billing &rarr;
             </button>
           </div>
         </div>
@@ -1044,10 +1029,10 @@ function NewBookingWizardContent() {
           <div className="border-b border-line-soft pb-3">
             <span className="eyebrow text-plum">STEP 4 OF 4</span>
             <h2 className="font-display font-bold text-ink text-base sm:text-lg">
-              Real-time Tariff &amp; Deposit Quote
+              Final Step: Billing
             </h2>
             <p className="text-xs text-mute mt-0.5">
-              Review selected items, add extra services, and confirm advance payment.
+              Check the rent and deposit, enter the money received, and confirm. The summary updates as you type.
             </p>
           </div>
 
@@ -1113,235 +1098,227 @@ function NewBookingWizardContent() {
             </div>
           </div>
 
-          {/* Optional Charges & Advance Inputs */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-1">
-            <div>
-              <label className="block text-[11px] font-bold text-ink-soft uppercase tracking-wider mb-1">
-                Dry Clean Charge (₹)
-              </label>
-              <input
-                type="number"
-                min={0}
-                step={1}
-                value={dryCleanCharge}
-                onChange={(e) => setDryCleanCharge(Number(e.target.value) || 0)}
-                className="w-full p-2.5 bg-ivory border border-line rounded-xl font-mono text-ink focus:outline-none focus:ring-2 focus:ring-plum/30 focus:border-plum"
-              />
-            </div>
-
-            <div>
-              <label className="block text-[11px] font-bold text-ink-soft uppercase tracking-wider mb-1">
-                Transit / Delivery (₹)
-              </label>
-              <input
-                type="number"
-                min={0}
-                step={1}
-                value={transitCharge}
-                onChange={(e) => setTransitCharge(Number(e.target.value) || 0)}
-                className="w-full p-2.5 bg-ivory border border-line rounded-xl font-mono text-ink focus:outline-none focus:ring-2 focus:ring-plum/30 focus:border-plum"
-              />
-            </div>
-
-            <div>
-              <label className="block text-[11px] font-bold text-ink-soft uppercase tracking-wider mb-1">
-                Rent advance received now (₹) *
-              </label>
-              <input
-                type="number"
-                min={0}
-                step={1}
-                value={advanceAmount}
-                onChange={(e) => { advanceEdited.current = true; setAdvanceAmount(Number(e.target.value) || 0); }}
-                className="w-full p-2.5 bg-ivory border border-line rounded-xl font-mono font-bold text-plum focus:outline-none focus:ring-2 focus:ring-plum/30 focus:border-plum"
-                required
-              />
-            </div>
-
-            <div>
-              <label className="block text-[11px] font-bold text-ink-soft uppercase tracking-wider mb-1">
-                Security deposit received now (₹)
-              </label>
-              <div className="flex gap-2">
-                <input
-                  type="number"
-                  min={0}
-                  step={1}
-                  value={depositReceived}
-                  onChange={(e) => setDepositReceived(Number(e.target.value) || 0)}
-                  className="w-full p-2.5 bg-ivory border border-line rounded-xl font-mono font-bold text-plum focus:outline-none focus:ring-2 focus:ring-plum/30 focus:border-plum"
-                  aria-label="Security deposit received now"
-                />
-                {quote && quote.depositTotal > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => setDepositReceived(quote.depositTotal)}
-                    className="shrink-0 min-h-11 px-3 rounded-xl border border-line font-semibold text-plum hover:bg-ivory cursor-pointer"
-                  >
-                    Full deposit
-                  </button>
-                )}
+          {/* Rent and deposit for each costume */}
+          <div className="space-y-3 pt-1">
+            <div className="flex items-center justify-between gap-2">
+              <div className="text-[11px] font-bold uppercase text-ink-soft">
+                {bill.days > 0 ? `Booked for ${bill.days} day${bill.days === 1 ? "" : "s"} (${formatDate(pickupDate)} to ${formatDate(returnDueDate)})` : "Booked days"}
               </div>
-              <div className="text-[10px] text-ink-soft mt-1">Refundable. Given back when the costume is returned.</div>
+              {quoting || !quoteFresh ? <span className="inline-flex items-center gap-1 text-[10px] text-mute"><Loader2 className="w-3 h-3 animate-spin text-plum" />Checking dates…</span> : null}
             </div>
+
+            {/* Extra days switch: off by default, so nothing extra is ever added unless it is switched on */}
+            <div className="rent-card rounded-xl p-3 flex items-start gap-3">
+              <button
+                type="button"
+                role="switch"
+                aria-checked={extraOn}
+                aria-label="Charge extra for extra days"
+                onClick={() => setExtraOn((v) => !v)}
+                className={`relative mt-0.5 h-7 w-12 shrink-0 rounded-full transition-colors cursor-pointer ${extraOn ? "bg-plum" : "bg-stone-400"}`}
+              >
+                <span className={`absolute top-1 left-1 h-5 w-5 rounded-full bg-white shadow transition-transform ${extraOn ? "translate-x-5" : ""}`} />
+              </button>
+              <div className="text-xs">
+                <div className="font-bold text-ink">Charge extra for extra days {extraOn ? "(ON)" : "(OFF)"}</div>
+                <div className="text-ink-soft mt-0.5">
+                  {extraOn
+                    ? "Set how many days the rent covers and what each extra day costs."
+                    : "OFF: the rent stays the same for all booked days. Nothing extra is added."}
+                </div>
+              </div>
+            </div>
+
+            {bill.items.map((it) => {
+              const e = planEdits[it.id] ?? {};
+              const changed = Object.keys(e).length > 0 || depositEdits[it.id] !== undefined;
+              const box = "rent-field w-full min-h-11 p-2 rounded-xl font-mono font-bold text-right";
+              const lbl = "block text-[10px] font-bold uppercase text-ink-soft";
+              const digits = (v: string) => v.replace(/\D/g, "").slice(0, 8);
+              return (
+                <div key={it.id} className="rent-card rounded-xl p-2.5 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="min-w-0 font-medium text-ink truncate">{it.id} · {it.name}</div>
+                    <div className="font-mono font-bold text-ink shrink-0">{formatINR(it.total)}</div>
+                  </div>
+                  <div className="grid grid-cols-2 items-end gap-2">
+                    <label className={lbl}>Rent (₹)
+                      <input type="text" inputMode="numeric" placeholder="0" value={e.rent ?? String(it.listedRent)} onChange={(ev) => setPlan(it.id, { rent: digits(ev.target.value) })} className={box} aria-label={`Rent for ${it.id}`} />
+                    </label>
+                    <label className={lbl}>Security deposit (₹)
+                      <input type="text" inputMode="numeric" placeholder="0" value={depositEdits[it.id] ?? String(it.listedDeposit)} onChange={(ev) => setDepositEdits((d) => ({ ...d, [it.id]: digits(ev.target.value) }))} className={box} aria-label={`Security deposit for ${it.id}`} />
+                    </label>
+                  </div>
+                  <div className="text-[11px] text-ink-soft">
+                    {it.deposit !== it.listedDeposit ? `Stock deposit is ${formatINR(it.listedDeposit)}. Changed for this booking. ` : "Deposit is from stock. Change it if the customer gives a different amount. "}
+                    <b className="text-plum">Refundable</b>, given back after return.
+                  </div>
+                  {extraOn && (
+                    <div className="grid grid-cols-2 items-end gap-2">
+                      <label className={lbl}>Rent covers first (days)
+                        <input type="text" inputMode="numeric" placeholder={String(rules.includedDays)} value={e.days ?? String(it.includedDays)} onChange={(ev) => setPlan(it.id, { days: digits(ev.target.value).slice(0, 2) })} className={box} aria-label={`Days the rent of ${it.id} covers`} />
+                      </label>
+                      <label className={lbl}>Each extra day ({it.unit === "pct" ? "% of rent" : "₹"})
+                        <div className="relative">
+                          <input type="text" inputMode="numeric" placeholder="0" value={e.extra ?? (it.unit === "pct" ? String(it.pct) : String(it.extraPerDay))} onChange={(ev) => setPlan(it.id, { extra: digits(ev.target.value) })} className={`${box} pr-14`} aria-label={`Extra day charge for ${it.id}`} />
+                          <select
+                            value={it.unit}
+                            onChange={(ev) => setPlan(it.id, { unit: ev.target.value as "rs" | "pct", extra: undefined })}
+                            className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-12 rounded-lg border border-line bg-transparent px-1 text-xs font-bold text-plum cursor-pointer"
+                            aria-label="Extra day charge unit"
+                          >
+                            <option value="rs">₹</option>
+                            <option value="pct">%</option>
+                          </select>
+                        </div>
+                      </label>
+                    </div>
+                  )}
+                  <div className="flex items-center justify-between gap-2 text-[11px] text-ink-soft">
+                    <span>
+                      {extraOn
+                        ? it.extraDays > 0
+                          ? `Rent ${formatINR(it.baseRent)} for the first ${it.includedDays} day${it.includedDays === 1 ? "" : "s"}, plus ${it.extraDays} extra day${it.extraDays === 1 ? "" : "s"} × ${formatINR(it.extraPerDay)} = ${formatINR(it.extraTotal)}.`
+                          : `Rent ${formatINR(it.baseRent)} covers ${it.includedDays} day${it.includedDays === 1 ? "" : "s"}. This booking is ${bill.days} day${bill.days === 1 ? "" : "s"}, so nothing extra.`
+                        : `Rent ${formatINR(it.baseRent)} for all ${bill.days} day${bill.days === 1 ? "" : "s"}.`}
+                    </span>
+                    {changed && (
+                      <button type="button" onClick={() => { setPlanEdits((r) => { const n = { ...r }; delete n[it.id]; return n; }); setDepositEdits((r) => { const n = { ...r }; delete n[it.id]; return n; }); }} className="min-h-11 px-2 font-semibold text-plum hover:underline cursor-pointer shrink-0">
+                        Reset
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-            <div>
-              <label className="block text-[11px] font-bold text-ink-soft uppercase tracking-wider mb-1">
-                Payment mode (for the money received now)
-              </label>
-              <select
-                value={paymentMode}
-                onChange={(e) => setPaymentMode(e.target.value as PayMode)}
-                className="w-full p-2.5 bg-ivory border border-line rounded-xl font-medium text-ink focus:outline-none focus:ring-2 focus:ring-plum/30 focus:border-plum"
-              >
-                <option value="UPI">UPI / GPay / PhonePe</option>
-                <option value="CASH">Cash at Counter</option>
-                <option value="CARD">Debit / Credit Card</option>
-                <option value="BANK_TRANSFER">Bank Transfer / IMPS</option>
-              </select>
+          {/* Money received now */}
+          <div className="space-y-3 text-xs">
+            <div className="text-[11px] font-bold uppercase text-ink-soft">Money received now</div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-[11px] font-bold text-ink-soft uppercase tracking-wider mb-1">Rent advance received (₹)</label>
+                <input
+                  type="text" inputMode="numeric" placeholder="0" value={advanceStr}
+                  onChange={(e) => setAdvanceStr(e.target.value.replace(/\D/g, "").slice(0, 8))}
+                  className="rent-field w-full min-h-11 p-2.5 rounded-xl font-mono font-bold text-right" aria-label="Rent advance received now"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold text-ink-soft uppercase tracking-wider mb-1">Security deposit received (₹)</label>
+                <div className="flex gap-2">
+                  <input
+                    type="text" inputMode="numeric" placeholder="0" value={depositStr}
+                    onChange={(e) => setDepositStr(e.target.value.replace(/\D/g, "").slice(0, 8))}
+                    className="rent-field w-full min-h-11 p-2.5 rounded-xl font-mono font-bold text-right" aria-label="Security deposit received now"
+                  />
+                  {bill.depositTotal > 0 && (
+                    <button type="button" onClick={() => setDepositStr(String(bill.depositTotal))} className="shrink-0 min-h-11 px-3 rounded-xl border border-line font-semibold text-plum hover:bg-ivory cursor-pointer">
+                      Full deposit
+                    </button>
+                  )}
+                </div>
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold text-ink-soft uppercase tracking-wider mb-1">Money received on (just a reminder)</label>
+                <input
+                  type="date" value={receivedOn} max={today || undefined} onChange={(e) => setReceivedOn(e.target.value)}
+                  className="rent-field w-full min-h-11 p-2.5 rounded-xl font-mono" aria-label="Date the money was received"
+                />
+                <div className="text-[10px] text-ink-soft mt-1">Only a note for you. It does not change any amount or report.</div>
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold text-ink-soft uppercase tracking-wider mb-1">Payment mode</label>
+                <select
+                  value={paymentMode}
+                  onChange={(e) => setPaymentMode(e.target.value as PayMode)}
+                  className="rent-field w-full min-h-11 p-2.5 rounded-xl font-medium"
+                >
+                  <option value="UPI">UPI / GPay / PhonePe</option>
+                  <option value="CASH">Cash at Counter</option>
+                  <option value="CARD">Debit / Credit Card</option>
+                  <option value="BANK_TRANSFER">Bank Transfer / IMPS</option>
+                </select>
+              </div>
             </div>
-
             <div>
-              <label className="block text-[11px] font-bold text-ink-soft uppercase tracking-wider mb-1">
-                Booking Remarks / Fitting Notes
-              </label>
+              <label className="block text-[11px] font-bold text-ink-soft uppercase tracking-wider mb-1">Booking remarks / fitting notes</label>
               <input
-                type="text"
-                value={bookingNotes}
-                onChange={(e) => setBookingNotes(e.target.value)}
+                type="text" value={bookingNotes} onChange={(e) => setBookingNotes(e.target.value)}
                 placeholder="e.g. Alter blouse waist by 1 inch"
-                className="w-full p-2.5 bg-ivory border border-line rounded-xl text-xs text-ink focus:outline-none focus:ring-2 focus:ring-plum/30 focus:border-plum"
+                className="rent-field w-full min-h-11 p-2.5 rounded-xl"
               />
             </div>
           </div>
 
-          {/* Quote Breakdown Card */}
-          {quoting && !quote ? (
-            <div className="p-4 bg-ivory border border-line rounded-xl text-center text-xs text-mute flex items-center justify-center gap-2">
-              <Loader2 className="w-4 h-4 animate-spin text-plum" />
-              <span>Fetching server-side quote...</span>
-            </div>
-          ) : quoteError ? (
+          {/* Summary: every amount with the reason beside it */}
+          {quoteError ? (
             <div role="alert" className="p-3.5 bg-red-50 border border-red-200 rounded-xl text-red-800 text-xs flex items-center gap-2">
               <AlertTriangle className="w-4 h-4 text-red-600 shrink-0" />
               <span>{quoteError}</span>
             </div>
-          ) : quote ? (
-            // stays mounted while a new quote is fetched, so a box keeps its cursor and the characters being typed
-            <div aria-busy={quoting} className={`p-4 bg-ivory border border-line rounded-xl space-y-2 text-xs transition-opacity ${quoting ? "opacity-70" : ""}`}>
-              <div className="space-y-2 py-1.5 border-y border-line/70">
-                <div className="text-[11px] font-bold uppercase text-ink-soft">Booked for {quote.days} day{quote.days === 1 ? "" : "s"} ({pickupDate} to {returnDueDate})</div>
-                {quote.items.map((it) => {
-                  const e = planEdits[it.garmentId] ?? {};
-                  const unit = e.unit ?? "rs";
-                  const changed = Object.keys(rentPlans[it.garmentId] ?? {}).length > 0 || deposits[it.garmentId] !== undefined;
-                  const box = "rent-field w-full min-h-11 p-2 rounded-xl font-mono font-bold text-right";
-                  const lbl = "block text-[10px] font-bold uppercase text-ink-soft";
-                  return (
-                    <div key={it.garmentId} className="rent-card rounded-xl p-2.5 space-y-2">
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="min-w-0 font-medium text-ink truncate">{it.garmentId} · {it.name}</div>
-                        <div className="font-mono font-bold text-ink shrink-0">{formatINR(it.total)}</div>
-                      </div>
-                      <div className="grid grid-cols-3 items-end gap-2">
-                        <label className={lbl}>Rent (₹)
-                          <input type="number" min={0} inputMode="numeric" value={e.rent ?? String(it.baseRent)} onChange={(ev) => setPlan(it.garmentId, { rent: ev.target.value })} className={box} aria-label={`Rent for ${it.garmentId}`} />
-                        </label>
-                        <label className={lbl}>Rent covers (days)
-                          <input type="number" min={1} max={30} inputMode="numeric" value={e.days ?? String(it.includedDays)} onChange={(ev) => setPlan(it.garmentId, { days: ev.target.value })} className={box} aria-label={`Number of days the rent of ${it.garmentId} is for`} />
-                        </label>
-                        <label className={lbl}>Each extra day ({unit === "pct" ? "%" : "₹"})
-                          <div className="relative">
-                            <input type="number" min={0} inputMode="decimal" value={e.extra ?? (unit === "pct" ? String(quote.extraDayPercent) : String(it.extraPerDay))} onChange={(ev) => setPlan(it.garmentId, { extra: ev.target.value })} className={`${box} pr-14`} aria-label={`Extra day charge for ${it.garmentId}`} />
-                            <select
-                              value={unit}
-                              onChange={(ev) => setPlan(it.garmentId, { unit: ev.target.value as "rs" | "pct", extra: undefined })}
-                              className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-12 rounded-lg border border-line bg-transparent px-1 text-xs font-bold text-plum cursor-pointer"
-                              aria-label="Extra day charge unit"
-                            >
-                              <option value="rs">₹</option>
-                              <option value="pct">%</option>
-                            </select>
-                          </div>
-                        </label>
-                      </div>
-                      <div className="grid grid-cols-2 items-end gap-2">
-                        <label className={lbl}>Security deposit (₹, refundable)
-                          <input
-                            type="number" min={0} inputMode="numeric"
-                            value={depositEdits[it.garmentId] ?? String(it.deposit)}
-                            onChange={(ev) => setDepositEdits((d) => ({ ...d, [it.garmentId]: ev.target.value }))}
-                            className={box}
-                            aria-label={`Security deposit for ${it.garmentId}`}
-                          />
-                        </label>
-                        <div className="pb-2.5 text-[11px] text-ink-soft">
-                          {it.deposit !== it.listedDeposit
-                            ? `Inventory deposit is ${formatINR(it.listedDeposit)}. Changed for this booking.`
-                            : "Same as in Inventory. Given back after the costume is returned."}
-                        </div>
-                      </div>
-                      <div className="flex items-center justify-between gap-2 text-[11px] text-ink-soft">
-                        <span>
-                          {formatINR(it.baseRent)} is the rent for the first {it.includedDays} day{it.includedDays === 1 ? "" : "s"}.
-                          {it.extraDays > 0
-                            ? ` Then ${formatINR(it.extraPerDay)} for each extra day: ${it.extraDays} extra day${it.extraDays === 1 ? "" : "s"} × ${formatINR(it.extraPerDay)} = ${formatINR(it.extraDays * it.extraPerDay)}.`
-                            : ` This booking is ${quote.days} day${quote.days === 1 ? "" : "s"}, so there is no extra day charge.`}
-                        </span>
-                          {changed && (
-                            <button type="button" onClick={() => { setPlanEdits((r) => { const n = { ...r }; delete n[it.garmentId]; return n; }); setDepositEdits((r) => { const n = { ...r }; delete n[it.garmentId]; return n; }); }} className="min-h-11 px-2 font-semibold text-plum hover:underline cursor-pointer shrink-0">
-                              Reset
-                            </button>
-                          )}
-                      </div>
-                    </div>
-                  );
-                })}
-                <div className="text-[11px] text-ink-soft">Standard rent would be {formatINR(quote.standardRentTotal)}. Change any box for this booking only (discount, special price, long rental).</div>
-              </div>
-              {(() => {
-                const rentSum = quote.items.reduce((t, i) => t + i.baseRent, 0);
-                const extraSum = quote.items.reduce((t, i) => t + i.extraDays * i.extraPerDay, 0);
-                const covered = Array.from(new Set(quote.items.map((i) => Math.min(i.includedDays, quote.days))));
-                const extraCounts = Array.from(new Set(quote.items.filter((i) => i.extraDays > 0).map((i) => i.extraDays)));
-                const rentLabel = covered.length === 1 ? `Rent (${covered[0]} day${covered[0] === 1 ? "" : "s"})` : "Rent";
-                const extraLabel = extraCounts.length === 1 ? `Extra charge (${extraCounts[0]} extra day${extraCounts[0] === 1 ? "" : "s"})` : "Extra charge (extra days)";
-                const row = "flex justify-between text-ink-soft";
-                const val = "font-mono font-semibold text-ink";
-                return (
-                  <>
-                    <div className={row}><span>{rentLabel}:</span><span className={val}>{formatINR(rentSum)}</span></div>
-                    {extraSum > 0 && <div className={row}><span>{extraLabel}:</span><span className={val}>{formatINR(extraSum)}</span></div>}
-                    {quote.dryCleanCharge > 0 && <div className={row}><span>Dry Clean Charge:</span><span className={val}>{formatINR(quote.dryCleanCharge)}</span></div>}
-                    {quote.transitCharge > 0 && <div className={row}><span>Transit / Delivery:</span><span className={val}>{formatINR(quote.transitCharge)}</span></div>}
+          ) : bill.days > 0 ? (
+            (() => {
+              const row = "flex justify-between gap-3 text-ink-soft";
+              const val = "font-mono font-semibold text-ink shrink-0";
+              const note = "text-[10px] text-mute";
+              const covers = Array.from(new Set(bill.items.map((i) => i.includedDays)));
+              const withExtra = bill.items.filter((i) => i.extraDays > 0);
+              return (
+                <div className="p-4 bg-ivory border border-line rounded-xl space-y-2 text-xs">
+                  <div className="text-[11px] font-bold uppercase text-ink-soft">Summary</div>
+                  <div>
+                    <div className={row}><span>Rent{!extraOn || covers.length !== 1 ? ` (${bill.days} day${bill.days === 1 ? "" : "s"})` : ` (first ${covers[0]} day${covers[0] === 1 ? "" : "s"})`}:</span><span className={val}>{formatINR(bill.rentSum)}</span></div>
+                    <div className={note}>{extraOn ? "Rent for the days it covers." : `Same rent for all ${bill.days} day${bill.days === 1 ? "" : "s"}.`}</div>
+                  </div>
+                  {extraOn && bill.extraSum > 0 && (
                     <div>
-                      <div className={row}><span>Security Deposit <b className="text-plum">(refundable)</b>:</span><span className={val}>{formatINR(quote.depositTotal)}</span></div>
-                      <div className="text-[10px] text-mute">Refundable. Given back after the costume is returned.</div>
+                      <div className={row}>
+                        <span>Extra charge{withExtra.length === 1 ? ` (${withExtra[0].extraDays} extra day${withExtra[0].extraDays === 1 ? "" : "s"} × ${formatINR(withExtra[0].extraPerDay)})` : ""}:</span>
+                        <span className={val}>{formatINR(bill.extraSum)}</span>
+                      </div>
+                      {withExtra.length > 1 && withExtra.map((i) => (
+                        <div key={i.id} className={note}>{i.id}: {i.extraDays} extra day{i.extraDays === 1 ? "" : "s"} × {formatINR(i.extraPerDay)} = {formatINR(i.extraTotal)}</div>
+                      ))}
                     </div>
-                  </>
-                );
-              })()}
-              <div className="pt-2 border-t border-line flex justify-between font-bold text-sm text-ink">
-                <span>Total:</span>
-                <span className="font-mono text-plum">{formatINR(quote.grandTotal)}</span>
-              </div>
-              <div className="flex justify-between text-emerald-800 [html[data-theme='dark']_&]:text-[#8FC0A3] font-semibold pt-1">
-                <span>Rent advance received:</span>
-                <span className="font-mono">− {formatINR(quote.advance)}</span>
-              </div>
-              {quote.depositReceived > 0 && (
-                <div className="flex justify-between text-emerald-800 [html[data-theme='dark']_&]:text-[#8FC0A3] font-semibold">
-                  <span>Security deposit received:</span>
-                  <span className="font-mono">− {formatINR(quote.depositReceived)}</span>
+                  )}
+                  {bill.depositTotal > 0 && (
+                    <div>
+                      <div className={row}><span>Security deposit <b className="text-plum">(refundable)</b>:</span><span className={val}>{formatINR(bill.depositTotal)}</span></div>
+                      <div className={note}>The customer&apos;s money. Given back after the costume is returned.</div>
+                    </div>
+                  )}
+                  <div className="pt-2 border-t border-line flex justify-between font-bold text-sm text-ink">
+                    <span>Total:</span>
+                    <span className="font-mono text-plum">{formatINR(bill.grandTotal)}</span>
+                  </div>
+                  {bill.advance > 0 && (
+                    <div className="flex justify-between text-emerald-800 [html[data-theme='dark']_&]:text-[#8FC0A3] font-semibold">
+                      <span>Rent advance received:</span>
+                      <span className="font-mono">− {formatINR(bill.advance)}</span>
+                    </div>
+                  )}
+                  {bill.depositReceived > 0 && (
+                    <div className="flex justify-between text-emerald-800 [html[data-theme='dark']_&]:text-[#8FC0A3] font-semibold">
+                      <span>Security deposit received:</span>
+                      <span className="font-mono">− {formatINR(bill.depositReceived)}</span>
+                    </div>
+                  )}
+                  <div className="due-banner p-2.5 rounded-lg mt-2">
+                    <div className="flex items-center justify-between font-bold">
+                      <span>Final amount to collect:</span>
+                      <span className="font-mono text-base">{formatINR(bill.balanceDue)}</span>
+                    </div>
+                    {bill.balanceDue > 0 && (
+                      <div className="text-[11px] mt-0.5 opacity-90">
+                        Of this: rent {formatINR(bill.rentDue)}{bill.depositDue > 0 ? ` + refundable deposit ${formatINR(bill.depositDue)}` : ""}.
+                      </div>
+                    )}
+                  </div>
                 </div>
-              )}
-              <div className="due-banner p-2.5 rounded-lg flex items-center justify-between font-bold mt-2">
-                <span>Final amount to collect:</span>
-                <span className="font-mono text-sm">{formatINR(quote.balanceDue)}</span>
-              </div>
-            </div>
+              );
+            })()
           ) : null}
 
           {submitError && (
@@ -1360,7 +1337,7 @@ function NewBookingWizardContent() {
             </button>
             <button
               onClick={handleSubmitBooking}
-              disabled={submitting || quoting || !quote || conflicts.length > 0}
+              disabled={submitting || !inSync || conflicts.length > 0}
               className="px-6 py-2.5 bg-plum hover:bg-plum-dark disabled:opacity-50 text-white font-bold rounded-xl text-xs shadow-xs flex items-center gap-2 min-h-11 cursor-pointer"
             >
               {submitting ? (
@@ -1397,7 +1374,7 @@ function NewBookingWizardContent() {
             </h2>
             <p className="text-xs text-mute max-w-md mx-auto">
               Garments locked in database for dates {formatDate(pickupDate)} to {formatDate(returnDueDate)}. Received now:{" "}
-              <strong className="text-ink">{formatINR((Number(advanceAmount) || 0) + (Number(depositReceived) || 0))}</strong> (rent advance {formatINR(advanceAmount)}{Number(depositReceived) > 0 ? `, security deposit ${formatINR(depositReceived)}` : ""}) recorded in payment ledger.
+              <strong className="text-ink">{formatINR(advanceAmount + depositReceived)}</strong> (rent advance {formatINR(advanceAmount)}{depositReceived > 0 ? `, security deposit ${formatINR(depositReceived)}` : ""}) recorded in payment ledger.
             </p>
           </div>
 
@@ -1425,10 +1402,10 @@ function NewBookingWizardContent() {
                 .join("\n") +
               `\n────────────────────\n\n` +
               `💰 *PAYMENT SUMMARY*\n` +
-              `• Total (rent + refundable deposit): ₹${quote?.grandTotal || 0}\n` +
+              `• Total (rent + refundable deposit): ₹${bill.grandTotal}\n` +
               `• ✅ *Rent Advance Received:* ₹${advanceAmount} (${paymentMode})\n` +
-              (Number(depositReceived) > 0 ? `• 🛡️ *Security Deposit Received (refundable):* ₹${depositReceived}\n` : ``) +
-              `• ⚠️ *Final Amount to Collect:* *₹${quote?.balanceDue || 0}*\n` +
+              (depositReceived > 0 ? `• 🛡️ *Security Deposit Received (refundable):* ₹${depositReceived}\n` : ``) +
+              `• ⚠️ *Final Amount to Collect:* *₹${bill.balanceDue}*\n` +
               `━━━━━━━━━━━━━━━━━━━━\n\n` +
               noRefundPolicyWhatsAppLines().join("\n") + `\n\n` +
               `🛡️ *STUDIO POLICY HIGHLIGHTS*\n` +

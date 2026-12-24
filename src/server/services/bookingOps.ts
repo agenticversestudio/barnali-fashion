@@ -4,7 +4,7 @@ import { db, tx, type Exec } from "../db";
 import { fail, isConflictError } from "../http";
 import { nextCounter, pad, todayIST } from "../ids";
 import { daysBetween, defaultPlan, quote, rentalDays, rentFromPlan, type RentPlan, type RentRules } from "../pricing";
-import { PAY_MODES, int, obj, reqDate, reqInt, reqOneOf, str, strArray } from "../validate";
+import { PAY_MODES, date as optDate, int, obj, reqDate, reqInt, reqOneOf, str, strArray } from "../validate";
 import { parseCustomer, upsertCustomer } from "./customers";
 import { conflictError, findConflicts, getBookingDto, getRentRules } from "./bookings";
 import { closedOn } from "./cash";
@@ -161,6 +161,10 @@ export async function createBooking(user: SessionUser, b: Record<string, unknown
   const depReceived = int(b, "depositReceived", { optional: true, max: 10_000_000 }) ?? 0;
   const notes = str(b, "notes", { optional: true, max: 1000 }) ?? null;
   const today = todayIST();
+  // memo only: the day the customer handed the money over (e.g. paid on phone/cash a few days ago). Never used in any calculation; paid_on stays today.
+  const receivedOn = optDate(b, "receivedOn", true);
+  if (receivedOn && receivedOn > today) fail("VALIDATION", "The 'received on' date cannot be in the future.", { field: "receivedOn" });
+  const onTxt = receivedOn && receivedOn !== today ? `, received on ${receivedOn}` : "";
   if (cart.pickupDate < today) fail("VALIDATION", "The pickup date cannot be in the past.", { field: "pickupDate" });
 
   let id: string;
@@ -202,12 +206,12 @@ export async function createBooking(user: SessionUser, b: Record<string, unknown
       if (advAmount > 0)
         await x.execute({
           sql: "INSERT INTO payments(booking_id,kind,amount,mode,paid_on,note,recorded_by) VALUES (?,?,?,?,?,?,?)",
-          args: [bookingId, "ADVANCE", advAmount, advMode, today, "Advance at booking", user.id],
+          args: [bookingId, "ADVANCE", advAmount, advMode, today, `Advance at booking${onTxt}`, user.id],
         });
       if (depReceived > 0)
         await x.execute({
           sql: "INSERT INTO payments(booking_id,kind,amount,mode,paid_on,note,recorded_by) VALUES (?,?,?,?,?,?,?)",
-          args: [bookingId, "DEPOSIT", depReceived, advMode, today, "Security deposit at booking", user.id],
+          args: [bookingId, "DEPOSIT", depReceived, advMode, today, `Security deposit at booking${onTxt}`, user.id],
         });
       return bookingId;
     });

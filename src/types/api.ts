@@ -162,6 +162,8 @@ export interface CreateBookingRequest {
   rentPlans?: Record<string, RentPlanInput>;
   /** security deposit per costume for this booking, and the part of it received now (same payment mode as the advance) */
   deposits?: Record<string, number>; depositReceived?: number;
+  /** memo only (YYYY-MM-DD, not in the future): the day the customer handed the money over. Does not affect any amount or report. */
+  receivedOn?: string;
 }
 
 export interface PaymentDto {

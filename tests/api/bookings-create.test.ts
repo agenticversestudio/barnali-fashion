@@ -355,4 +355,19 @@ describe("extra-day charge as a percent of the rent", () => {
     const au = JSON.parse(String((await db().execute({ sql: "SELECT after FROM audit_log WHERE action='booking.cancel' AND entity_id=?", args: [id] })).rows[0].after));
     expect(au).toMatchObject({ depositReturned: 2000, advanceKept: 500 });
   });
+  it("'received on' date is only a note: stored in the payment note, never changes paid_on or any amount; future date refused", async () => {
+    const mkOn = (receivedOn: string | undefined, phone: string, day: string) =>
+      H("POST", createB, "/api/v1/bookings", {
+        cookie: S,
+        body: body({ customer: { name: "Zt Memo", phone }, pickupDate: day, returnDueDate: day, eventDate: day, advance: { amount: 700, mode: "UPI" }, ...(receivedOn ? { receivedOn } : {}) }),
+      });
+    const past = await mkOn("2026-01-05", "7999000081", "2028-02-10");
+    expect(past.status).toBe(201);
+    const pay = past.data.booking.payments[0];
+    expect(pay.note).toContain("received on 2026-01-05");
+    expect(pay.paidOn).not.toBe("2026-01-05"); // cash closing and reports still use the day it was entered
+    expect(past.data.booking.amountPaid).toBe(700);
+    expect((await mkOn("2999-01-01", "7999000082", "2028-02-12")).status).toBe(400);
+    expect((await mkOn(undefined, "7999000083", "2028-02-14")).data.booking.payments[0].note).toBe("Advance at booking");
+  });
 });
