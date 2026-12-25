@@ -84,6 +84,11 @@
     --danger-fg: #be123c;
     --danger-border: #fecdd3;
 
+    /* Unified Handover / Payment / Print Invoice Semantic Token */
+    --color-handover: #059669;
+    --color-handover-hover: #047857;
+    --color-handover-fg: #ffffff;
+
     /* Typography */
     --font-body: var(--font-sans);
     --font-num: var(--font-sans);
@@ -137,10 +142,19 @@
     --danger-bg: rgba(244, 63, 94, 0.14);
     --danger-fg: #fda4af;
     --danger-border: rgba(251, 113, 133, 0.3);
+
+    --color-handover: #10b981;
+    --color-handover-hover: #34d399;
+    --color-handover-fg: #052e16;
   }
 
   html {
     -webkit-text-size-adjust: 100%;
+    color-scheme: light;
+  }
+
+  html[data-theme="dark"] {
+    color-scheme: dark;
   }
 
   :focus-visible {
@@ -165,9 +179,9 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-/* Unified Daylight Select & Dropdown Styling */
+/* Unified Select, Dropdown & Date Picker Styling (Light & Dark/Night) */
 select {
-  color-scheme: light;
+  color-scheme: inherit;
   background-color: var(--bg-subtle);
   color: var(--text-primary);
   border: 1px solid var(--border-default);
@@ -179,12 +193,35 @@ select:hover:not(:disabled) {
 select:focus {
   background-color: var(--bg-surface);
   border-color: var(--accent-primary);
-  box-shadow: 0 0 0 3px rgba(11, 92, 255, 0.25);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.22);
   outline: none;
 }
 select option {
   background-color: #ffffff;
   color: #0f172a;
+}
+html[data-theme="dark"] select option {
+  background-color: #131a26;
+  color: #f1f5f9;
+}
+input[type="date"],
+input[type="time"],
+input[type="datetime-local"] {
+  color-scheme: inherit;
+}
+
+.btn-handover {
+  background-color: var(--color-handover);
+  color: var(--color-handover-fg);
+  font-weight: 600;
+  transition: background-color 150ms ease, transform 150ms ease;
+}
+.btn-handover:hover:not(:disabled) {
+  background-color: var(--color-handover-hover);
+}
+.btn-handover:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 html[data-theme="dark"] body {

@@ -114,12 +114,12 @@ export function AddPaymentModal({
   };
 
   return (
-    <div className="fixed inset-0 bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in">
-      <div className="bg-white rounded-3xl max-w-md w-full p-6 border border-line shadow-2xl space-y-4">
-        {/* Header */}
-        <div className="flex items-center justify-between pb-3 border-b border-stone-100">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-black/50 backdrop-blur-xs animate-in fade-in">
+      <div className="bg-surface rounded-2xl max-w-md w-full border border-line shadow-2xl flex flex-col max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-3rem)] overflow-hidden">
+        {/* Pinned Header */}
+        <div className="shrink-0 flex items-center justify-between p-4 sm:p-5 border-b border-line">
           <div>
-            <span className="font-mono text-xs text-plum font-bold">
+            <span className="num text-xs text-accent font-bold">
               {booking.id}
             </span>
             <h3 className="section-title text-lg">
@@ -133,29 +133,31 @@ export function AddPaymentModal({
           <button
             type="button"
             onClick={onClose}
-            className="text-stone-400 hover:text-stone-600 cursor-pointer"
+            aria-label="Close modal"
+            className="p-1.5 rounded-lg text-mute hover:text-ink hover:bg-subtle cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {error && (
-          <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-xs flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 shrink-0" />
-            <span>{error}</span>
-          </div>
-        )}
+        <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0 text-xs">
+          <div className="overflow-y-auto flex-1 p-4 sm:p-5 space-y-4">
+            {error && (
+              <div className="p-3 bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 rounded-xl text-rose-700 dark:text-rose-200 text-xs flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>{error}</span>
+              </div>
+            )}
 
-        <form onSubmit={handleSubmit} className="space-y-4 text-xs">
-          {/* Booking Summary Box */}
-          <div className="p-3 bg-stone-50 rounded-xl space-y-1 text-stone-700">
-            <div>
-              Customer: <strong className="text-stone-900">{booking.customer.name}</strong> ({booking.customer.phone})
-            </div>
-            <div>
-              Status: <strong className="font-mono text-plum">{booking.status}</strong>
-            </div>
-            <div className="pt-1 flex items-center justify-between border-t border-stone-200 text-stone-900 font-semibold">
+            {/* Booking Summary Box */}
+            <div className="p-3 bg-subtle border border-line rounded-xl space-y-1 text-ink-soft">
+              <div>
+                Customer: <strong className="text-ink">{booking.customer.name}</strong> ({booking.customer.phone})
+              </div>
+              <div>
+                Status: <strong className="num text-accent">{booking.status}</strong>
+              </div>
+              <div className="pt-1 flex items-center justify-between border-t border-line text-ink font-semibold">
               <span>
                 {isRefund
                   ? "Pending Deposit Refund to Customer:"
@@ -278,33 +280,34 @@ export function AddPaymentModal({
                   ? "e.g. Deposit refunded to customer via UPI"
                   : "e.g. Received by counter manager, settled in full"
               }
-              className="w-full p-2.5 bg-ivory border border-line rounded-xl font-medium"
+              className="w-full p-2.5 bg-subtle border border-line rounded-xl font-medium text-ink"
             />
           </div>
+          </div>
 
-          {/* Action Buttons */}
-          <div className="flex items-center gap-3 pt-3 border-t border-stone-100">
+          {/* Pinned Footer */}
+          <div className="shrink-0 flex items-center gap-3 p-4 sm:p-5 border-t border-line bg-surface">
             <button
               type="button"
               onClick={onClose}
               disabled={submitting}
-              className="flex-1 py-2.5 rounded-xl border border-stone-200 text-stone-700 font-semibold text-xs hover:bg-stone-50 cursor-pointer"
+              className="flex-1 py-2.5 rounded-xl border border-line text-ink-soft font-semibold text-xs hover:bg-subtle cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting || amount <= 0}
-              className={`flex-1 py-2.5 text-white font-bold rounded-xl text-xs shadow-xs flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 ${
+              className={`flex-1 py-2.5 font-semibold rounded-xl text-xs shadow-xs flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 ${
                 isRefund
-                  ? "bg-amber-700 hover:bg-amber-800"
-                  : "bg-emerald-600 hover:bg-emerald-700"
+                  ? "bg-amber-700 hover:bg-amber-800 text-white"
+                  : "btn-handover"
               }`}
             >
               {submitting ? (
-                <Loader2 className="w-4 h-4 animate-spin text-white" />
+                <Loader2 className="w-4 h-4 animate-spin" />
               ) : (
-                <CheckCircle2 className="w-4 h-4 text-white" />
+                <CheckCircle2 className="w-4 h-4" />
               )}
               <span>{isRefund ? "Pay Deposit Refund" : "Record Payment"}</span>
             </button>

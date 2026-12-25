@@ -67,8 +67,8 @@ export function EditGarmentModal({ garment, isAdmin, onClose, onSaved }: {
   };
 
   return (
-    <div className="fixed inset-0 bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-      <div className="bg-surface rounded-3xl max-w-lg w-full p-5 sm:p-6 border border-line shadow-2xl max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] z-50">
+      <div className="bg-surface rounded-2xl max-w-lg w-full p-5 sm:p-6 border border-line shadow-2xl max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-3rem)] overflow-y-auto">
         <div className="flex items-center justify-between pb-3 mb-3 border-b border-line-soft">
           <div>
             <h3 className="font-display font-semibold text-ink text-base">Edit Costume Details</h3>

@@ -611,8 +611,8 @@ function CustomersContent() {
 
       {/* Customer Detail Bottom Sheet / Modal */}
       {selectedCustomer && (
-        <div className="fixed inset-0 bg-ink/50 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 border border-line shadow-2xl space-y-4">
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] z-50 animate-in fade-in">
+          <div className="bg-surface rounded-2xl max-w-md w-full p-5 border border-line shadow-2xl space-y-4 max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-3rem)] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-line">
               <div>
                 <span className="num text-xs text-plum font-bold">
@@ -727,8 +727,8 @@ function CustomersContent() {
 
       {/* Add New Customer Modal */}
       {showAddModal && (
-        <div className="fixed inset-0 bg-ink/50 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 border border-line shadow-2xl space-y-4">
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] z-50 animate-in fade-in">
+          <div className="bg-surface rounded-2xl max-w-md w-full p-5 border border-line shadow-2xl space-y-4 max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-3rem)] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-line">
               <div>
                 <h3 className="font-display font-semibold text-ink text-base">{editId ? "Edit Customer" : "Register New Customer"}</h3>

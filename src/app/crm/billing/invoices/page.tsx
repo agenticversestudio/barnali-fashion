@@ -182,7 +182,7 @@ function InvoiceContent() {
 
           <button
             onClick={() => window.print()}
-            className="bg-gold hover:bg-gold-dark text-ink font-bold text-xs px-4 min-h-10 rounded-xl shadow-xs flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="btn-handover text-xs px-4 min-h-10 rounded-xl shadow-xs flex items-center gap-1.5 cursor-pointer"
           >
             <Printer className="w-4 h-4" />
             <span>Print Invoice</span>
@@ -191,7 +191,7 @@ function InvoiceContent() {
       </div>
 
       {/* Select booking dropdown (Hidden during print) */}
-      <div className="no-print bg-white p-3 rounded-2xl border border-line-soft flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 text-xs">
+      <div className="no-print surface p-3 rounded-2xl flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 text-xs">
         <span className="font-bold text-ink-soft">Select Booking:</span>
         <select
           value={selectedBooking.id}

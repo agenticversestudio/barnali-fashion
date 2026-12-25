@@ -568,7 +568,7 @@ function BookingsContent() {
               setPaymentModalBooking(b);
               setPaymentModalKind("BALANCE");
             }}
-            className={`${pad} rounded-lg font-medium border border-line bg-surface hover:bg-subtle-hover text-ink transition-colors cursor-pointer whitespace-nowrap shrink-0`}
+            className={`${pad} rounded-lg btn-handover shadow-xs cursor-pointer whitespace-nowrap shrink-0`}
           >
             {compact ? "Pay" : "Add Payment"}
           </button>
@@ -609,7 +609,7 @@ function BookingsContent() {
               setHandoverCondition("");
               setHandoverPayMode("CASH");
             }}
-            className={`${pad} rounded-lg font-semibold bg-accent hover:bg-accent-hover text-accent-fg shadow-xs transition-colors cursor-pointer whitespace-nowrap shrink-0`}
+            className={`${pad} rounded-lg btn-handover shadow-xs cursor-pointer whitespace-nowrap shrink-0`}
           >
             Handover
           </button>
@@ -628,7 +628,7 @@ function BookingsContent() {
               setNextAction("AVAILABLE");
               setRefundPayMode("CASH");
             }}
-            className={`${pad} rounded-lg font-semibold bg-accent hover:bg-accent-hover text-accent-fg shadow-xs transition-colors cursor-pointer whitespace-nowrap shrink-0`}
+            className={`${pad} rounded-lg btn-handover shadow-xs cursor-pointer whitespace-nowrap shrink-0`}
           >
             Return
           </button>
@@ -1031,8 +1031,8 @@ function BookingsContent() {
 
       {/* HANDOVER / PICKUP MODAL */}
       {handoverBooking && (
-        <div className="fixed inset-0 bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 border border-line shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] z-50 animate-in fade-in">
+          <div className="bg-surface rounded-2xl max-w-md w-full p-5 border border-line shadow-2xl space-y-4 max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-3rem)] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-stone-100">
               <div>
                 <span className="num text-xs text-plum font-bold">
@@ -1131,8 +1131,8 @@ function BookingsContent() {
 
       {/* RETURN & SETTLEMENT MODAL */}
       {returnBooking && (
-        <div className="fixed inset-0 bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 border border-line shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] z-50 animate-in fade-in">
+          <div className="bg-surface rounded-2xl max-w-lg w-full p-5 border border-line shadow-2xl space-y-4 max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-3rem)] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-stone-100">
               <div>
                 <span className="num text-xs text-plum font-bold">
@@ -1338,8 +1338,8 @@ function BookingsContent() {
 
       {/* ORDER DETAILS MODAL */}
       {selectedOrder && (
-        <div className="fixed inset-0 bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 border border-line shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] z-50 animate-in fade-in">
+          <div className="bg-surface rounded-2xl max-w-lg w-full p-5 border border-line shadow-2xl space-y-4 max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-3rem)] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-stone-100">
               <div>
                 <span className="num text-xs text-plum font-bold">
@@ -1411,7 +1411,7 @@ function BookingsContent() {
                         setPaymentModalBooking(selectedOrder);
                         setPaymentModalKind("BALANCE");
                       }}
-                      className="w-full min-h-11 bg-amber-600 hover:bg-amber-700 text-white rounded-xl font-bold text-xs shadow-xs cursor-pointer"
+                      className="w-full min-h-11 btn-handover rounded-xl text-xs shadow-xs cursor-pointer"
                     >
                       Add Payment
                     </button>
@@ -1559,7 +1559,7 @@ function BookingsContent() {
                 </a>
                 <Link
                   href={`/crm/billing/invoices?bookingId=${selectedOrder.id}`}
-                  className="px-4 min-h-11 inline-flex items-center bg-stone-900 hover:bg-stone-800 text-white font-semibold rounded-xl text-xs"
+                  className="px-4 min-h-11 inline-flex items-center btn-handover rounded-xl text-xs shadow-xs"
                 >
                   Print Invoice
                 </Link>
@@ -1570,8 +1570,8 @@ function BookingsContent() {
       )}
       {/* CANCEL MODAL (admin) */}
       {cancelOrder && (
-        <div className="fixed inset-0 bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-4 z-[60] animate-in fade-in">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 border border-line shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] z-[60] animate-in fade-in">
+          <div className="bg-surface rounded-2xl max-w-md w-full p-5 border border-line shadow-2xl space-y-4 max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-3rem)] overflow-y-auto">
             <div>
               <span className="num text-xs text-plum font-bold">{cancelOrder.id}</span>
               <h3 className="section-title text-lg">Cancel booking</h3>
@@ -1648,8 +1648,8 @@ function BookingsContent() {
 
       {/* RESCHEDULE MODAL (admin) */}
       {editOrder && (
-        <div className="fixed inset-0 bg-stone-900/50 flex items-center justify-center p-4 z-[60]">
-          <div className="modal-solid bg-surface rounded-3xl max-w-md w-full p-5 border border-line shadow-2xl space-y-3 text-xs max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] z-[60]">
+          <div className="modal-solid bg-surface rounded-2xl max-w-md w-full p-5 border border-line shadow-2xl space-y-3 text-xs max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-3rem)] overflow-y-auto">
             <h3 className="font-display font-semibold text-ink text-base">Edit booking details</h3>
             <p className="text-[11px] text-ink-soft">{editOrder.id} · to change pickup / return dates use Reschedule.</p>
             <label className="block font-bold text-ink-soft uppercase text-[11px]">Event name
@@ -1730,8 +1730,8 @@ function BookingsContent() {
       )}
 
       {rescheduleOrder && (
-        <div className="fixed inset-0 bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-4 z-[60] animate-in fade-in">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 border border-line shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] z-[60] animate-in fade-in">
+          <div className="bg-surface rounded-2xl max-w-md w-full p-5 border border-line shadow-2xl space-y-4 max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-3rem)] overflow-y-auto">
             <div>
               <span className="num text-xs text-plum font-bold">{rescheduleOrder.id}</span>
               <h3 className="section-title text-lg">Reschedule booking</h3>

@@ -401,12 +401,12 @@ function PickupOperationsContent() {
                     <button
                       onClick={handleIssueGarments}
                       disabled={submitting}
-                      className="bg-plum hover:bg-plum-dark disabled:opacity-50 text-white font-bold px-5 min-h-10 rounded-xl shadow-xs transition-colors flex items-center gap-2 cursor-pointer"
+                      className="btn-handover disabled:opacity-50 px-5 min-h-10 rounded-xl shadow-xs flex items-center gap-2 cursor-pointer"
                     >
                       {submitting ? (
-                        <Loader2 className="w-4 h-4 animate-spin text-gold-light" />
+                        <Loader2 className="w-4 h-4 animate-spin" />
                       ) : (
-                        <CheckCircle2 className="w-4 h-4 text-gold-light" />
+                        <CheckCircle2 className="w-4 h-4" />
                       )}
                       <span>Confirm Pickup</span>
                     </button>

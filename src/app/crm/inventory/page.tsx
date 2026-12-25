@@ -794,8 +794,8 @@ function InventoryContent() {
 
       {/* Quick Edit Rack Modal */}
       {editingRackGarment && (
-        <div className="fixed inset-0 bg-stone-900/40 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in">
-          <div className="bg-white rounded-2xl max-w-sm w-full p-5 border border-line shadow-xl space-y-4">
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] z-50 animate-in fade-in">
+          <div className="bg-surface rounded-2xl max-w-sm w-full p-5 border border-line shadow-xl space-y-4 max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-3rem)] overflow-y-auto">
             <div className="flex items-center justify-between pb-2 border-b border-stone-100">
               <div>
                 <h3 className="font-bold text-stone-900 text-sm">Update Godown Rack</h3>
@@ -864,8 +864,8 @@ function InventoryContent() {
 
       {/* Add New Costume Modal */}
       {showAddModal && (
-        <div className="fixed inset-0 bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in">
-          <div className="bg-surface rounded-3xl max-w-lg w-full p-5 sm:p-6 border border-line shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] z-50 animate-in fade-in">
+          <div className="bg-surface rounded-2xl max-w-lg w-full p-5 sm:p-6 border border-line shadow-2xl space-y-4 max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-3rem)] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-line-soft">
               <div>
                 <h3 className="font-display font-semibold text-ink text-base">Add New Rental Costume</h3>
