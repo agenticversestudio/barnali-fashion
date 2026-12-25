@@ -584,7 +584,7 @@ function NewBookingWizardContent() {
   }, [pickupDate, returnDueDate]);
 
   return (
-    <div className="max-w-7xl mx-auto space-y-3 px-1 sm:px-2 pb-24 xl:pb-10">
+    <div className="w-full space-y-2.5 px-1 sm:px-2 pb-24 lg:pb-4">
       {/* Slim Unified Wizard Top Bar (<=56px) */}
       <div className="surface px-3 py-2 min-h-[52px] flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
@@ -872,10 +872,10 @@ function NewBookingWizardContent() {
 
                       {!isCollapsed && (
                         <div
-                          className={`grid grid-cols-2 gap-2.5 sm:gap-3 ${
+                          className={`grid grid-cols-2 ${
                             sidebarCollapsed
-                              ? "md:grid-cols-[repeat(auto-fill,minmax(168px,1fr))]"
-                              : "md:grid-cols-[repeat(auto-fill,minmax(175px,1fr))] lg:grid-cols-[repeat(auto-fill,minmax(196px,1fr))] 2xl:grid-cols-[repeat(auto-fill,minmax(168px,1fr))]"
+                              ? "md:grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-2.5"
+                              : "md:grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-3"
                           }`}
                         >
                           {shownItems.map((g) => {
@@ -891,8 +891,8 @@ function NewBookingWizardContent() {
                                     : "border-line hover:border-accent/40"
                                 }`}
                               >
-                                {/* 4:5 Portrait Catalogue Media */}
-                                <div className="aspect-[4/5] relative overflow-hidden bg-subtle">
+                                {/* 3:4 Compact Portrait Catalogue Media */}
+                                <div className="aspect-[3/4] relative overflow-hidden bg-subtle">
                                   <CostumeThumb
                                     src={g.mainPhotoUrl}
                                     alt={g.name}
@@ -968,32 +968,32 @@ function NewBookingWizardContent() {
             )}
           </div>
 
-          {/* Tablet & Desktop (>=1024px) Pinned Selected Outfits Side Box (no duplicate Rental Window, no Quick-Add) */}
-          <aside className="hidden lg:flex flex-col w-72 xl:w-[320px] shrink-0 self-start max-h-full overflow-y-auto surface p-4 space-y-3">
+          {/* Tablet & Desktop (>=1024px) Compact Pinned Selected Outfits Side Box */}
+          <aside className="hidden lg:flex flex-col w-[260px] xl:w-[276px] shrink-0 self-start sticky top-3 max-h-[calc(100dvh-5.5rem)] overflow-y-auto surface p-3.5 space-y-2.5">
             <div className="flex items-center justify-between border-b border-line-soft pb-2">
-              <h2 className="text-sm font-semibold text-ink">Selected Outfits</h2>
-              <span className="num text-xs font-semibold bg-accent-soft text-accent px-2 py-0.5 rounded-full">
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-ink">Selected Outfits</h2>
+              <span className="num text-[11px] font-semibold bg-accent-soft text-accent px-2 py-0.5 rounded-full">
                 {selectedGarmentIds.length}
               </span>
             </div>
 
             {selectedCostumes.length === 0 ? (
-              <div className="py-5 text-center">
+              <div className="py-4 text-center">
                 <p className="text-xs font-medium text-ink-soft">No outfits selected yet</p>
               </div>
             ) : (
-              <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
+              <div className="space-y-1.5 max-h-64 overflow-y-auto pr-0.5">
                 {selectedCostumes.map((g) => {
                   const { sku } = parseSkuAndRack(g.id, g.rack, g.shelf);
                   return (
-                    <div key={g.id} className="flex items-center gap-2.5 p-2 rounded-lg bg-subtle border border-line text-xs">
-                      <div className="w-9 h-11 rounded-md overflow-hidden bg-surface shrink-0 relative border border-line">
+                    <div key={g.id} className="flex items-center gap-2 p-1.5 rounded-lg bg-subtle border border-line text-xs">
+                      <div className="w-8 h-10 rounded overflow-hidden bg-surface shrink-0 relative border border-line">
                         <CostumeThumb src={g.mainPhotoUrl} alt={g.name} code={sku} className="absolute inset-0" />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <div className="font-semibold text-ink truncate">{g.name}</div>
-                        <div className="num text-[11px] text-mute">
-                          {sku} · Rent {formatINR(g.rentalPrice)} · Dep {formatINR(g.securityDeposit)}
+                        <div className="font-medium text-ink truncate text-[11.5px]">{g.name}</div>
+                        <div className="num text-[11px] font-semibold text-ink-soft">
+                          {formatINR(g.rentalPrice)}
                         </div>
                       </div>
                       <button
@@ -1010,7 +1010,7 @@ function NewBookingWizardContent() {
               </div>
             )}
 
-            <div className="pt-2.5 border-t border-line-soft space-y-1.5 text-xs">
+            <div className="pt-2 border-t border-line-soft space-y-1 text-xs">
               <div className="flex justify-between">
                 <span className="text-ink-soft">Base Rent</span>
                 <span className="num font-bold text-ink">{formatINR(totalBaseRent)}</span>
@@ -1024,7 +1024,7 @@ function NewBookingWizardContent() {
             <button
               type="button"
               onClick={() => goToStep(2)}
-              className="w-full py-2.5 px-4 bg-accent hover:bg-accent-hover text-accent-fg font-semibold rounded-xl text-xs shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full py-2 px-3 bg-accent hover:bg-accent-hover text-accent-fg font-semibold rounded-lg text-xs shadow-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <span>Next: Client</span>
               <ArrowRight className="w-3.5 h-3.5" />
