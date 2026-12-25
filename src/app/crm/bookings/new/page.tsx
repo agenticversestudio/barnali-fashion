@@ -48,6 +48,98 @@ function parseSkuAndRack(rawId: string, rawRack?: string, rawShelf?: string) {
   return { sku: sku || rawId, rackLabel };
 }
 
+function WizardActionDock({
+  step,
+  selectedCount,
+  selectedChips,
+  onRemoveChip,
+  summaryText,
+  nextLabel,
+  nextDisabled,
+  submitting,
+  onBack,
+  onNext,
+}: {
+  step: number;
+  selectedCount: number;
+  selectedChips: { id: string; sku: string; name: string }[];
+  onRemoveChip: (id: string) => void;
+  summaryText: string;
+  nextLabel: string;
+  nextDisabled: boolean;
+  submitting: boolean;
+  onBack: () => void;
+  onNext: () => void;
+}) {
+  return (
+    <div
+      className="fixed bottom-16 md:bottom-0 left-0 lg:left-(--sidebar-w) right-0 z-40 border-t border-line bg-surface/95 backdrop-blur-md px-3.5 py-2.5 shadow-lg"
+      style={{ paddingBottom: "max(0.625rem, env(safe-area-inset-bottom))" }}
+    >
+      <div className="w-full flex items-center justify-between gap-2 sm:gap-3">
+        {/* Left: Persistent Back Button */}
+        <button
+          type="button"
+          onClick={onBack}
+          disabled={step <= 1 || submitting}
+          className="px-3.5 py-2 rounded-xl border border-line bg-subtle hover:bg-subtle-hover disabled:opacity-40 disabled:cursor-not-allowed text-ink-soft hover:text-ink text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" />
+          <span>Back</span>
+        </button>
+
+        {/* Center: Compact Readout / Selected Chips */}
+        <div className="flex items-center justify-center gap-2 min-w-0 flex-1 overflow-x-auto no-scrollbar">
+          {step === 1 && selectedChips.length > 0 && (
+            <div className="hidden md:flex items-center gap-1.5 shrink-0">
+              {selectedChips.map((chip) => (
+                <span
+                  key={chip.id}
+                  className="inline-flex items-center gap-1 pl-2 pr-1 py-0.5 rounded-full bg-subtle border border-line text-[11px] font-medium text-ink whitespace-nowrap"
+                >
+                  <span className="num font-semibold text-accent">{chip.sku}</span>
+                  <span className="max-w-[100px] truncate">{chip.name}</span>
+                  <button
+                    type="button"
+                    onClick={() => onRemoveChip(chip.id)}
+                    aria-label={`Remove ${chip.name}`}
+                    className="p-0.5 text-mute hover:text-rose-600 cursor-pointer"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                </span>
+              ))}
+            </div>
+          )}
+          <span className="num text-[11px] sm:text-xs font-medium text-ink-soft truncate text-center">
+            {step === 1 && selectedCount === 0 ? "Select outfits to continue" : summaryText}
+          </span>
+        </div>
+
+        {/* Right: Locked Primary CTA */}
+        <button
+          type="button"
+          onClick={onNext}
+          disabled={nextDisabled || submitting}
+          className="px-4 py-2 bg-accent hover:bg-accent-hover disabled:opacity-45 text-accent-fg font-semibold rounded-xl text-xs shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer shrink-0 min-w-[122px] justify-center"
+        >
+          {submitting ? (
+            <>
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              <span>Saving...</span>
+            </>
+          ) : (
+            <>
+              <span>{nextLabel}</span>
+              {step < 4 ? <ArrowRight className="w-3.5 h-3.5" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
+            </>
+          )}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function NewBookingWizardContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -584,7 +676,7 @@ function NewBookingWizardContent() {
   }, [pickupDate, returnDueDate]);
 
   return (
-    <div className="w-full space-y-2.5 px-1 sm:px-2 pb-24 lg:pb-4">
+    <div className="w-full space-y-2.5 px-1 sm:px-2 pb-32">
       {/* Slim Unified Wizard Top Bar (<=56px) */}
       <div className="surface px-3 py-2 min-h-[52px] flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
@@ -722,7 +814,7 @@ function NewBookingWizardContent() {
           STEP 1: CHOOSE OUTFITS — FULL-WIDTH 4–5 COL GRID + MERGED STICKY TOOLBAR
           ========================================================================= */}
       {step === 1 && (
-        <div className="space-y-3 pb-28">
+        <div className="space-y-3 pb-4">
           {/* Single Compact Sticky Toolbar: Search + Date Window + 4d + Available only flush on one row */}
           <div className="surface p-2.5 sticky top-0 z-20 space-y-2 shadow-xs">
             <div className="flex flex-wrap lg:flex-nowrap items-center gap-2">
@@ -975,60 +1067,6 @@ function NewBookingWizardContent() {
               </div>
             )}
           </div>
-
-          {/* Compact Non-Blocking Bottom Selection Dock (all breakpoints) */}
-          <div
-            className={`fixed bottom-16 md:bottom-0 left-0 lg:left-(--sidebar-w) right-0 z-30 border-t border-line bg-surface/95 backdrop-blur-md px-3.5 py-2 shadow-lg transition-all ${
-              selectedGarmentIds.length === 0 ? "lg:hidden" : ""
-            }`}
-          >
-            <div className="w-full flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2 min-w-0 flex-1 overflow-x-auto no-scrollbar">
-                {selectedCostumes.length === 0 ? (
-                  <span className="text-xs font-medium text-ink-soft">Select outfits to continue</span>
-                ) : (
-                  <>
-                    <div className="hidden sm:flex items-center gap-1.5 shrink-0">
-                      {selectedCostumes.map((g) => {
-                        const { sku } = parseSkuAndRack(g.id, g.rack, g.shelf);
-                        return (
-                          <span
-                            key={g.id}
-                            className="inline-flex items-center gap-1.5 pl-2 pr-1 py-1 rounded-full bg-subtle border border-line text-[11px] font-medium text-ink whitespace-nowrap"
-                          >
-                            <span className="num font-semibold text-accent">{sku}</span>
-                            <span className="max-w-[110px] truncate">{g.name}</span>
-                            <button
-                              type="button"
-                              onClick={() => toggleGarment(g.id)}
-                              aria-label={`Remove ${g.name}`}
-                              className="p-0.5 text-mute hover:text-rose-600 cursor-pointer"
-                            >
-                              <X className="w-3 h-3" />
-                            </button>
-                          </span>
-                        );
-                      })}
-                    </div>
-                    <div className="num text-xs text-ink-soft whitespace-nowrap shrink-0">
-                      <span className="sm:hidden font-semibold text-ink">{selectedCostumes.length} selected · </span>
-                      Rent <strong className="text-ink">{formatINR(totalBaseRent)}</strong> · Dep{" "}
-                      <strong className="text-ink-soft">{formatINR(totalBaseDeposit)}</strong>
-                    </div>
-                  </>
-                )}
-              </div>
-
-              <button
-                type="button"
-                onClick={() => goToStep(2)}
-                className="px-4 py-2 bg-accent hover:bg-accent-hover text-accent-fg font-semibold rounded-xl text-xs shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer shrink-0"
-              >
-                <span>Next: Client</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          </div>
         </div>
       )}
 
@@ -1038,7 +1076,7 @@ function NewBookingWizardContent() {
           - Contact & Address Form
           ========================================================================= */}
       {step === 2 && (
-        <div className="bg-white rounded-2xl border border-line p-4 sm:p-6 shadow-2xs space-y-5">
+        <div className="surface p-4 sm:p-6 space-y-5">
           <div className="border-b border-line-soft pb-3">
             <span className="eyebrow text-plum">STEP 2 OF 4</span>
             <h2 className="font-display font-bold text-ink text-base sm:text-lg">
@@ -1176,20 +1214,6 @@ function NewBookingWizardContent() {
             </div>
           </div>
 
-          <div className="flex justify-between pt-3 border-t border-line-soft">
-            <button
-              onClick={() => goToStep(1)}
-              className="px-5 py-2.5 rounded-xl border border-line hover:bg-ivory text-ink-soft text-xs font-semibold min-h-11 cursor-pointer"
-            >
-              &larr; Back to Costumes
-            </button>
-            <button
-              onClick={() => goToStep(3)}
-              className="px-6 py-2.5 bg-plum hover:bg-plum-dark text-white font-semibold rounded-xl text-xs shadow-xs min-h-11 cursor-pointer"
-            >
-              Next: Event &amp; Dates &rarr;
-            </button>
-          </div>
         </div>
       )}
 
@@ -1200,7 +1224,7 @@ function NewBookingWizardContent() {
           - Automated Conflict Check & Real-time Overlap Warnings
           ========================================================================= */}
       {step === 3 && (
-        <div className="bg-white rounded-2xl border border-line p-4 sm:p-6 shadow-2xs space-y-5">
+        <div className="surface p-4 sm:p-6 space-y-5">
           <div className="border-b border-line-soft pb-3">
             <span className="eyebrow text-plum">STEP 3 OF 4</span>
             <h2 className="font-display font-bold text-ink text-base sm:text-lg">
@@ -1289,21 +1313,6 @@ function NewBookingWizardContent() {
             </div>
           </div>
 
-          <div className="flex justify-between pt-3 border-t border-line-soft">
-            <button
-              onClick={() => goToStep(2)}
-              className="px-5 py-2.5 rounded-xl border border-line hover:bg-ivory text-ink-soft text-xs font-semibold min-h-11 cursor-pointer"
-            >
-              &larr; Back to Customer
-            </button>
-            <button
-              onClick={() => goToStep(4)}
-              disabled={conflicts.length > 0}
-              className="px-6 py-2.5 bg-plum hover:bg-plum-dark disabled:opacity-40 text-white font-semibold rounded-xl text-xs shadow-xs min-h-11 cursor-pointer"
-            >
-              Next: Billing &rarr;
-            </button>
-          </div>
         </div>
       )}
 
@@ -1315,7 +1324,7 @@ function NewBookingWizardContent() {
           - Submit Booking Button
           ========================================================================= */}
       {step === 4 && (
-        <div className="bg-white rounded-2xl border border-line p-4 sm:p-6 shadow-2xs space-y-5">
+        <div className="surface p-4 sm:p-6 space-y-5">
           <div className="border-b border-line-soft pb-3">
             <span className="eyebrow text-plum">STEP 4 OF 4</span>
             <h2 className="font-display font-bold text-ink text-base sm:text-lg">
@@ -1612,38 +1621,55 @@ function NewBookingWizardContent() {
           ) : null}
 
           {submitError && (
-            <div className="p-3.5 bg-red-50 border border-red-200 rounded-xl text-red-800 text-xs flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4 text-red-600 shrink-0" />
+            <div className="p-3.5 bg-red-50 dark:bg-rose-950/50 border border-red-200 dark:border-rose-800 rounded-xl text-red-800 dark:text-rose-200 text-xs flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 text-red-600 dark:text-rose-400 shrink-0" />
               <span>{submitError}</span>
             </div>
           )}
-
-          <div className="flex justify-between pt-3 border-t border-line-soft">
-            <button
-              onClick={() => goToStep(3)}
-              className="px-5 py-2.5 rounded-xl border border-line hover:bg-ivory text-ink-soft text-xs font-semibold min-h-11 cursor-pointer"
-            >
-              &larr; Back to Dates
-            </button>
-            <button
-              onClick={handleSubmitBooking}
-              disabled={submitting || !inSync || conflicts.length > 0}
-              className="px-6 py-2.5 bg-plum hover:bg-plum-dark disabled:opacity-50 text-white font-bold rounded-xl text-xs shadow-xs flex items-center gap-2 min-h-11 cursor-pointer"
-            >
-              {submitting ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin text-gold-light" />
-                  <span>Locking in Turso DB...</span>
-                </>
-              ) : (
-                <>
-                  <CheckCircle2 className="w-4 h-4" />
-                  <span>Confirm &amp; Create Booking</span>
-                </>
-              )}
-            </button>
-          </div>
         </div>
+      )}
+
+      {/* Persistent Bottom Action Dock across Steps 1–4 */}
+      {step >= 1 && step <= 4 && (
+        <WizardActionDock
+          step={step}
+          selectedCount={selectedCostumes.length}
+          selectedChips={selectedCostumes.map((g) => ({
+            id: g.id,
+            sku: parseSkuAndRack(g.id, g.rack, g.shelf).sku,
+            name: g.name,
+          }))}
+          onRemoveChip={(id) => toggleGarment(id)}
+          summaryText={
+            step === 1
+              ? `${selectedCostumes.length} selected · Rent ${formatINR(totalBaseRent)} · Dep ${formatINR(totalBaseDeposit)}`
+              : step === 4
+              ? `Step 4/4 · Collect ${formatINR(bill.balanceDue)}`
+              : `Step ${step}/4 · ${selectedCostumes.length} ${selectedCostumes.length === 1 ? "outfit" : "outfits"} · ${formatINR(totalBaseRent)}`
+          }
+          nextLabel={
+            step === 1
+              ? "Next: Client"
+              : step === 2
+              ? "Next: Dates"
+              : step === 3
+              ? "Next: Billing"
+              : "Confirm Booking"
+          }
+          nextDisabled={
+            step === 3
+              ? conflicts.length > 0
+              : step === 4
+              ? !inSync || conflicts.length > 0
+              : false
+          }
+          submitting={submitting}
+          onBack={() => goToStep(Math.max(1, step - 1))}
+          onNext={() => {
+            if (step < 4) goToStep(step + 1);
+            else handleSubmitBooking();
+          }}
+        />
       )}
 
       {/* =========================================================================
