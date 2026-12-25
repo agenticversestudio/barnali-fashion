@@ -162,7 +162,7 @@ export function CrmSidebar() {
   return (
     <aside
       className={cn(
-        "hidden lg:flex fixed top-0 bottom-0 left-0 h-screen bg-chrome backdrop-blur-md border-r border-line flex-col justify-between z-30 select-none overflow-x-hidden min-w-0 transition-[width] duration-200 ease-in-out w-(--sidebar-w)"
+        "hidden lg:flex fixed top-0 bottom-0 left-0 h-dvh bg-chrome backdrop-blur-md border-r border-line flex-col justify-between z-30 select-none overflow-x-hidden min-w-0 transition-[width] duration-200 ease-in-out w-(--sidebar-w)"
       )}
     >
       {/* 1. BRAND HEADER BLOCK */}
