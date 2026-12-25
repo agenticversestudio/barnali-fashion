@@ -1753,7 +1753,7 @@ function NewBookingWizardContent() {
                       setCopiedSlip(false);
                     }
                   }}
-                  className="inline-flex items-center gap-2 px-5 py-3 bg-white hover:bg-ivory border border-line text-ink font-bold rounded-xl text-xs shadow-xs transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-2 px-5 py-3 bg-surface hover:bg-subtle border border-line text-ink font-bold rounded-xl text-xs shadow-xs transition-colors cursor-pointer"
                 >
                   <Copy className="w-4 h-4 text-plum" />
                   <span>{copiedSlip ? "Copied to Clipboard! ✓" : "Copy Slip (for Desktop)"}</span>
@@ -1762,7 +1762,7 @@ function NewBookingWizardContent() {
             );
           })()}
 
-          <div className="flex items-center justify-center gap-3 pt-4 border-t border-line-soft">
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-4 border-t border-line-soft">
             <Link
               href={`/crm/billing/invoices?bookingId=${createdBookingId}`}
               className="px-4 py-2.5 rounded-xl border border-line hover:bg-ivory text-ink-soft hover:text-ink font-semibold text-xs"

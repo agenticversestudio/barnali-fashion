@@ -144,7 +144,7 @@ function InvoiceContent() {
 
         <div className="flex flex-wrap items-center gap-2">
           {/* Format Toggle */}
-          <div className="bg-white p-1 rounded-xl border border-line flex text-xs">
+          <div className="bg-surface p-1 rounded-xl border border-line flex text-xs">
             <button
               onClick={() => setPrintLayout("A4")}
               className={`px-3 py-1.5 rounded-lg font-bold transition-colors cursor-pointer ${
@@ -174,7 +174,7 @@ function InvoiceContent() {
           </a>
           <button
             onClick={copyText}
-            className="bg-white border border-line hover:bg-ivory text-ink-soft font-bold text-xs px-3 min-h-10 rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="bg-surface border border-line hover:bg-subtle text-ink-soft font-bold text-xs px-3 min-h-10 rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             <Copy className="w-4 h-4" />
             <span>{copied ? "Copied" : "Copy text"}</span>

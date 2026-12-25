@@ -1339,10 +1339,10 @@ function BookingsContent() {
       {/* ORDER DETAILS MODAL */}
       {selectedOrder && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] z-50 animate-in fade-in">
-          <div className="bg-surface rounded-2xl max-w-lg w-full p-5 border border-line shadow-2xl space-y-4 max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-3rem)] overflow-y-auto">
-            <div className="flex items-center justify-between pb-3 border-b border-stone-100">
+          <div className="bg-surface rounded-2xl max-w-lg w-full border border-line shadow-2xl flex flex-col max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-3rem)] overflow-hidden">
+            <div className="shrink-0 flex items-center justify-between px-5 py-4 border-b border-line">
               <div>
-                <span className="num text-xs text-plum font-bold">
+                <span className="num text-xs text-accent font-bold">
                   {selectedOrder.id}
                 </span>
                 <h3 className="section-title text-lg">
@@ -1351,13 +1351,13 @@ function BookingsContent() {
               </div>
               <button
                 onClick={closeDetails}
-                aria-label="Close" className="w-10 h-10 -mr-2 rounded-lg flex items-center justify-center text-mute hover:text-ink hover:bg-ivory-deep"
+                aria-label="Close" className="w-10 h-10 -mr-2 rounded-lg flex items-center justify-center text-mute hover:text-ink hover:bg-subtle cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="space-y-3 text-xs">
+            <div className="flex-1 overflow-y-auto p-5 space-y-3 text-xs">
               <div className="p-3 bg-stone-50 rounded-xl space-y-1">
                 <div>Client: <strong className="text-stone-900">{selectedOrder.customer.name}</strong></div>
                 <div>Phone: <strong className="num">+91 {selectedOrder.customer.phone}</strong></div>
@@ -1494,57 +1494,10 @@ function BookingsContent() {
               )}
             </div>
 
-            {isAdmin && selectedOrder.status !== "OUT_ON_RENT" && (
-              <div className="flex justify-end pt-2">
-                <button
-                  onClick={() => deleteBookingForever(selectedOrder)}
-                  className="px-3 min-h-11 text-rose-700 hover:bg-rose-50 border border-rose-200 font-semibold rounded-xl text-xs cursor-pointer"
-                >
-                  Delete permanently
-                </button>
-              </div>
-            )}
-            <div className="flex items-center justify-between pt-3 border-t border-stone-100">
-              {selectedOrder.status !== "CANCELLED" && (
-                <button
-                  onClick={() => openEditDetails(selectedOrder)}
-                  className="px-3 min-h-11 mr-2 bg-subtle hover:bg-subtle-hover text-ink-soft font-semibold rounded-xl text-xs cursor-pointer"
-                >
-                  Edit details
-                </button>
-              )}
-              {isAdmin && (selectedOrder.status === "CONFIRMED" || selectedOrder.status === "OUT_ON_RENT") && (
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => openReschedule(selectedOrder)}
-                    className="px-3 min-h-11 bg-amber-50 hover:bg-amber-100 text-amber-800 font-semibold rounded-xl text-xs flex items-center gap-1.5"
-                  >
-                    <Calendar className="w-3.5 h-3.5" />
-                    <span>Reschedule</span>
-                  </button>
-                  {selectedOrder.status === "OUT_ON_RENT" && (
-                    <button
-                      onClick={() => submitUndoPickup(selectedOrder)}
-                      disabled={undoBusy}
-                      className="px-3 min-h-11 bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold rounded-xl text-xs flex items-center gap-1.5 disabled:opacity-60"
-                    >
-                      <Ban className="w-3.5 h-3.5" />
-                      <span>{undoBusy ? "Undoing..." : "Undo Handover"}</span>
-                    </button>
-                  )}
-                  {selectedOrder.status === "CONFIRMED" && (
-                    <button
-                      onClick={() => openCancel(selectedOrder)}
-                      className="px-3 min-h-11 bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold rounded-xl text-xs flex items-center gap-1.5"
-                    >
-                      <Ban className="w-3.5 h-3.5" />
-                      <span>Cancel Booking</span>
-                    </button>
-                  )}
-                </div>
-              )}
-
-              <div className="ml-auto flex items-center gap-2">
+            {/* Pinned Responsive Footer Action Grid (zero horizontal overflow or clipping) */}
+            <div className="shrink-0 px-5 py-3.5 border-t border-line bg-surface space-y-2.5">
+              {/* Primary Action Row */}
+              <div className="grid grid-cols-2 gap-2">
                 <a
                   href={buildWhatsAppLink(
                     selectedOrder.customer.whatsapp || selectedOrder.customer.phone || "",
@@ -1552,18 +1505,70 @@ function BookingsContent() {
                   )}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-3 min-h-11 inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-xs transition-colors"
+                  className="min-h-10 px-3 inline-flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-xs transition-colors"
                 >
-                  <MessageCircle className="w-4 h-4" />
+                  <MessageCircle className="w-4 h-4 shrink-0" />
                   <span>WhatsApp Slip</span>
                 </a>
                 <Link
                   href={`/crm/billing/invoices?bookingId=${selectedOrder.id}`}
-                  className="px-4 min-h-11 inline-flex items-center btn-handover rounded-xl text-xs shadow-xs"
+                  className="min-h-10 px-3 inline-flex items-center justify-center btn-handover rounded-xl text-xs shadow-xs"
                 >
                   Print Invoice
                 </Link>
               </div>
+
+              {/* Management & Destructive Actions Row (clean wrap) */}
+              {(selectedOrder.status !== "CANCELLED" || isAdmin) && (
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  {selectedOrder.status !== "CANCELLED" && (
+                    <button
+                      onClick={() => openEditDetails(selectedOrder)}
+                      className="px-3 min-h-9 bg-subtle hover:bg-subtle-hover border border-line text-ink-soft hover:text-ink font-semibold rounded-lg text-xs cursor-pointer"
+                    >
+                      Edit details
+                    </button>
+                  )}
+                  {isAdmin && (selectedOrder.status === "CONFIRMED" || selectedOrder.status === "OUT_ON_RENT") && (
+                    <>
+                      <button
+                        onClick={() => openReschedule(selectedOrder)}
+                        className="px-3 min-h-9 bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 font-semibold rounded-lg text-xs inline-flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <Calendar className="w-3.5 h-3.5 shrink-0" />
+                        <span>Reschedule</span>
+                      </button>
+                      {selectedOrder.status === "OUT_ON_RENT" && (
+                        <button
+                          onClick={() => submitUndoPickup(selectedOrder)}
+                          disabled={undoBusy}
+                          className="px-3 min-h-9 bg-rose-500/15 hover:bg-rose-500/25 text-rose-700 dark:text-rose-300 font-semibold rounded-lg text-xs inline-flex items-center gap-1.5 disabled:opacity-60 cursor-pointer"
+                        >
+                          <Ban className="w-3.5 h-3.5 shrink-0" />
+                          <span>{undoBusy ? "Undoing..." : "Undo Handover"}</span>
+                        </button>
+                      )}
+                      {selectedOrder.status === "CONFIRMED" && (
+                        <button
+                          onClick={() => openCancel(selectedOrder)}
+                          className="px-3 min-h-9 bg-rose-500/15 hover:bg-rose-500/25 text-rose-700 dark:text-rose-300 font-semibold rounded-lg text-xs inline-flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <Ban className="w-3.5 h-3.5 shrink-0" />
+                          <span>Cancel Booking</span>
+                        </button>
+                      )}
+                    </>
+                  )}
+                  {isAdmin && selectedOrder.status !== "OUT_ON_RENT" && (
+                    <button
+                      onClick={() => deleteBookingForever(selectedOrder)}
+                      className="ml-auto px-3 min-h-9 text-rose-700 dark:text-rose-300 hover:bg-rose-500/15 border border-rose-300 dark:border-rose-800 font-semibold rounded-lg text-xs cursor-pointer"
+                    >
+                      Delete permanently
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
           </div>
         </div>
