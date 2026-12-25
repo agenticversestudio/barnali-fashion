@@ -71,6 +71,10 @@ function NewBookingWizardContent() {
   const [quoteError, setQuoteError] = useState<string | null>(null);
   const [garmentSearch, setGarmentSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("ALL");
+  const [priceBracket, setPriceBracket] = useState<"ALL" | "UNDER_2K" | "2K_5K" | "5K_PLUS">("ALL");
+  const [availableOnly, setAvailableOnly] = useState<boolean>(false);
+  const [expandedCategories, setExpandedCategories] = useState<Record<string, boolean>>({});
+  const [collapsedCategories, setCollapsedCategories] = useState<Record<string, boolean>>({});
   const [customerSearch, setCustomerSearch] = useState("");
 
   // Customer State (Step 2)
@@ -551,8 +555,38 @@ function NewBookingWizardContent() {
       g.rack.toLowerCase().includes(q);
     const matchesCategory =
       selectedCategory === "ALL" || g.category === selectedCategory;
-    return matchesSearch && matchesCategory;
+    const matchesPrice =
+      priceBracket === "ALL" ||
+      (priceBracket === "UNDER_2K" && g.rentalPrice < 2000) ||
+      (priceBracket === "2K_5K" && g.rentalPrice >= 2000 && g.rentalPrice <= 5000) ||
+      (priceBracket === "5K_PLUS" && g.rentalPrice > 5000);
+    const matchesAvail = !availableOnly || g.status === "AVAILABLE";
+    return matchesSearch && matchesCategory && matchesPrice && matchesAvail;
   });
+
+  const groupedCatalog = useMemo(() => {
+    const map = new Map<string, GarmentDto[]>();
+    for (const g of filteredGarments) {
+      const cat = g.category || "Other";
+      if (!map.has(cat)) map.set(cat, []);
+      map.get(cat)!.push(g);
+    }
+    return Array.from(map.entries()).map(([category, items]) => ({ category, items }));
+  }, [filteredGarments]);
+
+  const quickAddSuggestions = useMemo(() => {
+    const pool = garments.filter((g) => !selectedGarmentIds.includes(g.id) && g.status === "AVAILABLE");
+    const preferred = pool.filter((g) => /bridal|engagement|lehenga|gown/i.test(`${g.category} ${g.name}`));
+    const source = preferred.length >= 4 ? preferred : pool;
+    return source.slice(0, 4);
+  }, [garments, selectedGarmentIds]);
+
+  const rentalWindowDays = useMemo(() => {
+    const a = Date.parse(pickupDate);
+    const b = Date.parse(returnDueDate);
+    if (Number.isNaN(a) || Number.isNaN(b) || b < a) return 1;
+    return Math.round((b - a) / 86400000) + 1;
+  }, [pickupDate, returnDueDate]);
 
   return (
     <div className="max-w-7xl mx-auto space-y-3 px-1 sm:px-2 pb-24 xl:pb-10">
@@ -679,10 +713,10 @@ function NewBookingWizardContent() {
           STEP 1: CHOOSE OUTFITS — ABOVE-THE-FOLD SPLIT WORKSPACE
           ========================================================================= */}
       {step === 1 && (
-        <div className="flex flex-col xl:flex-row gap-4 items-start">
-          {/* Left: Sticky Filter Bar + Outfit Grid */}
+        <div className="flex flex-col lg:flex-row gap-4 items-start">
+          {/* Left: Sticky Filter Bar + Categorized Outfit Catalog */}
           <div className="flex-1 min-w-0 w-full space-y-3">
-            {/* Tight Sticky Filter Bar: Date Window + Search + Category Chips */}
+            {/* Tight Sticky Filter Bar: Search + Date Window + Quick Filters + Category Chips */}
             <div className="surface p-2.5 sm:p-3 sticky top-0 z-20 space-y-2 shadow-xs">
               <div className="flex flex-col sm:flex-row gap-2">
                 {/* Search */}
@@ -733,9 +767,9 @@ function NewBookingWizardContent() {
                 </div>
               </div>
 
-              {/* Horizontal Category Chips */}
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-xs flex-1">
+              {/* Price Bracket + Availability + Category Chips */}
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-xs flex-1 min-w-0">
                   {uniqueCategories.map((cat) => (
                     <button
                       key={cat}
@@ -751,12 +785,35 @@ function NewBookingWizardContent() {
                     </button>
                   ))}
                 </div>
-                {loadingGarments && (
-                  <span className="text-[11px] text-accent font-medium flex items-center gap-1 shrink-0">
-                    <Loader2 className="w-3 h-3 animate-spin" />
-                    <span className="hidden sm:inline">Checking</span>
-                  </span>
-                )}
+
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <select
+                    value={priceBracket}
+                    onChange={(e) => setPriceBracket(e.target.value as typeof priceBracket)}
+                    aria-label="Filter by price"
+                    className="bg-subtle border border-line rounded-lg px-2 py-1 text-[11px] font-medium text-ink focus:outline-none focus:border-accent"
+                  >
+                    <option value="ALL">All ₹</option>
+                    <option value="UNDER_2K">Under ₹2k</option>
+                    <option value="2K_5K">₹2k – ₹5k</option>
+                    <option value="5K_PLUS">₹5k+</option>
+                  </select>
+
+                  <button
+                    type="button"
+                    onClick={() => setAvailableOnly((v) => !v)}
+                    aria-pressed={availableOnly}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-medium border whitespace-nowrap transition-colors cursor-pointer ${
+                      availableOnly
+                        ? "bg-emerald-600 text-white border-emerald-600"
+                        : "bg-subtle text-ink-soft border-line hover:text-ink"
+                    }`}
+                  >
+                    Available only
+                  </button>
+
+                  {loadingGarments && <Loader2 className="w-3.5 h-3.5 animate-spin text-accent shrink-0" />}
+                </div>
               </div>
             </div>
 
@@ -768,101 +825,171 @@ function NewBookingWizardContent() {
             )}
 
             {!loadingGarments && !garmentsError && filteredGarments.length === 0 ? (
-              <div className="surface p-10 text-center text-xs text-mute">
-                No costume found matching your search. Try adjusting the search term or category filter.
+              <div className="surface p-10 text-center text-xs text-mute space-y-2">
+                <p>No costume found matching your filters.</p>
+                {(garmentSearch || selectedCategory !== "ALL" || priceBracket !== "ALL" || availableOnly) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setGarmentSearch("");
+                      setSelectedCategory("ALL");
+                      setPriceBracket("ALL");
+                      setAvailableOnly(false);
+                    }}
+                    className="px-3 py-1.5 rounded-lg border border-line bg-subtle text-ink font-medium cursor-pointer"
+                  >
+                    Reset filters
+                  </button>
+                )}
               </div>
             ) : (
-              /* Clean Outfit Grid: 2-col Mobile, 3-col Tablet/Desktop */
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-3.5">
-                {filteredGarments.map((g) => {
-                  const isSelected = selectedGarmentIds.includes(g.id);
-                  const { sku, rackLabel } = parseSkuAndRack(g.id, g.rack, g.shelf);
+              /* Categorized Collapsible Sections with Show 12 / Show All to prevent 92-item over-scrolling */
+              <div className="space-y-4">
+                {groupedCatalog.map(({ category, items }) => {
+                  const isCollapsed = !!collapsedCategories[category];
+                  const isExpanded = !!expandedCategories[category] || items.length <= 12;
+                  const shownItems = isExpanded ? items : items.slice(0, 12);
+
                   return (
-                    <article
-                      key={g.id}
-                      onClick={() => toggleGarment(g.id)}
-                      className={`group relative overflow-hidden rounded-xl border transition-all cursor-pointer flex flex-col bg-surface ${
-                        isSelected
-                          ? "border-accent ring-2 ring-accent/40 shadow-sm"
-                          : "border-line hover:border-accent/40"
-                      }`}
-                    >
-                      {/* 4:5 Portrait Catalogue Media */}
-                      <div className="aspect-[4/5] relative overflow-hidden bg-subtle">
-                        <CostumeThumb
-                          src={g.mainPhotoUrl}
-                          alt={g.name}
-                          code={sku}
-                          className="absolute inset-0"
-                          imgClassName="group-hover:scale-105 transition-transform duration-500"
-                        />
-
-                        {/* Top-Left: Clean SKU */}
-                        <span className="num absolute top-2 left-2 z-10 font-semibold text-[10px] bg-black/75 text-white px-1.5 py-0.5 rounded backdrop-blur-xs">
-                          {sku}
-                        </span>
-
-                        {/* Top-Right: Selection Check */}
-                        <div
-                          className={`absolute top-2 right-2 z-10 w-6 h-6 rounded-md flex items-center justify-center transition-all ${
-                            isSelected
-                              ? "bg-accent text-accent-fg shadow-xs"
-                              : "bg-surface/90 border border-line text-transparent"
-                          }`}
+                    <section key={category} className="space-y-2.5">
+                      <div className="flex items-center justify-between gap-2 px-1">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setCollapsedCategories((prev) => ({ ...prev, [category]: !prev[category] }))
+                          }
+                          className="flex items-center gap-2 text-left cursor-pointer group"
                         >
-                          <Check className="w-3.5 h-3.5 stroke-[3]" />
-                        </div>
+                          <span className="text-xs font-bold uppercase tracking-wider text-ink group-hover:text-accent transition-colors">
+                            {category}
+                          </span>
+                          <span className="num text-[11px] font-medium px-2 py-0.5 rounded-full bg-subtle border border-line text-ink-soft">
+                            {items.length}
+                          </span>
+                          <span className="text-[11px] text-mute">{isCollapsed ? "▸ Show" : "▾"}</span>
+                        </button>
 
-                        {/* Bottom-Left: Size */}
-                        <span className="num absolute bottom-2 left-2 z-10 text-[10px] font-semibold bg-surface/90 text-ink border border-line px-1.5 py-0.5 rounded-full backdrop-blur-xs">
-                          {g.size}
-                        </span>
-
-                        {/* Bottom-Right: Availability Status */}
-                        <div className="absolute bottom-2 right-2 z-10">
-                          <StatusBadge status={g.status} className="text-[10px] py-0.5 px-1.5 shadow-xs backdrop-blur-xs" />
-                        </div>
-                      </div>
-
-                      {/* Clean Card Body */}
-                      <div className="p-2.5 sm:p-3 flex-1 flex flex-col justify-between gap-2">
-                        <div>
-                          <h3
-                            className="font-semibold text-xs sm:text-[13px] text-ink truncate"
-                            title={g.name}
+                        {!isCollapsed && items.length > 12 && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setExpandedCategories((prev) => ({ ...prev, [category]: !prev[category] }))
+                            }
+                            className="text-[11px] font-semibold text-accent hover:underline cursor-pointer"
                           >
-                            {g.name}
-                          </h3>
-                          <div className="flex items-center justify-between gap-1.5 mt-1">
-                            <span className="text-[10px] text-mute truncate">{g.category}</span>
-                            {rackLabel && (
-                              <span className="inline-flex items-center gap-0.5 text-[10px] text-ink-soft bg-subtle border border-line px-1.5 py-0.5 rounded shrink-0">
-                                <MapPin className="w-2.5 h-2.5 text-accent shrink-0" />
-                                <span className="num font-medium">{rackLabel}</span>
-                              </span>
-                            )}
-                          </div>
-                        </div>
-
-                        <div className="pt-1.5 border-t border-line-soft flex items-baseline justify-between gap-1">
-                          <span className="num font-bold text-sm sm:text-base text-ink">
-                            {formatINR(g.rentalPrice)}
-                          </span>
-                          <span className="num text-[10.5px] font-medium text-mute">
-                            Dep {formatINR(g.securityDeposit)}
-                          </span>
-                        </div>
+                            {isExpanded ? "Show 12" : `Show all (${items.length})`}
+                          </button>
+                        )}
                       </div>
-                    </article>
+
+                      {!isCollapsed && (
+                        <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-3">
+                          {shownItems.map((g) => {
+                            const isSelected = selectedGarmentIds.includes(g.id);
+                            const { sku, rackLabel } = parseSkuAndRack(g.id, g.rack, g.shelf);
+                            return (
+                              <article
+                                key={g.id}
+                                onClick={() => toggleGarment(g.id)}
+                                className={`group relative overflow-hidden rounded-xl border transition-all cursor-pointer flex flex-col bg-surface ${
+                                  isSelected
+                                    ? "border-accent ring-2 ring-accent/40 shadow-sm"
+                                    : "border-line hover:border-accent/40"
+                                }`}
+                              >
+                                {/* 4:5 Portrait Catalogue Media */}
+                                <div className="aspect-[4/5] relative overflow-hidden bg-subtle">
+                                  <CostumeThumb
+                                    src={g.mainPhotoUrl}
+                                    alt={g.name}
+                                    code={sku}
+                                    className="absolute inset-0"
+                                    imgClassName="group-hover:scale-105 transition-transform duration-500"
+                                  />
+
+                                  {/* Top-Left: Clean SKU */}
+                                  <span className="num absolute top-2 left-2 z-10 font-semibold text-[10px] bg-black/75 text-white px-1.5 py-0.5 rounded backdrop-blur-xs">
+                                    {sku}
+                                  </span>
+
+                                  {/* Top-Right: Selection Check */}
+                                  <div
+                                    className={`absolute top-2 right-2 z-10 w-6 h-6 rounded-md flex items-center justify-center transition-all ${
+                                      isSelected
+                                        ? "bg-accent text-accent-fg shadow-xs"
+                                        : "bg-surface/90 border border-line text-transparent"
+                                    }`}
+                                  >
+                                    <Check className="w-3.5 h-3.5 stroke-[3]" />
+                                  </div>
+
+                                  {/* Bottom-Left: Size */}
+                                  <span className="num absolute bottom-2 left-2 z-10 text-[10px] font-semibold bg-surface/90 text-ink border border-line px-1.5 py-0.5 rounded-full backdrop-blur-xs">
+                                    {g.size}
+                                  </span>
+
+                                  {/* Bottom-Right: Availability Status */}
+                                  <div className="absolute bottom-2 right-2 z-10">
+                                    <StatusBadge status={g.status} className="text-[10px] py-0.5 px-1.5 shadow-xs backdrop-blur-xs" />
+                                  </div>
+                                </div>
+
+                                {/* Clean Card Body */}
+                                <div className="p-2.5 flex-1 flex flex-col justify-between gap-1.5">
+                                  <div>
+                                    <h3
+                                      className="font-semibold text-xs sm:text-[13px] text-ink truncate"
+                                      title={g.name}
+                                    >
+                                      {g.name}
+                                    </h3>
+                                    {rackLabel && (
+                                      <div className="mt-1">
+                                        <span className="inline-flex items-center gap-0.5 text-[10px] text-ink-soft bg-subtle border border-line px-1.5 py-0.5 rounded">
+                                          <MapPin className="w-2.5 h-2.5 text-accent shrink-0" />
+                                          <span className="num font-medium truncate">{rackLabel}</span>
+                                        </span>
+                                      </div>
+                                    )}
+                                  </div>
+
+                                  <div className="pt-1.5 border-t border-line-soft flex items-baseline justify-between gap-1">
+                                    <span className="num font-bold text-sm sm:text-base text-ink">
+                                      {formatINR(g.rentalPrice)}
+                                    </span>
+                                    <span className="num text-[10.5px] font-medium text-mute">
+                                      Dep {formatINR(g.securityDeposit)}
+                                    </span>
+                                  </div>
+                                </div>
+                              </article>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </section>
                   );
                 })}
               </div>
             )}
           </div>
 
-          {/* Desktop (>=1280px) Sticky Right-Rail Order Summary */}
-          <aside className="hidden xl:flex flex-col w-80 shrink-0 sticky top-4 surface p-4 space-y-3.5">
-            <div className="flex items-center justify-between border-b border-line-soft pb-2.5">
+          {/* Tablet & Desktop (>=1024px) Non-Empty Sticky Right Summary Rail */}
+          <aside className="hidden lg:flex flex-col w-72 xl:w-80 shrink-0 sticky top-4 surface p-4 space-y-3.5">
+            {/* Rental Window Summary */}
+            <div className="rounded-lg bg-subtle border border-line p-2.5 flex items-center justify-between gap-2 text-xs">
+              <div className="min-w-0">
+                <div className="text-[10px] uppercase tracking-wider font-semibold text-mute">Rental Window</div>
+                <div className="num font-semibold text-ink truncate mt-0.5">
+                  {formatDate(pickupDate)} → {formatDate(returnDueDate)}
+                </div>
+              </div>
+              <span className="num text-[11px] font-semibold bg-accent-soft text-accent px-2 py-0.5 rounded-full shrink-0">
+                {rentalWindowDays}d
+              </span>
+            </div>
+
+            <div className="flex items-center justify-between border-b border-line-soft pb-2">
               <h2 className="text-sm font-semibold text-ink">Selected Outfits</h2>
               <span className="num text-xs font-semibold bg-accent-soft text-accent px-2 py-0.5 rounded-full">
                 {selectedGarmentIds.length}
@@ -870,19 +997,59 @@ function NewBookingWizardContent() {
             </div>
 
             {selectedCostumes.length === 0 ? (
-              <p className="text-xs text-mute py-6 text-center">
-                Tap any outfit card on the left to add it to this booking.
-              </p>
+              /* Popular Bridal & Engagement Quick-Add Strip (replaces dead blank space) */
+              <div className="space-y-2">
+                <div className="text-[11px] font-semibold text-ink-soft flex items-center gap-1">
+                  <Sparkles className="w-3.5 h-3.5 text-accent" />
+                  <span>Quick-Add Popular Outfits</span>
+                </div>
+                {quickAddSuggestions.length === 0 ? (
+                  <p className="text-xs text-mute py-4 text-center">Select an outfit from the catalog.</p>
+                ) : (
+                  <div className="space-y-1.5">
+                    {quickAddSuggestions.map((g) => {
+                      const { sku } = parseSkuAndRack(g.id, g.rack, g.shelf);
+                      return (
+                        <div
+                          key={g.id}
+                          className="flex items-center gap-2.5 p-2 rounded-lg bg-subtle border border-line hover:border-accent/40 transition-colors"
+                        >
+                          <div className="w-9 h-11 rounded-md overflow-hidden bg-surface shrink-0 relative border border-line">
+                            <CostumeThumb src={g.mainPhotoUrl} alt={g.name} code={sku} className="absolute inset-0" />
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <div className="text-xs font-medium text-ink truncate">{g.name}</div>
+                            <div className="num text-[10.5px] text-mute">
+                              {sku} · <strong className="text-ink">{formatINR(g.rentalPrice)}</strong>
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => toggleGarment(g.id)}
+                            aria-label={`Quick add ${g.name}`}
+                            className="w-7 h-7 rounded-md bg-accent-soft text-accent hover:bg-accent hover:text-accent-fg flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                          >
+                            <Plus className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
             ) : (
               <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
                 {selectedCostumes.map((g) => {
                   const { sku } = parseSkuAndRack(g.id, g.rack, g.shelf);
                   return (
-                    <div key={g.id} className="flex items-center justify-between gap-2 p-2 rounded-lg bg-subtle border border-line text-xs">
-                      <div className="min-w-0">
-                        <div className="num font-semibold text-ink truncate">{sku} · {g.name}</div>
+                    <div key={g.id} className="flex items-center gap-2.5 p-2 rounded-lg bg-subtle border border-line text-xs">
+                      <div className="w-9 h-11 rounded-md overflow-hidden bg-surface shrink-0 relative border border-line">
+                        <CostumeThumb src={g.mainPhotoUrl} alt={g.name} code={sku} className="absolute inset-0" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="font-semibold text-ink truncate">{g.name}</div>
                         <div className="num text-[11px] text-mute">
-                          Rent {formatINR(g.rentalPrice)} · Dep {formatINR(g.securityDeposit)}
+                          {sku} · Rent {formatINR(g.rentalPrice)} · Dep {formatINR(g.securityDeposit)}
                         </div>
                       </div>
                       <button
@@ -920,8 +1087,8 @@ function NewBookingWizardContent() {
             </button>
           </aside>
 
-          {/* Mobile & Tablet (<1280px) Sticky Bottom Selection Dock */}
-          <div className="xl:hidden fixed bottom-16 md:bottom-0 left-0 right-0 z-30 border-t border-line bg-surface/95 backdrop-blur-md px-3.5 py-2.5 shadow-lg">
+          {/* Mobile (<1024px) Sticky Bottom Selection Dock */}
+          <div className="lg:hidden fixed bottom-16 md:bottom-0 left-0 right-0 z-30 border-t border-line bg-surface/95 backdrop-blur-md px-3.5 py-2.5 shadow-lg">
             <div className="max-w-4xl mx-auto flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <div className="text-xs font-semibold text-ink truncate">
