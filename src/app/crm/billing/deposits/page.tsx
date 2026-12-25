@@ -139,7 +139,7 @@ export default function DepositsLedgerPage() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="min-h-10 px-3 py-2 bg-subtle border border-line hover:border-line-strong focus:bg-surface focus:border-accent focus:outline-none rounded-xl text-xs font-semibold text-ink transition-all cursor-pointer"
+            className="min-h-10 pl-3 py-2 rounded-xl text-xs font-semibold"
           >
             <option value="ALL">All Statuses</option>
             <option value="HELD">HELD (Active)</option>

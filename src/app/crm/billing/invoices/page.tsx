@@ -143,20 +143,20 @@ function InvoiceContent() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {/* Format Toggle */}
+          {/* Format Toggle (Neutral Slate System) */}
           <div className="bg-surface p-1 rounded-xl border border-line flex text-xs">
             <button
               onClick={() => setPrintLayout("A4")}
-              className={`px-3 py-1.5 rounded-lg font-bold transition-colors cursor-pointer ${
-                printLayout === "A4" ? "bg-[var(--invoice-maroon)] text-white" : "text-ink-soft hover:text-ink"
+              className={`px-3 py-1.5 rounded-lg font-semibold transition-colors cursor-pointer ${
+                printLayout === "A4" ? "bg-slate-900 text-white [html[data-theme='dark']_&]:bg-slate-100 [html[data-theme='dark']_&]:text-slate-900" : "text-ink-soft hover:text-ink"
               }`}
             >
               A4 Agreement
             </button>
             <button
               onClick={() => setPrintLayout("thermal")}
-              className={`px-3 py-1.5 rounded-lg font-bold transition-colors cursor-pointer ${
-                printLayout === "thermal" ? "bg-[var(--invoice-maroon)] text-white" : "text-ink-soft hover:text-ink"
+              className={`px-3 py-1.5 rounded-lg font-semibold transition-colors cursor-pointer ${
+                printLayout === "thermal" ? "bg-slate-900 text-white [html[data-theme='dark']_&]:bg-slate-100 [html[data-theme='dark']_&]:text-slate-900" : "text-ink-soft hover:text-ink"
               }`}
             >
               80mm Thermal Receipt
@@ -167,14 +167,14 @@ function InvoiceContent() {
             href={waHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn-action-orange text-xs px-4 min-h-10 rounded-xl shadow-xs flex items-center gap-1.5"
+            className="bg-surface border border-line hover:bg-subtle text-ink font-semibold text-xs px-3.5 min-h-10 rounded-xl flex items-center gap-1.5 transition-colors"
           >
-            <MessageCircle className="w-4 h-4" />
+            <MessageCircle className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
             <span>WhatsApp</span>
           </a>
           <button
             onClick={copyText}
-            className="bg-surface border border-line hover:bg-subtle text-ink-soft font-bold text-xs px-3 min-h-10 rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="bg-surface border border-line hover:bg-subtle text-ink-soft hover:text-ink font-semibold text-xs px-3.5 min-h-10 rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             <Copy className="w-4 h-4" />
             <span>{copied ? "Copied" : "Copy text"}</span>
@@ -182,7 +182,7 @@ function InvoiceContent() {
 
           <button
             onClick={() => window.print()}
-            className="btn-handover text-xs px-4 min-h-10 rounded-xl shadow-xs flex items-center gap-1.5 cursor-pointer"
+            className="bg-slate-900 hover:bg-slate-800 text-white [html[data-theme='dark']_&]:bg-slate-100 [html[data-theme='dark']_&]:hover:bg-white [html[data-theme='dark']_&]:text-slate-900 font-semibold text-xs px-4 min-h-10 rounded-xl shadow-xs flex items-center gap-1.5 cursor-pointer transition-colors"
           >
             <Printer className="w-4 h-4" />
             <span>Print Invoice</span>
@@ -212,7 +212,7 @@ function InvoiceContent() {
       {/* Printable Invoice Container */}
       {printLayout === "A4" ? (
         /* A4 Layout */
-        <div className="bg-white text-slate-900 rounded-2xl border border-[#fecdd3] p-4 sm:p-8 max-w-4xl mx-auto shadow-sm text-xs font-sans">
+        <div className="invoice-paper bg-white text-[#111827] rounded-2xl border border-slate-200 p-4 sm:p-8 max-w-4xl mx-auto shadow-sm text-xs font-sans">
           {/* Header */}
           <div className="flex flex-col sm:flex-row print:flex-row justify-between items-start gap-3 border-b-2 border-[#7F1D1D] pb-6">
             <div>
@@ -239,7 +239,7 @@ function InvoiceContent() {
                 Date: {formatDate(selectedBooking.createdAt)}
               </div>
               <div className="mt-1">
-                <span className="bg-[#FFF1F2] text-[#7F1D1D] font-bold px-2 py-0.5 rounded text-[10px] border border-[#FECDD3]">
+                <span className="bg-slate-50 text-[#111827] font-bold px-2 py-0.5 rounded text-[10px] border border-slate-300">
                   Status: {selectedBooking.status}
                 </span>
               </div>

@@ -568,7 +568,7 @@ function BookingsContent() {
               setPaymentModalBooking(b);
               setPaymentModalKind("BALANCE");
             }}
-            className={`${pad} rounded-lg btn-handover shadow-xs cursor-pointer whitespace-nowrap shrink-0`}
+            className={`${pad} rounded-lg btn-pay-emerald shadow-xs cursor-pointer whitespace-nowrap shrink-0`}
           >
             {compact ? "Pay" : "Add Payment"}
           </button>
@@ -609,7 +609,7 @@ function BookingsContent() {
               setHandoverCondition("");
               setHandoverPayMode("CASH");
             }}
-            className={`${pad} rounded-lg btn-handover shadow-xs cursor-pointer whitespace-nowrap shrink-0`}
+            className={`${pad} rounded-lg btn-pay-emerald shadow-xs cursor-pointer whitespace-nowrap shrink-0`}
           >
             Handover
           </button>
@@ -628,7 +628,7 @@ function BookingsContent() {
               setNextAction("AVAILABLE");
               setRefundPayMode("CASH");
             }}
-            className={`${pad} rounded-lg btn-handover shadow-xs cursor-pointer whitespace-nowrap shrink-0`}
+            className={`${pad} rounded-lg btn-pay-emerald shadow-xs cursor-pointer whitespace-nowrap shrink-0`}
           >
             Return
           </button>
@@ -1411,7 +1411,7 @@ function BookingsContent() {
                         setPaymentModalBooking(selectedOrder);
                         setPaymentModalKind("BALANCE");
                       }}
-                      className="w-full min-h-11 btn-handover rounded-xl text-xs shadow-xs cursor-pointer"
+                      className="w-full min-h-11 btn-pay-emerald rounded-xl text-xs shadow-xs cursor-pointer"
                     >
                       Add Payment
                     </button>
@@ -1524,7 +1524,7 @@ function BookingsContent() {
                   {selectedOrder.status !== "CANCELLED" && (
                     <button
                       onClick={() => openEditDetails(selectedOrder)}
-                      className="px-3 min-h-9 bg-subtle hover:bg-subtle-hover border border-line text-ink-soft hover:text-ink font-semibold rounded-lg text-xs cursor-pointer"
+                      className="px-3.5 min-h-10 border border-blue-300 bg-blue-50 text-blue-700 hover:bg-blue-100 [html[data-theme='dark']_&]:border-blue-700/60 [html[data-theme='dark']_&]:bg-blue-950/40 [html[data-theme='dark']_&]:text-blue-300 [html[data-theme='dark']_&]:hover:bg-blue-900/50 font-semibold rounded-lg text-xs cursor-pointer transition-colors"
                     >
                       Edit details
                     </button>
@@ -1533,7 +1533,7 @@ function BookingsContent() {
                     <>
                       <button
                         onClick={() => openReschedule(selectedOrder)}
-                        className="px-3 min-h-9 bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 font-semibold rounded-lg text-xs inline-flex items-center gap-1.5 cursor-pointer"
+                        className="px-3.5 min-h-10 border border-emerald-300 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 [html[data-theme='dark']_&]:border-emerald-700/60 [html[data-theme='dark']_&]:bg-emerald-950/40 [html[data-theme='dark']_&]:text-emerald-300 [html[data-theme='dark']_&]:hover:bg-emerald-900/50 font-semibold rounded-lg text-xs inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                       >
                         <Calendar className="w-3.5 h-3.5 shrink-0" />
                         <span>Reschedule</span>
@@ -1542,7 +1542,7 @@ function BookingsContent() {
                         <button
                           onClick={() => submitUndoPickup(selectedOrder)}
                           disabled={undoBusy}
-                          className="px-3 min-h-9 bg-rose-500/15 hover:bg-rose-500/25 text-rose-700 dark:text-rose-300 font-semibold rounded-lg text-xs inline-flex items-center gap-1.5 disabled:opacity-60 cursor-pointer"
+                          className="px-3 min-h-10 bg-rose-500/15 hover:bg-rose-500/25 text-rose-700 dark:text-rose-300 font-semibold rounded-lg text-xs inline-flex items-center gap-1.5 disabled:opacity-60 cursor-pointer"
                         >
                           <Ban className="w-3.5 h-3.5 shrink-0" />
                           <span>{undoBusy ? "Undoing..." : "Undo Handover"}</span>
@@ -1551,7 +1551,7 @@ function BookingsContent() {
                       {selectedOrder.status === "CONFIRMED" && (
                         <button
                           onClick={() => openCancel(selectedOrder)}
-                          className="px-3 min-h-9 bg-rose-500/15 hover:bg-rose-500/25 text-rose-700 dark:text-rose-300 font-semibold rounded-lg text-xs inline-flex items-center gap-1.5 cursor-pointer"
+                          className="px-3 min-h-10 bg-rose-500/15 hover:bg-rose-500/25 text-rose-700 dark:text-rose-300 font-semibold rounded-lg text-xs inline-flex items-center gap-1.5 cursor-pointer"
                         >
                           <Ban className="w-3.5 h-3.5 shrink-0" />
                           <span>Cancel Booking</span>
@@ -1562,7 +1562,7 @@ function BookingsContent() {
                   {isAdmin && selectedOrder.status !== "OUT_ON_RENT" && (
                     <button
                       onClick={() => deleteBookingForever(selectedOrder)}
-                      className="ml-auto px-3 min-h-9 text-rose-700 dark:text-rose-300 hover:bg-rose-500/15 border border-rose-300 dark:border-rose-800 font-semibold rounded-lg text-xs cursor-pointer"
+                      className="ml-auto px-3 min-h-10 text-rose-700 dark:text-rose-300 hover:bg-rose-500/15 border border-rose-300 dark:border-rose-800 font-semibold rounded-lg text-xs cursor-pointer"
                     >
                       Delete permanently
                     </button>
