@@ -301,7 +301,7 @@ export function AddPaymentModal({
               className={`flex-1 py-2.5 font-semibold rounded-xl text-xs shadow-xs flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 ${
                 isRefund
                   ? "bg-amber-700 hover:bg-amber-800 text-white"
-                  : "btn-handover"
+                  : "btn-payment"
               }`}
             >
               {submitting ? (

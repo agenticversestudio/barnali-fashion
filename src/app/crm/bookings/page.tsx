@@ -558,7 +558,7 @@ function BookingsContent() {
   const renderActions = (b: BookingDto, compact = false) => {
     const isConfirmed = b.status === "CONFIRMED";
     const isOut = b.status === "OUT_ON_RENT";
-    const pad = compact ? "px-2.5 min-h-8 text-[11px]" : "px-2.5 min-h-8 text-xs";
+    const pad = compact ? "px-2.5 min-h-9 text-[11px]" : "px-2.5 min-h-9 text-xs";
     return (
       <div className="inline-flex items-center justify-end gap-1.5 whitespace-nowrap flex-nowrap" onClick={(e) => e.stopPropagation()}>
         {(isConfirmed || isOut) && b.balanceDue > 0 && (
@@ -568,7 +568,7 @@ function BookingsContent() {
               setPaymentModalBooking(b);
               setPaymentModalKind("BALANCE");
             }}
-            className={`${pad} rounded-lg btn-pay-emerald shadow-xs cursor-pointer whitespace-nowrap shrink-0`}
+            className={`${pad} rounded-lg btn-payment shadow-xs cursor-pointer whitespace-nowrap shrink-0`}
           >
             {compact ? "Pay" : "Add Payment"}
           </button>
@@ -609,7 +609,7 @@ function BookingsContent() {
               setHandoverCondition("");
               setHandoverPayMode("CASH");
             }}
-            className={`${pad} rounded-lg btn-pay-emerald shadow-xs cursor-pointer whitespace-nowrap shrink-0`}
+            className={`${pad} rounded-lg btn-handover shadow-xs cursor-pointer whitespace-nowrap shrink-0`}
           >
             Handover
           </button>
@@ -628,7 +628,7 @@ function BookingsContent() {
               setNextAction("AVAILABLE");
               setRefundPayMode("CASH");
             }}
-            className={`${pad} rounded-lg btn-pay-emerald shadow-xs cursor-pointer whitespace-nowrap shrink-0`}
+            className={`${pad} rounded-lg font-semibold bg-accent hover:bg-accent-hover text-accent-fg shadow-xs cursor-pointer whitespace-nowrap shrink-0`}
           >
             Return
           </button>
@@ -638,7 +638,7 @@ function BookingsContent() {
           <button
             type="button"
             onClick={() => setSelectedOrder(b)}
-            className="px-2 min-h-8 rounded-lg text-xs font-medium text-ink-soft hover:text-ink hover:bg-subtle-hover transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            className="px-2 min-h-9 rounded-lg text-xs font-medium text-ink-soft hover:text-ink hover:bg-subtle-hover transition-colors cursor-pointer whitespace-nowrap shrink-0"
           >
             Details
           </button>
@@ -879,7 +879,7 @@ function BookingsContent() {
                                 )}
                               </div>
                               {due > 0 ? (
-                                <span className="num text-xs font-bold px-2 py-0.5 rounded bg-[#FEF3C7] text-[#92400E] [html[data-theme='dark']_&]:bg-[#2B2111] [html[data-theme='dark']_&]:text-[#FCD34D] shrink-0">
+                                <span className="num text-xs font-semibold px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200/80 [html[data-theme='dark']_&]:bg-amber-950/40 [html[data-theme='dark']_&]:text-amber-300 [html[data-theme='dark']_&]:border-amber-800/50 shrink-0">
                                   Due {formatINR(due)}
                                 </span>
                               ) : (
@@ -1001,7 +1001,7 @@ function BookingsContent() {
                                 {/* 4. Balance Due */}
                                 <td className="py-3 px-4 align-middle text-right whitespace-nowrap">
                                   {due > 0 ? (
-                                    <span className="num inline-block text-xs font-bold px-2.5 py-1 rounded-md bg-[#FEF3C7] text-[#92400E] [html[data-theme='dark']_&]:bg-[#2B2111] [html[data-theme='dark']_&]:text-[#FCD34D]">
+                                    <span className="num inline-block text-xs font-semibold px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200/80 [html[data-theme='dark']_&]:bg-amber-950/40 [html[data-theme='dark']_&]:text-amber-300 [html[data-theme='dark']_&]:border-amber-800/50">
                                       Due {formatINR(due)}
                                     </span>
                                   ) : (
@@ -1411,7 +1411,7 @@ function BookingsContent() {
                         setPaymentModalBooking(selectedOrder);
                         setPaymentModalKind("BALANCE");
                       }}
-                      className="w-full min-h-11 btn-pay-emerald rounded-xl text-xs shadow-xs cursor-pointer"
+                      className="w-full min-h-11 btn-payment rounded-xl text-xs shadow-xs cursor-pointer"
                     >
                       Add Payment
                     </button>
