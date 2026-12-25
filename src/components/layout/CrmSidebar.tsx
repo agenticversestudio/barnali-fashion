@@ -116,7 +116,7 @@ function NavLink({
       aria-current={active ? "page" : undefined}
       title={tooltipText}
       className={cn(
-        "group relative flex items-center justify-between min-h-10 px-2.5 rounded-full text-[13px] transition-all w-full min-w-0",
+        "group relative flex items-center justify-between min-h-9 py-1 px-2.5 rounded-full text-[13px] transition-all w-full min-w-0",
         active
           ? "pl-3.5 bg-[#EBF2FF] text-[#0B5CFF] font-semibold shadow-[0_2px_10px_-2px_rgba(11,92,255,0.14)] border border-[#BFDBFE] before:content-[''] before:absolute before:left-1.5 before:top-2 before:bottom-2 before:w-1 before:rounded-full before:bg-[#0B5CFF] [html[data-theme='dark']_&]:bg-none [html[data-theme='dark']_&]:bg-[#1E3A68]/75 [html[data-theme='dark']_&]:text-white [html[data-theme='dark']_&]:border-[#3B82F6]/60 [html[data-theme='dark']_&]:shadow-none [html[data-theme='dark']_&]:before:from-[#3B82F6] [html[data-theme='dark']_&]:before:to-[#38BDF8]"
           : "text-ink-soft font-medium hover:bg-subtle hover:text-ink"
@@ -162,7 +162,7 @@ export function CrmSidebar() {
   return (
     <aside
       className={cn(
-        "hidden lg:flex fixed top-0 bottom-0 left-0 bg-chrome backdrop-blur-md border-r border-line flex-col z-30 select-none overflow-x-hidden min-w-0 transition-[width] duration-200 ease-in-out w-(--sidebar-w)"
+        "hidden lg:flex fixed top-0 bottom-0 left-0 h-screen bg-chrome backdrop-blur-md border-r border-line flex-col justify-between z-30 select-none overflow-x-hidden min-w-0 transition-[width] duration-200 ease-in-out w-(--sidebar-w)"
       )}
     >
       {/* 1. BRAND HEADER BLOCK */}
@@ -251,8 +251,8 @@ export function CrmSidebar() {
       {/* 4. NAVIGATION LINKS (Strictly overflow-x-hidden) */}
       <nav
         className={cn(
-          "flex-1 overflow-y-auto overflow-x-hidden min-w-0 w-full py-2",
-          isCollapsed ? "px-2 space-y-2.5" : "px-3 space-y-3.5"
+          "flex-1 min-h-0 overflow-y-auto overflow-x-hidden min-w-0 w-full py-1.5",
+          isCollapsed ? "px-2 space-y-2" : "px-3 space-y-2.5"
         )}
         aria-label="Main"
       >
@@ -361,7 +361,7 @@ export function CrmSidebar() {
               </button>
             </div>
           ) : (
-            <div className="p-2.5 bg-surface rounded-xl border border-line shadow-2xs flex items-center justify-between gap-2 min-w-0 w-full">
+            <div className="p-2.5 bg-surface rounded-xl border border-line shadow-2xs flex items-center justify-between gap-3 min-w-0 w-full">
               <div className="flex items-center gap-2.5 min-w-0 truncate">
                 <div
                   className={cn(

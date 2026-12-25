@@ -554,13 +554,13 @@ function BookingsContent() {
       : d.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
   };
 
-  /** Compact action cluster: secondary ghost/outline Pay + high-contrast primary Handover/Return. */
+  /** Compact action cluster: secondary ghost/outline Pay + high-contrast primary Handover/Return, single horizontal row. */
   const renderActions = (b: BookingDto, compact = false) => {
     const isConfirmed = b.status === "CONFIRMED";
     const isOut = b.status === "OUT_ON_RENT";
-    const pad = compact ? "px-2.5 py-1.5 text-[11px]" : "px-3 py-1.5 text-xs";
+    const pad = compact ? "px-2.5 min-h-8 text-[11px]" : "px-2.5 min-h-8 text-xs";
     return (
-      <div className="inline-flex items-center justify-end gap-1.5 flex-wrap" onClick={(e) => e.stopPropagation()}>
+      <div className="inline-flex items-center justify-end gap-1.5 whitespace-nowrap flex-nowrap" onClick={(e) => e.stopPropagation()}>
         {(isConfirmed || isOut) && b.balanceDue > 0 && (
           <button
             type="button"
@@ -568,7 +568,7 @@ function BookingsContent() {
               setPaymentModalBooking(b);
               setPaymentModalKind("BALANCE");
             }}
-            className={`${pad} rounded-lg font-medium border border-line bg-surface hover:bg-subtle-hover text-ink transition-colors cursor-pointer`}
+            className={`${pad} rounded-lg font-medium border border-line bg-surface hover:bg-subtle-hover text-ink transition-colors cursor-pointer whitespace-nowrap shrink-0`}
           >
             {compact ? "Pay" : "Add Payment"}
           </button>
@@ -581,7 +581,7 @@ function BookingsContent() {
               setPaymentModalBooking(b);
               setPaymentModalKind("EXTRA");
             }}
-            className={`${pad} rounded-lg font-semibold bg-rose-600 hover:bg-rose-700 text-white transition-colors cursor-pointer`}
+            className={`${pad} rounded-lg font-semibold bg-rose-600 hover:bg-rose-700 text-white transition-colors cursor-pointer whitespace-nowrap shrink-0`}
           >
             Extra Due
           </button>
@@ -594,7 +594,7 @@ function BookingsContent() {
               setPaymentModalBooking(b);
               setPaymentModalKind("REFUND");
             }}
-            className={`${pad} rounded-lg font-semibold bg-amber-600 hover:bg-amber-700 text-white transition-colors cursor-pointer`}
+            className={`${pad} rounded-lg font-semibold bg-amber-600 hover:bg-amber-700 text-white transition-colors cursor-pointer whitespace-nowrap shrink-0`}
           >
             Refund Dep
           </button>
@@ -609,7 +609,7 @@ function BookingsContent() {
               setHandoverCondition("");
               setHandoverPayMode("CASH");
             }}
-            className={`${pad} rounded-lg font-semibold bg-accent hover:bg-accent-hover text-accent-fg shadow-xs transition-colors cursor-pointer`}
+            className={`${pad} rounded-lg font-semibold bg-accent hover:bg-accent-hover text-accent-fg shadow-xs transition-colors cursor-pointer whitespace-nowrap shrink-0`}
           >
             Handover
           </button>
@@ -628,7 +628,7 @@ function BookingsContent() {
               setNextAction("AVAILABLE");
               setRefundPayMode("CASH");
             }}
-            className={`${pad} rounded-lg font-semibold bg-accent hover:bg-accent-hover text-accent-fg shadow-xs transition-colors cursor-pointer`}
+            className={`${pad} rounded-lg font-semibold bg-accent hover:bg-accent-hover text-accent-fg shadow-xs transition-colors cursor-pointer whitespace-nowrap shrink-0`}
           >
             Return
           </button>
@@ -638,7 +638,7 @@ function BookingsContent() {
           <button
             type="button"
             onClick={() => setSelectedOrder(b)}
-            className="px-2.5 py-1.5 rounded-lg text-xs font-medium text-ink-soft hover:text-ink hover:bg-subtle-hover transition-colors cursor-pointer"
+            className="px-2 min-h-8 rounded-lg text-xs font-medium text-ink-soft hover:text-ink hover:bg-subtle-hover transition-colors cursor-pointer whitespace-nowrap shrink-0"
           >
             Details
           </button>
@@ -922,14 +922,14 @@ function BookingsContent() {
 
                     {/* Tablet & Desktop (>= 768px): 5-column calm ledger table */}
                     <div className="hidden md:block overflow-x-auto">
-                      <table className="w-full text-left text-xs border-collapse">
+                      <table className="w-full min-w-[820px] text-left text-xs border-collapse">
                         <thead>
                           <tr className="border-b border-line text-[11px] font-semibold uppercase tracking-wider text-mute">
                             <th className="py-2.5 px-4">Customer &amp; Order</th>
                             <th className="py-2.5 px-4">Costume</th>
                             <th className="py-2.5 px-4">Pickup → Return</th>
                             <th className="py-2.5 px-4 text-right">Balance Due</th>
-                            <th className="py-2.5 px-4 text-right">Actions</th>
+                            <th className="py-2.5 px-4 text-right w-[196px] shrink-0">Actions</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-line-soft">
@@ -978,9 +978,9 @@ function BookingsContent() {
                                     {b.depositTotal > 0 && (
                                       <span
                                         title="Refundable security deposit settled after costume return"
-                                        className="ml-2 underline decoration-dotted cursor-help"
+                                        className="ml-2 num text-ink-soft"
                                       >
-                                        Dep {compactDep(b.depositTotal)}
+                                        · Dep {compactDep(b.depositTotal)}
                                       </span>
                                     )}
                                   </div>
@@ -1012,7 +1012,7 @@ function BookingsContent() {
                                 </td>
 
                                 {/* 5. Actions */}
-                                <td className="py-3 px-4 align-middle text-right whitespace-nowrap">
+                                <td className="py-3 px-4 align-middle text-right whitespace-nowrap w-[196px] shrink-0">
                                   {renderActions(b, false)}
                                 </td>
                               </tr>
