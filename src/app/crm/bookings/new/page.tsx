@@ -574,13 +574,6 @@ function NewBookingWizardContent() {
     return Array.from(map.entries()).map(([category, items]) => ({ category, items }));
   }, [filteredGarments]);
 
-  const quickAddSuggestions = useMemo(() => {
-    const pool = garments.filter((g) => !selectedGarmentIds.includes(g.id) && g.status === "AVAILABLE");
-    const preferred = pool.filter((g) => /bridal|engagement|lehenga|gown/i.test(`${g.category} ${g.name}`));
-    const source = preferred.length >= 4 ? preferred : pool;
-    return source.slice(0, 4);
-  }, [garments, selectedGarmentIds]);
-
   const rentalWindowDays = useMemo(() => {
     const a = Date.parse(pickupDate);
     const b = Date.parse(returnDueDate);
@@ -713,9 +706,9 @@ function NewBookingWizardContent() {
           STEP 1: CHOOSE OUTFITS — ABOVE-THE-FOLD SPLIT WORKSPACE
           ========================================================================= */}
       {step === 1 && (
-        <div className="flex flex-col lg:flex-row gap-4 items-start">
-          {/* Left: Sticky Filter Bar + Categorized Outfit Catalog */}
-          <div className="flex-1 min-w-0 w-full space-y-3">
+        <div className="flex flex-col lg:flex-row gap-4 items-start lg:h-[calc(100dvh-7.5rem)] lg:overflow-hidden">
+          {/* Left: Scrollable Catalog Pane with full bottom padding */}
+          <div className="flex-1 min-w-0 w-full lg:h-full lg:overflow-y-auto space-y-3 pb-32 lg:pb-12 pr-0.5">
             {/* Tight Sticky Filter Bar: Search + Date Window + Quick Filters + Category Chips */}
             <div className="surface p-2.5 sm:p-3 sticky top-0 z-20 space-y-2 shadow-xs">
               <div className="flex flex-col sm:flex-row gap-2">
@@ -974,8 +967,8 @@ function NewBookingWizardContent() {
             )}
           </div>
 
-          {/* Tablet & Desktop (>=1024px) Non-Empty Sticky Right Summary Rail */}
-          <aside className="hidden lg:flex flex-col w-72 xl:w-80 shrink-0 sticky top-4 surface p-4 space-y-3.5">
+          {/* Tablet & Desktop (>=1024px) Fixed Selected Outfits Side Box */}
+          <aside className="hidden lg:flex flex-col w-72 xl:w-[340px] shrink-0 self-start sticky top-4 max-h-[calc(100dvh-8.5rem)] overflow-y-auto surface p-4 space-y-3.5">
             {/* Rental Window Summary */}
             <div className="rounded-lg bg-subtle border border-line p-2.5 flex items-center justify-between gap-2 text-xs">
               <div className="min-w-0">
@@ -997,45 +990,11 @@ function NewBookingWizardContent() {
             </div>
 
             {selectedCostumes.length === 0 ? (
-              /* Popular Bridal & Engagement Quick-Add Strip (replaces dead blank space) */
-              <div className="space-y-2">
-                <div className="text-[11px] font-semibold text-ink-soft flex items-center gap-1">
-                  <Sparkles className="w-3.5 h-3.5 text-accent" />
-                  <span>Quick-Add Popular Outfits</span>
-                </div>
-                {quickAddSuggestions.length === 0 ? (
-                  <p className="text-xs text-mute py-4 text-center">Select an outfit from the catalog.</p>
-                ) : (
-                  <div className="space-y-1.5">
-                    {quickAddSuggestions.map((g) => {
-                      const { sku } = parseSkuAndRack(g.id, g.rack, g.shelf);
-                      return (
-                        <div
-                          key={g.id}
-                          className="flex items-center gap-2.5 p-2 rounded-lg bg-subtle border border-line hover:border-accent/40 transition-colors"
-                        >
-                          <div className="w-9 h-11 rounded-md overflow-hidden bg-surface shrink-0 relative border border-line">
-                            <CostumeThumb src={g.mainPhotoUrl} alt={g.name} code={sku} className="absolute inset-0" />
-                          </div>
-                          <div className="min-w-0 flex-1">
-                            <div className="text-xs font-medium text-ink truncate">{g.name}</div>
-                            <div className="num text-[10.5px] text-mute">
-                              {sku} · <strong className="text-ink">{formatINR(g.rentalPrice)}</strong>
-                            </div>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => toggleGarment(g.id)}
-                            aria-label={`Quick add ${g.name}`}
-                            className="w-7 h-7 rounded-md bg-accent-soft text-accent hover:bg-accent hover:text-accent-fg flex items-center justify-center transition-colors cursor-pointer shrink-0"
-                          >
-                            <Plus className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
+              <div className="py-6 text-center space-y-1">
+                <p className="text-xs font-medium text-ink-soft">No outfits selected yet</p>
+                <p className="num text-[11px] text-mute">
+                  {formatDate(pickupDate)} → {formatDate(returnDueDate)}
+                </p>
               </div>
             ) : (
               <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
@@ -1082,7 +1041,7 @@ function NewBookingWizardContent() {
               onClick={() => goToStep(2)}
               className="w-full py-2.5 px-4 bg-accent hover:bg-accent-hover text-accent-fg font-semibold rounded-xl text-xs shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
             >
-              <span>Next: Client Information</span>
+              <span>Next: Client</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </aside>
