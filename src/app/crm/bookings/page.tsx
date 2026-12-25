@@ -1119,7 +1119,7 @@ function BookingsContent() {
               <button
                 onClick={handleExecuteHandover}
                 disabled={submittingHandover}
-                className="flex-1 min-h-11 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs shadow-xs flex items-center justify-center gap-1.5"
+                className="flex-1 min-h-11 btn-action-orange rounded-xl text-xs shadow-xs flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 {submittingHandover ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
                 <span>Confirm Pickup</span>
@@ -1505,7 +1505,7 @@ function BookingsContent() {
                   )}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="min-h-10 px-3 inline-flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-xs transition-colors"
+                  className="min-h-10 px-3 inline-flex items-center justify-center gap-1.5 btn-action-orange rounded-xl text-xs shadow-xs"
                 >
                   <MessageCircle className="w-4 h-4 shrink-0" />
                   <span>WhatsApp Slip</span>

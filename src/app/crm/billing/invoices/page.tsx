@@ -136,7 +136,7 @@ function InvoiceContent() {
       <div className="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 text-xs text-gold-dark font-semibold uppercase tracking-wider mb-1">
-            <Receipt className="w-4 h-4 text-plum" />
+            <Receipt className="w-4 h-4 text-[var(--invoice-maroon)]" />
             <span>Official Rental Invoice &amp; Security Deposit Agreement</span>
           </div>
           <h1 className="text-2xl page-title">Invoices &amp; Receipts</h1>
@@ -148,7 +148,7 @@ function InvoiceContent() {
             <button
               onClick={() => setPrintLayout("A4")}
               className={`px-3 py-1.5 rounded-lg font-bold transition-colors cursor-pointer ${
-                printLayout === "A4" ? "bg-plum text-white" : "text-ink-soft hover:text-ink"
+                printLayout === "A4" ? "bg-[var(--invoice-maroon)] text-white" : "text-ink-soft hover:text-ink"
               }`}
             >
               A4 Agreement
@@ -156,7 +156,7 @@ function InvoiceContent() {
             <button
               onClick={() => setPrintLayout("thermal")}
               className={`px-3 py-1.5 rounded-lg font-bold transition-colors cursor-pointer ${
-                printLayout === "thermal" ? "bg-plum text-white" : "text-ink-soft hover:text-ink"
+                printLayout === "thermal" ? "bg-[var(--invoice-maroon)] text-white" : "text-ink-soft hover:text-ink"
               }`}
             >
               80mm Thermal Receipt
@@ -167,7 +167,7 @@ function InvoiceContent() {
             href={waHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-4 min-h-10 rounded-xl shadow-xs flex items-center gap-1.5 transition-colors"
+            className="btn-action-orange text-xs px-4 min-h-10 rounded-xl shadow-xs flex items-center gap-1.5"
           >
             <MessageCircle className="w-4 h-4" />
             <span>WhatsApp</span>
@@ -199,7 +199,7 @@ function InvoiceContent() {
             const b = bookings.find((item) => item.id === e.target.value);
             if (b) setSelectedBooking(b);
           }}
-          className="p-2 bg-ivory border border-line rounded-lg font-bold text-plum w-full sm:flex-1 sm:max-w-md min-w-0"
+          className="p-2 bg-subtle border border-line rounded-lg font-bold text-[var(--invoice-maroon)] w-full sm:flex-1 sm:max-w-md min-w-0"
         >
           {bookings.map((b) => (
             <option key={b.id} value={b.id}>
@@ -212,34 +212,34 @@ function InvoiceContent() {
       {/* Printable Invoice Container */}
       {printLayout === "A4" ? (
         /* A4 Layout */
-        <div className="bg-white rounded-2xl border border-line-soft p-4 sm:p-8 max-w-4xl mx-auto shadow-sm text-xs font-sans">
+        <div className="bg-white text-slate-900 rounded-2xl border border-[#fecdd3] p-4 sm:p-8 max-w-4xl mx-auto shadow-sm text-xs font-sans">
           {/* Header */}
-          <div className="flex flex-col sm:flex-row print:flex-row justify-between items-start gap-3 border-b-2 border-plum pb-6">
+          <div className="flex flex-col sm:flex-row print:flex-row justify-between items-start gap-3 border-b-2 border-[#7F1D1D] pb-6">
             <div>
-              <div className="font-serif font-black text-2xl text-plum tracking-wider uppercase">
+              <div className="font-serif font-black text-2xl text-[#7F1D1D] tracking-wider uppercase">
                 {shopName}
               </div>
-              <div className="text-[10px] text-gold-dark font-bold uppercase tracking-widest mt-0.5">
+              <div className="text-[10px] text-[#991B1B] font-bold uppercase tracking-widest mt-0.5">
                 Bridal &amp; Occasion Wear Rental Studio
               </div>
-              <div className="text-ink-soft mt-2 space-y-0.5 text-[11px] max-w-md">
+              <div className="text-slate-600 mt-2 space-y-0.5 text-[11px] max-w-md">
                 <div>{shopAddress}</div>
                 <div>Phone / WhatsApp: {shopPhone}</div>
               </div>
             </div>
 
             <div className="sm:text-right print:text-right">
-              <div className="font-bold text-mute uppercase text-[10px] tracking-wider">
+              <div className="font-bold text-slate-500 uppercase text-[10px] tracking-wider">
                 Rental Invoice / Voucher
               </div>
-              <div className="text-lg font-mono font-bold text-plum mt-0.5">
+              <div className="num text-lg font-mono font-bold text-[#7F1D1D] mt-0.5">
                 {selectedBooking.id}
               </div>
-              <div className="text-ink-soft text-[11px] mt-1">
+              <div className="text-slate-600 text-[11px] mt-1">
                 Date: {formatDate(selectedBooking.createdAt)}
               </div>
               <div className="mt-1">
-                <span className="bg-gold-soft text-gold-dark font-bold px-2 py-0.5 rounded text-[10px] border border-line">
+                <span className="bg-[#FFF1F2] text-[#7F1D1D] font-bold px-2 py-0.5 rounded text-[10px] border border-[#FECDD3]">
                   Status: {selectedBooking.status}
                 </span>
               </div>
@@ -290,7 +290,7 @@ function InvoiceContent() {
                 {selectedBooking.items.map((item, idx) => (
                   <tr key={item.garmentId}>
                     <td className="py-3 px-4 text-mute font-mono">{idx + 1}</td>
-                    <td className="py-3 px-3 font-mono font-bold text-plum">
+                    <td className="py-3 px-3 font-mono font-bold text-[#7F1D1D]">
                       {item.garmentId}
                     </td>
                     <td className="py-3 px-3 font-semibold text-ink">{item.name}</td>
@@ -357,7 +357,7 @@ function InvoiceContent() {
                   {formatINR(selectedBooking.depositTotal)}
                 </span>
               </div>
-              <div className="border-t border-line pt-2 flex justify-between font-bold text-sm text-plum">
+              <div className="border-t border-slate-200 pt-2 flex justify-between font-bold text-sm text-[#7F1D1D]">
                 <span>Total:</span>
                 <span className="font-mono">
                   {formatINR(selectedBooking.grandTotal)}
@@ -367,7 +367,7 @@ function InvoiceContent() {
                 <span>Received so far:</span>
                 <span className="font-mono">− {formatINR(advancePayment)}</span>
               </div>
-              <div className="border-t-2 border-plum pt-2 flex justify-between font-black text-sm text-ink">
+              <div className="border-t-2 border-[#7F1D1D] pt-2 flex justify-between font-black text-sm text-slate-900">
                 <span>Final amount to collect:</span>
                 <span className="font-mono">
                   {formatINR(selectedBooking.balanceDue)}
@@ -417,7 +417,7 @@ function InvoiceContent() {
             </div>
             <div>
               <div className="h-10 border-b border-gray-400"></div>
-              <div className="font-bold text-plum mt-1">Authorized Signatory — {shopName}</div>
+              <div className="font-bold text-[#7F1D1D] mt-1">Authorized Signatory — {shopName}</div>
               <div className="text-[10px] text-ink-soft">Bargarh, Odisha Flagship Store</div>
             </div>
           </div>

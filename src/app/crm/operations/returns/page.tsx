@@ -675,7 +675,7 @@ function ReturnsCounterContent() {
                       )}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-4 min-h-10 inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition-colors"
+                      className="px-4 min-h-10 inline-flex items-center gap-1.5 rounded-xl btn-action-orange text-xs shadow-xs"
                     >
                       <MessageCircle className="w-4 h-4" />
                       <span>WhatsApp Settlement Slip</span>

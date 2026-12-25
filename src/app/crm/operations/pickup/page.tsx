@@ -156,7 +156,7 @@ function PickupOperationsContent() {
                 href={doneMsg.waLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-bold inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg transition-colors"
+                className="btn-action-orange inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs"
               >
                 <MessageCircle className="w-3.5 h-3.5" />
                 <span>WhatsApp Handover Slip</span>

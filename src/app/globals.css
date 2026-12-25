@@ -84,10 +84,23 @@
     --danger-fg: #be123c;
     --danger-border: #fecdd3;
 
-    /* Unified Handover / Payment / Print Invoice Semantic Token */
-    --color-handover: #059669;
-    --color-handover-hover: #047857;
-    --color-handover-fg: #ffffff;
+    /* Unified Action Orange (Add Payment, Pay, Handover, WhatsApp Slip, Print Invoice) */
+    --action-orange: #ea580c;
+    --action-orange-hover: #c2410c;
+    --action-orange-fg: #ffffff;
+    --action-orange-tint: #fff7ed;
+    --action-orange-tint-fg: #9a3412;
+    --action-orange-border: #fed7aa;
+
+    --color-handover: var(--action-orange);
+    --color-handover-hover: var(--action-orange-hover);
+    --color-handover-fg: var(--action-orange-fg);
+
+    /* Printable Invoice Maroon Brand Accent */
+    --invoice-maroon: #7f1d1d;
+    --invoice-maroon-dark: #991b1b;
+    --invoice-maroon-tint: #fff1f2;
+    --invoice-maroon-border: #fecdd3;
 
     /* Typography */
     --font-body: var(--font-sans);
@@ -143,9 +156,21 @@
     --danger-fg: #fda4af;
     --danger-border: rgba(251, 113, 133, 0.3);
 
-    --color-handover: #10b981;
-    --color-handover-hover: #34d399;
-    --color-handover-fg: #052e16;
+    --action-orange: #f97316;
+    --action-orange-hover: #fb923c;
+    --action-orange-fg: #ffffff;
+    --action-orange-tint: #2a1408;
+    --action-orange-tint-fg: #fdba74;
+    --action-orange-border: rgba(253, 186, 116, 0.35);
+
+    --color-handover: var(--action-orange);
+    --color-handover-hover: var(--action-orange-hover);
+    --color-handover-fg: var(--action-orange-fg);
+
+    --invoice-maroon: #be123c;
+    --invoice-maroon-dark: #9f1239;
+    --invoice-maroon-tint: #2a0d14;
+    --invoice-maroon-border: rgba(190, 18, 60, 0.45);
   }
 
   html {
@@ -210,15 +235,18 @@ input[type="datetime-local"] {
   color-scheme: inherit;
 }
 
+.btn-action-orange,
 .btn-handover {
-  background-color: var(--color-handover);
-  color: var(--color-handover-fg);
+  background-color: var(--action-orange);
+  color: var(--action-orange-fg);
   font-weight: 600;
   transition: background-color 150ms ease, transform 150ms ease;
 }
+.btn-action-orange:hover:not(:disabled),
 .btn-handover:hover:not(:disabled) {
-  background-color: var(--color-handover-hover);
+  background-color: var(--action-orange-hover);
 }
+.btn-action-orange:disabled,
 .btn-handover:disabled {
   opacity: 0.5;
   cursor: not-allowed;

@@ -1736,7 +1736,7 @@ function NewBookingWizardContent() {
                   href={buildWhatsAppLink(customerWhatsapp || customerPhone, slipText)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-5 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs shadow-md transition-colors"
+                  className="inline-flex items-center gap-2 px-5 py-3 btn-action-orange rounded-xl text-xs shadow-md"
                 >
                   <MessageCircle className="w-4 h-4" />
                   <span>Send WhatsApp Slip</span>
