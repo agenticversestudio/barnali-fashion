@@ -114,8 +114,8 @@ export function AddPaymentModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-black/50 backdrop-blur-xs animate-in fade-in">
-      <div className="bg-surface rounded-2xl max-w-md w-full border border-line shadow-2xl flex flex-col max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-3rem)] overflow-hidden">
+    <div className="fixed inset-0 z-[70] flex items-center justify-center px-3 sm:px-6 pt-[calc(env(safe-area-inset-top)+4.5rem)] sm:pt-20 pb-[max(1.5rem,env(safe-area-inset-bottom))] bg-black/50 backdrop-blur-xs animate-in fade-in">
+      <div className="bg-surface rounded-2xl max-w-md w-full border border-line shadow-2xl flex flex-col max-h-[calc(100dvh-6rem)] overflow-hidden">
         {/* Pinned Header */}
         <div className="shrink-0 flex items-center justify-between p-4 sm:p-5 border-b border-line">
           <div>

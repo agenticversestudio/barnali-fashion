@@ -303,8 +303,8 @@ export default function AvailabilityCalendarPage() {
 
       {/* Cell Detail / Booking Popover Modal */}
       {selectedCell && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] z-50 animate-in fade-in">
-          <div className="bg-surface rounded-2xl max-w-sm w-full p-5 border border-line shadow-2xl space-y-4 max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-3rem)] overflow-y-auto">
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center px-3 sm:px-6 pt-[calc(env(safe-area-inset-top)+4.5rem)] sm:pt-20 pb-[max(1.5rem,env(safe-area-inset-bottom))] z-[60] animate-in fade-in">
+          <div className="bg-surface rounded-2xl max-w-sm w-full p-5 border border-line shadow-2xl space-y-4 max-h-[calc(100dvh-6rem)] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-stone-100">
               <div>
                 <span className="font-mono text-xs font-bold text-plum">

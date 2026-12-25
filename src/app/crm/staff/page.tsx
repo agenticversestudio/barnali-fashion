@@ -331,8 +331,8 @@ export default function StaffPage() {
 
       {/* Create User Modal */}
       {showCreateModal && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] z-50">
-          <div className="bg-surface rounded-2xl shadow-2xl border border-line max-w-md w-full p-5 text-xs animate-in fade-in zoom-in-95 max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-3rem)] overflow-y-auto">
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center px-3 sm:px-6 pt-[calc(env(safe-area-inset-top)+4.5rem)] sm:pt-20 pb-[max(1.5rem,env(safe-area-inset-bottom))] z-[60]">
+          <div className="bg-surface rounded-2xl shadow-2xl border border-line max-w-md w-full p-5 text-xs animate-in fade-in zoom-in-95 max-h-[calc(100dvh-6rem)] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-line-soft">
               <div className="flex items-center gap-2 font-bold text-sm text-plum">
                 <Plus className="w-4 h-4 text-gold" />
@@ -445,8 +445,8 @@ export default function StaffPage() {
 
       {/* Reset Password Modal */}
       {showResetModal && selectedUser && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] z-50">
-          <div className="bg-surface rounded-2xl shadow-2xl border border-line max-w-sm w-full p-5 text-xs animate-in fade-in zoom-in-95 max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-3rem)] overflow-y-auto">
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center px-3 sm:px-6 pt-[calc(env(safe-area-inset-top)+4.5rem)] sm:pt-20 pb-[max(1.5rem,env(safe-area-inset-bottom))] z-[60]">
+          <div className="bg-surface rounded-2xl shadow-2xl border border-line max-w-sm w-full p-5 text-xs animate-in fade-in zoom-in-95 max-h-[calc(100dvh-6rem)] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-line-soft">
               <div className="flex items-center gap-2 font-bold text-sm text-plum">
                 <KeyRound className="w-4 h-4 text-gold" />
