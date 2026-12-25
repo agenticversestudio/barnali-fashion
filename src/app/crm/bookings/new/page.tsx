@@ -25,6 +25,7 @@ import {
   ArrowRight,
   Filter,
   Save,
+  X,
 } from "lucide-react";
 import { bookingsApi, customersApi, draftsApi, garmentsApi } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
@@ -37,6 +38,14 @@ import type { CustomerDto, GarmentDto, QuoteResponse, PayMode, ConflictInfo } fr
 import { calcBilling, depositPayload, planPayload, START_RULES, whole, type BillingInput, type PlanEdit } from "@/lib/billing";
 import type { RentRules } from "@/server/pricing";
 import { PRODUCT_CATEGORIES } from "@/types";
+
+function parseSkuAndRack(rawId: string, rawRack?: string, rawShelf?: string) {
+  const sku = rawId.split(/[·|\n]/)[0].trim().replace(/\s*₹.*$/, "").trim();
+  const rackClean = (rawRack || "").split(/[·|\n]/)[0].trim();
+  const shelfClean = (rawShelf || "").split(/[·|\n]/)[0].trim();
+  const rackLabel = [rackClean, shelfClean].filter(Boolean).join(" · ");
+  return { sku: sku || rawId, rackLabel };
+}
 
 function NewBookingWizardContent() {
   const router = useRouter();
@@ -546,102 +555,102 @@ function NewBookingWizardContent() {
   });
 
   return (
-    <div className="max-w-4xl mx-auto space-y-5 px-1 sm:px-2 pb-16">
-      {/* Top Header */}
-      <div className="flex items-center justify-between bg-white p-3.5 sm:p-4 rounded-2xl border border-line shadow-2xs">
-        <div className="flex items-center gap-3">
+    <div className="max-w-7xl mx-auto space-y-3 px-1 sm:px-2 pb-24 xl:pb-10">
+      {/* Slim Unified Wizard Top Bar (<=56px) */}
+      <div className="surface px-3 py-2 min-h-[52px] flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
           <Link
             href="/crm/bookings"
-            className="p-2 rounded-xl border border-line hover:bg-ivory text-ink-soft hover:text-ink transition-colors min-h-11 min-w-11 flex items-center justify-center"
+            aria-label="Back to Rental Orders"
+            className="p-2 rounded-lg border border-line hover:bg-subtle-hover text-ink-soft hover:text-ink transition-colors shrink-0"
           >
             <ArrowLeft className="w-4 h-4" />
           </Link>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="eyebrow text-plum">BOOKING WIZARD</span>
-            </div>
-            <h1 className="page-title text-lg sm:text-xl">
-              Outfit Rental Booking
-            </h1>
-          </div>
+          <h1 className="font-display font-semibold text-ink text-sm sm:text-base truncate">
+            New Counter Booking
+          </h1>
         </div>
+
+        {/* Inline Step Pills */}
+        {step < 5 && (
+          <div className="hidden md:flex items-center gap-1 bg-subtle p-1 rounded-lg border border-line">
+            {[
+              { s: 1, title: "1. Outfits", icon: Shirt },
+              { s: 2, title: "2. Client", icon: UserCheck },
+              { s: 3, title: "3. Dates", icon: Calendar },
+              { s: 4, title: "4. Billing", icon: Wallet },
+            ].map((item) => {
+              const Icon = item.icon;
+              const isDone = step > item.s;
+              const isCurrent = step === item.s;
+              return (
+                <button
+                  key={item.s}
+                  type="button"
+                  onClick={() => goToStep(item.s)}
+                  className={`px-2.5 py-1 rounded-md text-xs flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
+                    isCurrent
+                      ? "bg-accent text-accent-fg font-semibold shadow-2xs"
+                      : isDone
+                      ? "text-emerald-700 dark:text-emerald-400 font-medium hover:bg-surface"
+                      : "text-ink-soft hover:text-ink"
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5 shrink-0" />
+                  <span>{item.title}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         {step < 5 && (
           <div className="flex items-center gap-2 shrink-0">
+            <span className="md:hidden num text-[11px] font-semibold bg-accent-soft text-accent px-2 py-0.5 rounded-full">
+              {step}/4
+            </span>
+            {draftBanner && (
+              <button
+                type="button"
+                onClick={startFresh}
+                title={draftBanner.text}
+                className="text-[11px] font-medium text-ink-soft hover:text-ink underline cursor-pointer hidden sm:inline"
+              >
+                Start fresh
+              </button>
+            )}
             <button
               type="button"
               onClick={saveDraft}
               disabled={draftBusy}
-              className="min-h-11 px-3 rounded-xl border border-line hover:bg-ivory text-ink-soft text-xs font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+              className="px-2.5 py-1.5 rounded-lg border border-line bg-surface hover:bg-subtle-hover text-ink-soft text-xs font-medium flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
             >
               {draftBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
-              <span>Save as draft</span>
+              <span className="hidden sm:inline">Save draft</span>
             </button>
-            <div className="hidden sm:block text-xs font-semibold text-plum bg-plum/10 border border-plum/20 px-3 py-1.5 rounded-full font-mono">
-              Step {step} of 4
-            </div>
           </div>
         )}
       </div>
 
-      {step < 5 && draftBanner && (
-        <div className="p-3 rounded-xl border border-line bg-ivory text-xs text-ink-soft flex items-center justify-between gap-3">
-          <span>{draftBanner.text}</span>
-          <button type="button" onClick={startFresh} className="shrink-0 min-h-11 px-3 font-semibold text-plum hover:underline cursor-pointer">Start fresh</button>
-        </div>
-      )}
       {step < 5 && draftMsg && (
-        <div role="status" className={`p-3 rounded-xl border text-xs ${draftMsg.ok ? "border-emerald-300 bg-emerald-50 text-emerald-900" : "border-rose-200 bg-rose-50 text-rose-800"}`}>{draftMsg.text}</div>
-      )}
-
-      {/* Wizard Progress Steps Indicator: 1. Costumes -> 2. Customer -> 3. Dates -> 4. Billing */}
-      {step < 5 && (
-        <div className="grid grid-cols-4 gap-1.5 sm:gap-2.5 text-center text-xs">
-          {[
-            { s: 1, title: "1. Costumes", icon: Shirt },
-            { s: 2, title: "2. Customer", icon: UserCheck },
-            { s: 3, title: "3. Dates", icon: Calendar },
-            { s: 4, title: "4. Billing", icon: Wallet },
-          ].map((item) => {
-            const Icon = item.icon;
-            const isDone = step > item.s;
-            const isCurrent = step === item.s;
-            return (
-              <button
-                key={item.s}
-                onClick={() => goToStep(item.s)}
-                className={`p-2.5 sm:p-3 min-h-11 rounded-xl border flex items-center justify-center gap-1.5 sm:gap-2 transition-all cursor-pointer ${
-                  isCurrent
-                    ? "bg-plum text-white border-plum font-bold shadow-xs"
-                    : isDone
-                    ? "bg-emerald-50 text-emerald-800 border-emerald-200 font-semibold"
-                    : "bg-white text-ink-soft border-line hover:border-plum/30"
-                }`}
-              >
-                <Icon className="w-3.5 h-3.5 shrink-0" />
-                <span className="hidden sm:inline">{item.title}</span>
-                <span className="sm:hidden font-mono text-[11px] font-bold">Step {item.s}</span>
-              </button>
-            );
-          })}
-        </div>
+        <div role="status" className={`px-3 py-2 rounded-lg border text-xs ${draftMsg.ok ? "border-emerald-300 bg-emerald-50 text-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-200 dark:border-emerald-800" : "border-rose-200 bg-rose-50 text-rose-800 dark:bg-rose-950/50 dark:text-rose-200 dark:border-rose-800"}`}>{draftMsg.text}</div>
       )}
 
       {stepError && step < 5 && (
         <div
           role="alert"
           ref={(el) => el?.scrollIntoView({ block: "center", behavior: "smooth" })}
-          className="p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-rose-800 text-xs flex items-center gap-2.5 animate-in fade-in"
+          className="px-3.5 py-2.5 bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 rounded-xl text-rose-800 dark:text-rose-200 text-xs flex items-center gap-2 animate-in fade-in"
         >
-          <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+          <AlertTriangle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
           <span className="font-medium">{stepError}</span>
         </div>
       )}
 
       {/* Conflicts Alert Banner (shown on Dates & Quote steps if schedule overlap is detected) */}
       {conflicts.length > 0 && (step === 3 || step === 4) && (
-        <div className="p-4 bg-rose-50 border border-rose-200 rounded-2xl text-xs text-rose-900 space-y-2 animate-in fade-in">
-          <div className="flex items-center gap-2 font-bold text-sm text-rose-800">
+        <div className="p-4 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 rounded-2xl text-xs text-rose-900 dark:text-rose-200 space-y-2 animate-in fade-in">
+          <div className="flex items-center gap-2 font-bold text-sm text-rose-800 dark:text-rose-300">
             <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
             <span>Schedule Conflict Detected (Double-Booking Prevented)</span>
           </div>
@@ -656,7 +665,7 @@ function NewBookingWizardContent() {
                 <button
                   type="button"
                   onClick={() => toggleGarment(c.garmentId)}
-                  className="text-[10px] text-rose-700 underline font-semibold hover:text-rose-900 cursor-pointer ml-2 shrink-0"
+                  className="text-[10px] text-rose-700 dark:text-rose-300 underline font-semibold hover:text-rose-900 cursor-pointer ml-2 shrink-0"
                 >
                   Remove Piece
                 </button>
@@ -667,216 +676,273 @@ function NewBookingWizardContent() {
       )}
 
       {/* =========================================================================
-          STEP 1: COSTUMES & WARDROBE SELECTION
-          - Visual Product Cards with Photo/Preview, SKU, Rack, Rent & Deposit
-          - Category Filter Chips + Quick Search
-          - Sticky / Bottom Selection Summary Bar
+          STEP 1: CHOOSE OUTFITS — ABOVE-THE-FOLD SPLIT WORKSPACE
           ========================================================================= */}
       {step === 1 && (
-        <div className="bg-white rounded-2xl border border-line p-4 sm:p-6 shadow-2xs space-y-5">
-          <div className="border-b border-line-soft pb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-            <div>
-              <span className="eyebrow text-plum">STEP 1 OF 4</span>
-              <h2 className="font-display font-bold text-ink text-base sm:text-lg">
-                Choose Outfits
-              </h2>
-              <p className="text-xs text-mute mt-0.5">
-                Browse bridal &amp; sider lehengas, gowns, gents blazers/tuxedos/jodhpuri, couple pairs, haldi-mehendi outfits and jewellery.
-              </p>
-            </div>
-            <div className="flex items-center gap-2 self-start sm:self-auto">
-              <span className="num font-bold text-xs bg-plum/10 text-plum border border-plum/20 px-3 py-1 rounded-full">
-                {selectedGarmentIds.length} Selected
-              </span>
-            </div>
-          </div>
+        <div className="flex flex-col xl:flex-row gap-4 items-start">
+          {/* Left: Sticky Filter Bar + Outfit Grid */}
+          <div className="flex-1 min-w-0 w-full space-y-3">
+            {/* Tight Sticky Filter Bar: Date Window + Search + Category Chips */}
+            <div className="surface p-2.5 sm:p-3 sticky top-0 z-20 space-y-2 shadow-xs">
+              <div className="flex flex-col sm:flex-row gap-2">
+                {/* Search */}
+                <div className="relative flex-1">
+                  <input
+                    type="text"
+                    value={garmentSearch}
+                    onChange={(e) => setGarmentSearch(e.target.value)}
+                    placeholder="Search SKU, outfit name, colour, rack..."
+                    className="w-full pl-9 pr-8 py-2 bg-subtle border border-line rounded-lg text-xs text-ink placeholder-mute focus:outline-none focus:ring-2 focus:ring-accent/25 focus:border-accent"
+                  />
+                  <Search className="w-3.5 h-3.5 text-mute absolute left-3 top-2.5" />
+                  {garmentSearch && (
+                    <button
+                      type="button"
+                      onClick={() => setGarmentSearch("")}
+                      aria-label="Clear search"
+                      className="absolute right-0 top-0 w-8 h-8 flex items-center justify-center text-mute hover:text-ink"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
 
-          {/* Search Bar & Category Filter Pills */}
-          <div className="space-y-2.5">
-            <div className="relative">
-              <input
-                type="text"
-                value={garmentSearch}
-                onChange={(e) => setGarmentSearch(e.target.value)}
-                placeholder="Search by SKU (e.g. LF-001), name, colour, or rack location..."
-                className="w-full pl-9 pr-4 min-h-11 py-2.5 bg-ivory border border-line rounded-xl text-xs text-ink focus:outline-none focus:ring-2 focus:ring-plum/30 focus:border-plum"
-              />
-              <Search className="w-4 h-4 text-mute absolute left-3 top-3" />
+                {/* Inline Date Window */}
+                <div className="flex items-center gap-1.5 bg-subtle border border-line rounded-lg px-2 py-1 shrink-0">
+                  <Calendar className="w-3.5 h-3.5 text-accent shrink-0" />
+                  <input
+                    type="date"
+                    value={pickupDate}
+                    onChange={(e) => {
+                      const v = e.target.value;
+                      setPickupDate(v);
+                      if (v > returnDueDate) setReturnDueDate(v);
+                    }}
+                    aria-label="Pickup date"
+                    className="num bg-transparent text-[11px] font-medium text-ink focus:outline-none w-[108px]"
+                  />
+                  <span className="text-mute text-xs">→</span>
+                  <input
+                    type="date"
+                    value={returnDueDate}
+                    min={pickupDate}
+                    onChange={(e) => setReturnDueDate(e.target.value)}
+                    aria-label="Return date"
+                    className="num bg-transparent text-[11px] font-medium text-ink focus:outline-none w-[108px]"
+                  />
+                </div>
+              </div>
+
+              {/* Horizontal Category Chips */}
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-xs flex-1">
+                  {uniqueCategories.map((cat) => (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setSelectedCategory(cat)}
+                      className={`px-2.5 py-1 rounded-full text-[11px] font-medium whitespace-nowrap transition-colors cursor-pointer shrink-0 ${
+                        selectedCategory === cat
+                          ? "bg-accent text-accent-fg font-semibold"
+                          : "bg-subtle hover:bg-subtle-hover text-ink-soft border border-line"
+                      }`}
+                    >
+                      {cat === "ALL" ? `All (${filteredGarments.length})` : cat}
+                    </button>
+                  ))}
+                </div>
+                {loadingGarments && (
+                  <span className="text-[11px] text-accent font-medium flex items-center gap-1 shrink-0">
+                    <Loader2 className="w-3 h-3 animate-spin" />
+                    <span className="hidden sm:inline">Checking</span>
+                  </span>
+                )}
+              </div>
             </div>
 
-            {/* Category Pills */}
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar text-xs">
-              {uniqueCategories.map((cat) => (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => setSelectedCategory(cat)}
-                  className={`px-3 min-h-11 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
-                    selectedCategory === cat
-                      ? "bg-plum text-white shadow-2xs"
-                      : "bg-ivory hover:bg-stone-100 text-ink-soft border border-line"
-                  }`}
-                >
-                  {cat === "ALL" ? "All Pieces" : cat}
-                </button>
-              ))}
-            </div>
-          </div>
+            {!loadingGarments && garmentsError && (
+              <div role="alert" className="p-3 rounded-xl border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-200 text-xs flex items-center justify-between gap-3">
+                <span>{garmentsError} The list below may be incomplete.</span>
+                <button type="button" onClick={() => setGarmentsReload((n) => n + 1)} className="px-3 py-1.5 rounded-lg bg-rose-600 text-white font-semibold cursor-pointer">Try again</button>
+              </div>
+            )}
 
-          <div className="flex items-center justify-between text-[11px] text-mute pt-1">
-            <span>
-              Showing {filteredGarments.length} outfits available for rental window{" "}
-              <span className="font-mono font-semibold text-ink">{pickupDate}</span> to{" "}
-              <span className="font-mono font-semibold text-ink">{returnDueDate}</span>.
-            </span>
-            {loadingGarments && (
-              <span className="text-plum font-semibold flex items-center gap-1">
-                <Loader2 className="w-3 h-3 animate-spin" />
-                <span>Checking...</span>
-              </span>
+            {!loadingGarments && !garmentsError && filteredGarments.length === 0 ? (
+              <div className="surface p-10 text-center text-xs text-mute">
+                No costume found matching your search. Try adjusting the search term or category filter.
+              </div>
+            ) : (
+              /* Clean Outfit Grid: 2-col Mobile, 3-col Tablet/Desktop */
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-3.5">
+                {filteredGarments.map((g) => {
+                  const isSelected = selectedGarmentIds.includes(g.id);
+                  const { sku, rackLabel } = parseSkuAndRack(g.id, g.rack, g.shelf);
+                  return (
+                    <article
+                      key={g.id}
+                      onClick={() => toggleGarment(g.id)}
+                      className={`group relative overflow-hidden rounded-xl border transition-all cursor-pointer flex flex-col bg-surface ${
+                        isSelected
+                          ? "border-accent ring-2 ring-accent/40 shadow-sm"
+                          : "border-line hover:border-accent/40"
+                      }`}
+                    >
+                      {/* 4:5 Portrait Catalogue Media */}
+                      <div className="aspect-[4/5] relative overflow-hidden bg-subtle">
+                        <CostumeThumb
+                          src={g.mainPhotoUrl}
+                          alt={g.name}
+                          code={sku}
+                          className="absolute inset-0"
+                          imgClassName="group-hover:scale-105 transition-transform duration-500"
+                        />
+
+                        {/* Top-Left: Clean SKU */}
+                        <span className="num absolute top-2 left-2 z-10 font-semibold text-[10px] bg-black/75 text-white px-1.5 py-0.5 rounded backdrop-blur-xs">
+                          {sku}
+                        </span>
+
+                        {/* Top-Right: Selection Check */}
+                        <div
+                          className={`absolute top-2 right-2 z-10 w-6 h-6 rounded-md flex items-center justify-center transition-all ${
+                            isSelected
+                              ? "bg-accent text-accent-fg shadow-xs"
+                              : "bg-surface/90 border border-line text-transparent"
+                          }`}
+                        >
+                          <Check className="w-3.5 h-3.5 stroke-[3]" />
+                        </div>
+
+                        {/* Bottom-Left: Size */}
+                        <span className="num absolute bottom-2 left-2 z-10 text-[10px] font-semibold bg-surface/90 text-ink border border-line px-1.5 py-0.5 rounded-full backdrop-blur-xs">
+                          {g.size}
+                        </span>
+
+                        {/* Bottom-Right: Availability Status */}
+                        <div className="absolute bottom-2 right-2 z-10">
+                          <StatusBadge status={g.status} className="text-[10px] py-0.5 px-1.5 shadow-xs backdrop-blur-xs" />
+                        </div>
+                      </div>
+
+                      {/* Clean Card Body */}
+                      <div className="p-2.5 sm:p-3 flex-1 flex flex-col justify-between gap-2">
+                        <div>
+                          <h3
+                            className="font-semibold text-xs sm:text-[13px] text-ink truncate"
+                            title={g.name}
+                          >
+                            {g.name}
+                          </h3>
+                          <div className="flex items-center justify-between gap-1.5 mt-1">
+                            <span className="text-[10px] text-mute truncate">{g.category}</span>
+                            {rackLabel && (
+                              <span className="inline-flex items-center gap-0.5 text-[10px] text-ink-soft bg-subtle border border-line px-1.5 py-0.5 rounded shrink-0">
+                                <MapPin className="w-2.5 h-2.5 text-accent shrink-0" />
+                                <span className="num font-medium">{rackLabel}</span>
+                              </span>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="pt-1.5 border-t border-line-soft flex items-baseline justify-between gap-1">
+                          <span className="num font-bold text-sm sm:text-base text-ink">
+                            {formatINR(g.rentalPrice)}
+                          </span>
+                          <span className="num text-[10.5px] font-medium text-mute">
+                            Dep {formatINR(g.securityDeposit)}
+                          </span>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
             )}
           </div>
 
-          {/* Visual Garment Cards Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-3.5 max-h-[520px] overflow-y-auto pr-1">
-            {filteredGarments.map((g) => {
-              const isSelected = selectedGarmentIds.includes(g.id);
-              return (
-                <article
-                  key={g.id}
-                  onClick={() => toggleGarment(g.id)}
-                  className={`group relative overflow-hidden rounded-2xl border transition-all cursor-pointer flex flex-col ${
-                    isSelected
-                      ? "bg-plum/5 border-plum ring-2 ring-plum shadow-xs"
-                      : "bg-white border-line hover:border-plum/40 hover:shadow-2xs"
-                  }`}
-                >
-                  {/* Card Media (aspect-[16/10] compact catalogue ratio) */}
-                  <div className="aspect-[16/10] relative overflow-hidden bg-ivory-deep">
-                    <CostumeThumb
-                      src={g.mainPhotoUrl}
-                      alt={g.name}
-                      code={g.id}
-                      className="absolute inset-0"
-                      imgClassName="group-hover:scale-105 transition-transform duration-500"
-                    />
+          {/* Desktop (>=1280px) Sticky Right-Rail Order Summary */}
+          <aside className="hidden xl:flex flex-col w-80 shrink-0 sticky top-4 surface p-4 space-y-3.5">
+            <div className="flex items-center justify-between border-b border-line-soft pb-2.5">
+              <h2 className="text-sm font-semibold text-ink">Selected Outfits</h2>
+              <span className="num text-xs font-semibold bg-accent-soft text-accent px-2 py-0.5 rounded-full">
+                {selectedGarmentIds.length}
+              </span>
+            </div>
 
-                    {/* Top-Left: SKU Badge */}
-                    <div className="absolute top-2 left-2 z-10">
-                      <span className="num font-bold text-[10px] bg-black/75 text-white px-2 py-0.5 rounded-md backdrop-blur-xs shadow-xs">
-                        {g.id}
-                      </span>
-                    </div>
-
-                    {/* Top-Right: Selection Indicator Checkbox */}
-                    <div className="absolute top-2 right-2 z-10">
-                      <div
-                        className={`w-6 h-6 rounded-lg flex items-center justify-center transition-all ${
-                          isSelected
-                            ? "bg-plum text-white shadow-xs"
-                            : "bg-white/90 border border-line text-transparent"
-                        }`}
-                      >
-                        <Check className="w-3.5 h-3.5 stroke-[3]" />
-                      </div>
-                    </div>
-
-                    {/* Bottom-Right: Availability Status Badge */}
-                    <div className="absolute bottom-2 right-2 z-10">
-                      <StatusBadge status={g.status} className="text-[10px] py-0.5 px-2 shadow-xs backdrop-blur-xs" />
-                    </div>
-
-                    {/* Bottom-Left: Size Tag */}
-                    <div className="absolute bottom-2 left-2 z-10">
-                      <span className="num text-[10px] font-bold bg-white/95 text-plum border border-plum/30 px-2 py-0.5 rounded-full shadow-2xs backdrop-blur-xs">
-                        Size {g.size}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Card Details */}
-                  <div className="p-3 flex-1 flex flex-col justify-between gap-2">
-                    <div>
-                      <div className="flex items-center justify-between gap-1">
-                        <span className="eyebrow-mute text-[9px] uppercase tracking-wider truncate">
-                          {g.category}
-                        </span>
-                        <div className="flex items-center gap-1 text-[10.5px] text-ink-soft shrink-0">
-                          <MapPin className="w-3 h-3 text-plum shrink-0" />
-                          <span className="num font-semibold">{g.rack}{g.shelf ? ` · ${g.shelf}` : ""}</span>
+            {selectedCostumes.length === 0 ? (
+              <p className="text-xs text-mute py-6 text-center">
+                Tap any outfit card on the left to add it to this booking.
+              </p>
+            ) : (
+              <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
+                {selectedCostumes.map((g) => {
+                  const { sku } = parseSkuAndRack(g.id, g.rack, g.shelf);
+                  return (
+                    <div key={g.id} className="flex items-center justify-between gap-2 p-2 rounded-lg bg-subtle border border-line text-xs">
+                      <div className="min-w-0">
+                        <div className="num font-semibold text-ink truncate">{sku} · {g.name}</div>
+                        <div className="num text-[11px] text-mute">
+                          Rent {formatINR(g.rentalPrice)} · Dep {formatINR(g.securityDeposit)}
                         </div>
                       </div>
-                      <h3
-                        className="font-display font-semibold text-xs sm:text-[13px] text-ink line-clamp-2 mt-0.5 leading-snug"
-                        title={g.name}
+                      <button
+                        type="button"
+                        onClick={() => toggleGarment(g.id)}
+                        aria-label={`Remove ${g.name}`}
+                        className="p-1 text-mute hover:text-rose-600 cursor-pointer shrink-0"
                       >
-                        {g.name}
-                      </h3>
-                      {g.colour && (
-                        <span className="text-[10.5px] text-mute truncate block mt-0.5">
-                          {g.colour}{g.fabric ? ` · ${g.fabric}` : ""}
-                        </span>
-                      )}
+                        <X className="w-3.5 h-3.5" />
+                      </button>
                     </div>
-
-                    {/* Pricing Row */}
-                    <div className="pt-2 border-t border-line-soft flex items-baseline justify-between">
-                      <div>
-                        <span className="eyebrow-mute text-[8px] block">Rent</span>
-                        <span className="num font-display font-bold text-sm sm:text-base text-plum leading-none">
-                          {formatINR(g.rentalPrice)}
-                        </span>
-                      </div>
-                      <div className="text-right">
-                        <span className="eyebrow-mute text-[8px] block">Deposit</span>
-                        <span className="num text-[11px] font-semibold text-ink-soft leading-none">
-                          {formatINR(g.securityDeposit)}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-
-          {!loadingGarments && garmentsError && (
-            <div role="alert" className="p-4 mb-3 rounded-2xl border border-rose-200 bg-rose-50 text-rose-700 text-xs flex items-center justify-between gap-3">
-              <span>{garmentsError} The list below may be incomplete.</span>
-              <button type="button" onClick={() => setGarmentsReload((n) => n + 1)} className="min-h-11 px-4 rounded-xl bg-rose-600 text-white font-bold cursor-pointer">Try again</button>
-            </div>
-          )}
-
-          {!loadingGarments && !garmentsError && filteredGarments.length === 0 && (
-            <div className="p-8 text-center text-xs text-mute border border-dashed border-line rounded-2xl bg-ivory">
-              No costume found matching your search. Try adjusting the search term or category filter.
-            </div>
-          )}
-
-          {/* Selection Bottom Summary Bar & Action */}
-          <div className="pt-3 border-t border-line-soft flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-plum/5 p-3.5 sm:p-4 rounded-xl border border-plum/15">
-            <div>
-              <div className="font-semibold text-xs sm:text-sm text-ink">
-                {selectedGarmentIds.length === 0
-                  ? "No outfit selected yet"
-                  : selectedGarmentIds.length === 1
-                  ? "1 Outfit Selected"
-                  : `${selectedGarmentIds.length} Outfits Selected`}
+                  );
+                })}
               </div>
-              <div className="text-[11px] text-mute mt-0.5">
-                Base Rent: <strong className="font-mono text-plum">{formatINR(totalBaseRent)}</strong> · Deposit:{" "}
-                <strong className="font-mono text-ink-soft">{formatINR(totalBaseDeposit)}</strong>
+            )}
+
+            <div className="pt-2.5 border-t border-line-soft space-y-1.5 text-xs">
+              <div className="flex justify-between">
+                <span className="text-ink-soft">Base Rent</span>
+                <span className="num font-bold text-ink">{formatINR(totalBaseRent)}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-ink-soft">Refundable Deposit</span>
+                <span className="num font-semibold text-ink-soft">{formatINR(totalBaseDeposit)}</span>
               </div>
             </div>
 
             <button
+              type="button"
               onClick={() => goToStep(2)}
-              disabled={selectedGarmentIds.length === 0}
-              className="px-6 py-2.5 bg-plum hover:bg-plum-dark disabled:opacity-40 text-white font-semibold rounded-xl text-xs shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer min-h-11 shrink-0"
+              className="w-full py-2.5 px-4 bg-accent hover:bg-accent-hover text-accent-fg font-semibold rounded-xl text-xs shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
             >
               <span>Next: Client Information</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
+          </aside>
+
+          {/* Mobile & Tablet (<1280px) Sticky Bottom Selection Dock */}
+          <div className="xl:hidden fixed bottom-16 md:bottom-0 left-0 right-0 z-30 border-t border-line bg-surface/95 backdrop-blur-md px-3.5 py-2.5 shadow-lg">
+            <div className="max-w-4xl mx-auto flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <div className="text-xs font-semibold text-ink truncate">
+                  {selectedGarmentIds.length === 0
+                    ? "Select outfits to continue"
+                    : `${selectedGarmentIds.length} ${selectedGarmentIds.length === 1 ? "Outfit" : "Outfits"} Selected`}
+                </div>
+                <div className="num text-[11px] text-mute truncate">
+                  Rent <strong className="text-ink">{formatINR(totalBaseRent)}</strong> · Dep{" "}
+                  <strong>{formatINR(totalBaseDeposit)}</strong>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => goToStep(2)}
+                className="px-4 py-2.5 bg-accent hover:bg-accent-hover text-accent-fg font-semibold rounded-xl text-xs shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer shrink-0"
+              >
+                <span>Next: Client</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
           </div>
         </div>
       )}
