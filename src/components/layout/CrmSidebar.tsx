@@ -23,11 +23,9 @@ import {
   PanelLeftOpen,
   Plus,
   FileClock,
-  X,
-  ArrowRight,
 } from "lucide-react";
 import { BrandMark } from "@/components/ui/BrandMark";
-import { cn, formatINR } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { useAuth } from "@/context/AuthContext";
 import { useSidebar } from "@/context/SidebarContext";
 import { alertsApi } from "@/lib/api";
@@ -147,7 +145,7 @@ function NavLink({
 export function CrmSidebar() {
   const pathname = usePathname();
   const { user, isAdmin, logout } = useAuth();
-  const { isCollapsed, toggleSidebar, bookingSelection } = useSidebar();
+  const { isCollapsed, toggleSidebar } = useSidebar();
   const [alertCount, setAlertCount] = useState<number>(0);
 
   useEffect(() => {
@@ -265,92 +263,15 @@ export function CrmSidebar() {
               OPERATIONS
             </div>
           )}
-          {OPERATIONS_NAV.map((item) => {
-            if (item.href === "/crm/calendar" && bookingSelection) {
-              if (isCollapsed) {
-                return (
-                  <button
-                    key="selected-outfits-rail"
-                    type="button"
-                    onClick={bookingSelection.onNext}
-                    title={`Selected Outfits (${bookingSelection.items.length}) · Next: Client`}
-                    className="w-11 h-11 mx-auto rounded-2xl bg-accent-soft text-accent border border-accent-border flex flex-col items-center justify-center text-[10px] font-bold cursor-pointer hover:bg-accent hover:text-accent-fg transition-colors"
-                  >
-                    <Shirt className="w-4 h-4" />
-                    <span className="num leading-none mt-0.5">{bookingSelection.items.length}</span>
-                  </button>
-                );
-              }
-              return (
-                <div
-                  key="selected-outfits-slot"
-                  className="my-1.5 p-2.5 rounded-xl bg-surface border border-line shadow-2xs space-y-2"
-                >
-                  <div className="flex items-center justify-between gap-1">
-                    <span className="text-[11px] font-semibold text-ink">Selected Outfits</span>
-                    <span className="num text-[10px] font-bold bg-accent-soft text-accent px-1.5 py-0.5 rounded-full">
-                      {bookingSelection.items.length}
-                    </span>
-                  </div>
-
-                  {bookingSelection.items.length === 0 ? (
-                    <p className="text-[11px] text-mute py-1">Tap cards to select outfits</p>
-                  ) : (
-                    <div className="space-y-1 max-h-28 overflow-y-auto pr-0.5">
-                      {bookingSelection.items.map((o) => (
-                        <div
-                          key={o.id}
-                          className="flex items-center justify-between gap-1.5 px-2 py-1 rounded-md bg-subtle border border-line text-[11px]"
-                        >
-                          <div className="min-w-0 flex-1">
-                            <div className="font-medium text-ink truncate">{o.name}</div>
-                            <div className="num text-[10px] text-mute">{o.sku} · {formatINR(o.rentalPrice)}</div>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => bookingSelection.onRemove(o.id)}
-                            aria-label={`Remove ${o.name}`}
-                            className="p-0.5 text-mute hover:text-rose-600 cursor-pointer shrink-0"
-                          >
-                            <X className="w-3 h-3" />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-
-                  <div className="pt-1.5 border-t border-line-soft space-y-0.5 text-[11px]">
-                    <div className="flex justify-between">
-                      <span className="text-ink-soft">Base Rent</span>
-                      <span className="num font-bold text-ink">{formatINR(bookingSelection.baseRent)}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-ink-soft">Refundable Dep</span>
-                      <span className="num font-semibold text-ink-soft">{formatINR(bookingSelection.baseDeposit)}</span>
-                    </div>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={bookingSelection.onNext}
-                    className="w-full py-1.5 px-2.5 bg-accent hover:bg-accent-hover text-accent-fg font-semibold rounded-lg text-[11px] transition-colors flex items-center justify-center gap-1 cursor-pointer"
-                  >
-                    <span>Next: Client</span>
-                    <ArrowRight className="w-3 h-3" />
-                  </button>
-                </div>
-              );
-            }
-            return (
-              <NavLink
-                key={item.href}
-                {...item}
-                active={isActive(item.href)}
-                badge={item.href === "/crm/dashboard" && alertCount > 0 ? alertCount : undefined}
-                isCollapsed={isCollapsed}
-              />
-            );
-          })}
+          {OPERATIONS_NAV.map((item) => (
+            <NavLink
+              key={item.href}
+              {...item}
+              active={isActive(item.href)}
+              badge={item.href === "/crm/dashboard" && alertCount > 0 ? alertCount : undefined}
+              isCollapsed={isCollapsed}
+            />
+          ))}
         </div>
 
         {/* CLIENT BOOK */}

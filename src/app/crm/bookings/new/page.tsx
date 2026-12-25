@@ -52,7 +52,7 @@ function NewBookingWizardContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { user } = useAuth();
-  const { setBookingSelection } = useSidebar();
+  const { isCollapsed: sidebarCollapsed } = useSidebar();
 
   // Wizard Step:
   // 1 = Costumes (Visual Selection & Wardrobe Inspection)
@@ -583,33 +583,6 @@ function NewBookingWizardContent() {
     return Math.round((b - a) / 86400000) + 1;
   }, [pickupDate, returnDueDate]);
 
-  // Sync Selected Outfits summary into the Sidebar Calendar slot on Step 1
-  const toggleGarmentRef = useRef(toggleGarment);
-  toggleGarmentRef.current = toggleGarment;
-  const goToStepRef = useRef(goToStep);
-  goToStepRef.current = goToStep;
-
-  useEffect(() => {
-    if (step !== 1) {
-      setBookingSelection(null);
-      return;
-    }
-    setBookingSelection({
-      items: selectedCostumes.map((g) => ({
-        id: g.id,
-        sku: parseSkuAndRack(g.id, g.rack, g.shelf).sku,
-        name: g.name,
-        rentalPrice: g.rentalPrice,
-      })),
-      baseRent: totalBaseRent,
-      baseDeposit: totalBaseDeposit,
-      onRemove: (id) => toggleGarmentRef.current(id),
-      onNext: () => goToStepRef.current(2),
-    });
-  }, [step, selectedCostumes, totalBaseRent, totalBaseDeposit, setBookingSelection]);
-
-  useEffect(() => () => setBookingSelection(null), [setBookingSelection]);
-
   return (
     <div className="w-full space-y-2.5 px-1 sm:px-2 pb-24 lg:pb-4">
       {/* Slim Unified Wizard Top Bar (<=56px) */}
@@ -662,6 +635,20 @@ function NewBookingWizardContent() {
 
         {step < 5 && (
           <div className="flex items-center gap-2 shrink-0">
+            {step === 1 && (
+              <button
+                type="button"
+                onClick={() => goToStep(2)}
+                className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-accent-soft text-accent border border-accent-border cursor-pointer hover:bg-accent hover:text-accent-fg transition-colors"
+              >
+                <span className="num">
+                  {selectedGarmentIds.length === 0
+                    ? "0 selected"
+                    : `${selectedGarmentIds.length} selected · ${formatINR(totalBaseRent)}`}
+                </span>
+                <ArrowRight className="w-3 h-3" />
+              </button>
+            )}
             <span className="md:hidden num text-[11px] font-semibold bg-accent-soft text-accent px-2 py-0.5 rounded-full">
               {step}/4
             </span>
@@ -735,12 +722,12 @@ function NewBookingWizardContent() {
           STEP 1: CHOOSE OUTFITS — FULL-WIDTH 4–5 COL GRID + MERGED STICKY TOOLBAR
           ========================================================================= */}
       {step === 1 && (
-        <div className="space-y-3 pb-24 lg:pb-6">
-          {/* Single Compact Sticky Toolbar: Search + Date Window + Category Pills + Available only */}
+        <div className="space-y-3 pb-28">
+          {/* Single Compact Sticky Toolbar: Search + Date Window + 4d + Available only flush on one row */}
           <div className="surface p-2.5 sticky top-0 z-20 space-y-2 shadow-xs">
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap lg:flex-nowrap items-center gap-2">
               {/* Search */}
-              <div className="relative flex-1 min-w-[200px]">
+              <div className="relative flex-1 min-w-[180px]">
                 <input
                   type="text"
                   value={garmentSearch}
@@ -894,7 +881,11 @@ function NewBookingWizardContent() {
                       </div>
 
                       {!isCollapsed && (
-                        <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-5 gap-2.5 sm:gap-3">
+                        <div
+                          className={`grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 ${
+                            sidebarCollapsed ? "xl:grid-cols-6 2xl:grid-cols-7" : ""
+                          }`}
+                        >
                           {shownItems.map((g) => {
                             const isSelected = selectedGarmentIds.includes(g.id);
                             const { sku, rackLabel } = parseSkuAndRack(g.id, g.rack, g.shelf);
@@ -985,24 +976,53 @@ function NewBookingWizardContent() {
             )}
           </div>
 
-          {/* Mobile (<1024px) Sticky Bottom Selection Dock */}
-          <div className="lg:hidden fixed bottom-16 md:bottom-0 left-0 right-0 z-30 border-t border-line bg-surface/95 backdrop-blur-md px-3.5 py-2.5 shadow-lg">
-            <div className="max-w-4xl mx-auto flex items-center justify-between gap-3">
-              <div className="min-w-0">
-                <div className="text-xs font-semibold text-ink truncate">
-                  {selectedGarmentIds.length === 0
-                    ? "Select outfits to continue"
-                    : `${selectedGarmentIds.length} ${selectedGarmentIds.length === 1 ? "Outfit" : "Outfits"} Selected`}
-                </div>
-                <div className="num text-[11px] text-mute truncate">
-                  Rent <strong className="text-ink">{formatINR(totalBaseRent)}</strong> · Dep{" "}
-                  <strong>{formatINR(totalBaseDeposit)}</strong>
-                </div>
+          {/* Compact Non-Blocking Bottom Selection Dock (all breakpoints) */}
+          <div
+            className={`fixed bottom-16 md:bottom-0 left-0 lg:left-(--sidebar-w) right-0 z-30 border-t border-line bg-surface/95 backdrop-blur-md px-3.5 py-2 shadow-lg transition-all ${
+              selectedGarmentIds.length === 0 ? "lg:hidden" : ""
+            }`}
+          >
+            <div className="w-full flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2 min-w-0 flex-1 overflow-x-auto no-scrollbar">
+                {selectedCostumes.length === 0 ? (
+                  <span className="text-xs font-medium text-ink-soft">Select outfits to continue</span>
+                ) : (
+                  <>
+                    <div className="hidden sm:flex items-center gap-1.5 shrink-0">
+                      {selectedCostumes.map((g) => {
+                        const { sku } = parseSkuAndRack(g.id, g.rack, g.shelf);
+                        return (
+                          <span
+                            key={g.id}
+                            className="inline-flex items-center gap-1.5 pl-2 pr-1 py-1 rounded-full bg-subtle border border-line text-[11px] font-medium text-ink whitespace-nowrap"
+                          >
+                            <span className="num font-semibold text-accent">{sku}</span>
+                            <span className="max-w-[110px] truncate">{g.name}</span>
+                            <button
+                              type="button"
+                              onClick={() => toggleGarment(g.id)}
+                              aria-label={`Remove ${g.name}`}
+                              className="p-0.5 text-mute hover:text-rose-600 cursor-pointer"
+                            >
+                              <X className="w-3 h-3" />
+                            </button>
+                          </span>
+                        );
+                      })}
+                    </div>
+                    <div className="num text-xs text-ink-soft whitespace-nowrap shrink-0">
+                      <span className="sm:hidden font-semibold text-ink">{selectedCostumes.length} selected · </span>
+                      Rent <strong className="text-ink">{formatINR(totalBaseRent)}</strong> · Dep{" "}
+                      <strong className="text-ink-soft">{formatINR(totalBaseDeposit)}</strong>
+                    </div>
+                  </>
+                )}
               </div>
+
               <button
                 type="button"
                 onClick={() => goToStep(2)}
-                className="px-4 py-2.5 bg-accent hover:bg-accent-hover text-accent-fg font-semibold rounded-xl text-xs shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer shrink-0"
+                className="px-4 py-2 bg-accent hover:bg-accent-hover text-accent-fg font-semibold rounded-xl text-xs shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer shrink-0"
               >
                 <span>Next: Client</span>
                 <ArrowRight className="w-3.5 h-3.5" />
