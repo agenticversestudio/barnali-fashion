@@ -52,7 +52,7 @@ function NewBookingWizardContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { user } = useAuth();
-  const { isCollapsed: sidebarCollapsed } = useSidebar();
+  const { setBookingSelection } = useSidebar();
 
   // Wizard Step:
   // 1 = Costumes (Visual Selection & Wardrobe Inspection)
@@ -583,6 +583,33 @@ function NewBookingWizardContent() {
     return Math.round((b - a) / 86400000) + 1;
   }, [pickupDate, returnDueDate]);
 
+  // Sync Selected Outfits summary into the Sidebar Calendar slot on Step 1
+  const toggleGarmentRef = useRef(toggleGarment);
+  toggleGarmentRef.current = toggleGarment;
+  const goToStepRef = useRef(goToStep);
+  goToStepRef.current = goToStep;
+
+  useEffect(() => {
+    if (step !== 1) {
+      setBookingSelection(null);
+      return;
+    }
+    setBookingSelection({
+      items: selectedCostumes.map((g) => ({
+        id: g.id,
+        sku: parseSkuAndRack(g.id, g.rack, g.shelf).sku,
+        name: g.name,
+        rentalPrice: g.rentalPrice,
+      })),
+      baseRent: totalBaseRent,
+      baseDeposit: totalBaseDeposit,
+      onRemove: (id) => toggleGarmentRef.current(id),
+      onNext: () => goToStepRef.current(2),
+    });
+  }, [step, selectedCostumes, totalBaseRent, totalBaseDeposit, setBookingSelection]);
+
+  useEffect(() => () => setBookingSelection(null), [setBookingSelection]);
+
   return (
     <div className="w-full space-y-2.5 px-1 sm:px-2 pb-24 lg:pb-4">
       {/* Slim Unified Wizard Top Bar (<=56px) */}
@@ -705,29 +732,29 @@ function NewBookingWizardContent() {
       )}
 
       {/* =========================================================================
-          STEP 1: CHOOSE OUTFITS — ABOVE-THE-FOLD SPLIT WORKSPACE
+          STEP 1: CHOOSE OUTFITS — FULL-WIDTH 4–5 COL GRID + MERGED STICKY TOOLBAR
           ========================================================================= */}
       {step === 1 && (
-        <div className="flex flex-col gap-3 lg:h-[calc(100dvh-7.5rem)] lg:overflow-hidden">
-          {/* Pinned Single Sticky Filter Strip: Search + Date Window (with day count) + Category Chips + Available only */}
-          <div className="surface p-2.5 sm:p-3 sticky top-0 z-20 shrink-0 space-y-2 shadow-xs">
-            <div className="flex flex-col sm:flex-row gap-2">
+        <div className="space-y-3 pb-24 lg:pb-6">
+          {/* Single Compact Sticky Toolbar: Search + Date Window + Category Pills + Available only */}
+          <div className="surface p-2.5 sticky top-0 z-20 space-y-2 shadow-xs">
+            <div className="flex flex-wrap items-center gap-2">
               {/* Search */}
-              <div className="relative flex-1">
+              <div className="relative flex-1 min-w-[200px]">
                 <input
                   type="text"
                   value={garmentSearch}
                   onChange={(e) => setGarmentSearch(e.target.value)}
                   placeholder="Search SKU, name, colour, rack..."
-                  className="w-full pl-9 pr-8 py-2 bg-subtle border border-line rounded-lg text-xs text-ink placeholder-mute focus:outline-none focus:ring-2 focus:ring-accent/25 focus:border-accent"
+                  className="w-full pl-8 pr-7 py-1.5 bg-subtle border border-line rounded-lg text-xs text-ink placeholder-mute focus:outline-none focus:ring-2 focus:ring-accent/25 focus:border-accent"
                 />
-                <Search className="w-3.5 h-3.5 text-mute absolute left-3 top-2.5" />
+                <Search className="w-3.5 h-3.5 text-mute absolute left-2.5 top-2" />
                 {garmentSearch && (
                   <button
                     type="button"
                     onClick={() => setGarmentSearch("")}
                     aria-label="Clear search"
-                    className="absolute right-0 top-0 w-8 h-8 flex items-center justify-center text-mute hover:text-ink"
+                    className="absolute right-0 top-0 w-7 h-7 flex items-center justify-center text-mute hover:text-ink"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -746,7 +773,7 @@ function NewBookingWizardContent() {
                     if (v > returnDueDate) setReturnDueDate(v);
                   }}
                   aria-label="Pickup date"
-                  className="num bg-transparent text-[11px] font-medium text-ink focus:outline-none w-[108px]"
+                  className="num bg-transparent text-[11px] font-medium text-ink focus:outline-none w-[106px]"
                 />
                 <span className="text-mute text-xs">→</span>
                 <input
@@ -755,55 +782,51 @@ function NewBookingWizardContent() {
                   min={pickupDate}
                   onChange={(e) => setReturnDueDate(e.target.value)}
                   aria-label="Return date"
-                  className="num bg-transparent text-[11px] font-medium text-ink focus:outline-none w-[108px]"
+                  className="num bg-transparent text-[11px] font-medium text-ink focus:outline-none w-[106px]"
                 />
                 <span className="num text-[10.5px] font-semibold bg-accent-soft text-accent px-1.5 py-0.5 rounded shrink-0">
                   {rentalWindowDays}d
                 </span>
               </div>
+
+              {/* Available only */}
+              <button
+                type="button"
+                onClick={() => setAvailableOnly((v) => !v)}
+                aria-pressed={availableOnly}
+                className={`px-2.5 py-1.5 rounded-lg text-[11px] font-medium border whitespace-nowrap transition-colors cursor-pointer shrink-0 ${
+                  availableOnly
+                    ? "bg-emerald-600 text-white border-emerald-600"
+                    : "bg-subtle text-ink-soft border-line hover:text-ink"
+                }`}
+              >
+                Available only
+              </button>
+
+              {loadingGarments && <Loader2 className="w-3.5 h-3.5 animate-spin text-accent shrink-0" />}
             </div>
 
-            {/* Category Chips + Available only */}
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-xs flex-1 min-w-0">
-                {uniqueCategories.map((cat) => (
-                  <button
-                    key={cat}
-                    type="button"
-                    onClick={() => setSelectedCategory(cat)}
-                    className={`px-2.5 py-1 rounded-full text-[11px] font-medium whitespace-nowrap transition-colors cursor-pointer shrink-0 ${
-                      selectedCategory === cat
-                        ? "bg-accent text-accent-fg font-semibold"
-                        : "bg-subtle hover:bg-subtle-hover text-ink-soft border border-line"
-                    }`}
-                  >
-                    {cat === "ALL" ? `All (${filteredGarments.length})` : cat}
-                  </button>
-                ))}
-              </div>
-
-              <div className="flex items-center gap-1.5 shrink-0">
+            {/* Category Pills */}
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-xs">
+              {uniqueCategories.map((cat) => (
                 <button
+                  key={cat}
                   type="button"
-                  onClick={() => setAvailableOnly((v) => !v)}
-                  aria-pressed={availableOnly}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] font-medium border whitespace-nowrap transition-colors cursor-pointer ${
-                    availableOnly
-                      ? "bg-emerald-600 text-white border-emerald-600"
-                      : "bg-subtle text-ink-soft border-line hover:text-ink"
+                  onClick={() => setSelectedCategory(cat)}
+                  className={`px-2.5 py-1 rounded-full text-[11px] font-medium whitespace-nowrap transition-colors cursor-pointer shrink-0 ${
+                    selectedCategory === cat
+                      ? "bg-accent text-accent-fg font-semibold"
+                      : "bg-subtle hover:bg-subtle-hover text-ink-soft border border-line"
                   }`}
                 >
-                  Available only
+                  {cat === "ALL" ? `All (${filteredGarments.length})` : cat}
                 </button>
-
-                {loadingGarments && <Loader2 className="w-3.5 h-3.5 animate-spin text-accent shrink-0" />}
-              </div>
+              ))}
             </div>
           </div>
 
-          {/* Split Body: Independently Scrollable Catalog Left + Fixed Selected Outfits Right */}
-          <div className="flex-1 min-h-0 flex flex-col lg:flex-row gap-4 items-stretch">
-            <div className="flex-1 min-w-0 w-full lg:h-full lg:overflow-y-auto space-y-3 pb-28 lg:pb-12 pr-0.5">
+          {/* Full-Width Catalog Grid (no right-side Selected Outfits column) */}
+          <div className="w-full space-y-4">
 
             {!loadingGarments && garmentsError && (
               <div role="alert" className="p-3 rounded-xl border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-200 text-xs flex items-center justify-between gap-3">
@@ -871,13 +894,7 @@ function NewBookingWizardContent() {
                       </div>
 
                       {!isCollapsed && (
-                        <div
-                          className={`grid grid-cols-2 ${
-                            sidebarCollapsed
-                              ? "md:grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-2.5"
-                              : "md:grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-3"
-                          }`}
-                        >
+                        <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-5 gap-2.5 sm:gap-3">
                           {shownItems.map((g) => {
                             const isSelected = selectedGarmentIds.includes(g.id);
                             const { sku, rackLabel } = parseSkuAndRack(g.id, g.rack, g.shelf);
@@ -966,70 +983,6 @@ function NewBookingWizardContent() {
                 })}
               </div>
             )}
-          </div>
-
-          {/* Tablet & Desktop (>=1024px) Compact Pinned Selected Outfits Side Box */}
-          <aside className="hidden lg:flex flex-col w-[260px] xl:w-[276px] shrink-0 self-start sticky top-3 max-h-[calc(100dvh-5.5rem)] overflow-y-auto surface p-3.5 space-y-2.5">
-            <div className="flex items-center justify-between border-b border-line-soft pb-2">
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-ink">Selected Outfits</h2>
-              <span className="num text-[11px] font-semibold bg-accent-soft text-accent px-2 py-0.5 rounded-full">
-                {selectedGarmentIds.length}
-              </span>
-            </div>
-
-            {selectedCostumes.length === 0 ? (
-              <div className="py-4 text-center">
-                <p className="text-xs font-medium text-ink-soft">No outfits selected yet</p>
-              </div>
-            ) : (
-              <div className="space-y-1.5 max-h-64 overflow-y-auto pr-0.5">
-                {selectedCostumes.map((g) => {
-                  const { sku } = parseSkuAndRack(g.id, g.rack, g.shelf);
-                  return (
-                    <div key={g.id} className="flex items-center gap-2 p-1.5 rounded-lg bg-subtle border border-line text-xs">
-                      <div className="w-8 h-10 rounded overflow-hidden bg-surface shrink-0 relative border border-line">
-                        <CostumeThumb src={g.mainPhotoUrl} alt={g.name} code={sku} className="absolute inset-0" />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="font-medium text-ink truncate text-[11.5px]">{g.name}</div>
-                        <div className="num text-[11px] font-semibold text-ink-soft">
-                          {formatINR(g.rentalPrice)}
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => toggleGarment(g.id)}
-                        aria-label={`Remove ${g.name}`}
-                        className="p-1 text-mute hover:text-rose-600 cursor-pointer shrink-0"
-                      >
-                        <X className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-
-            <div className="pt-2 border-t border-line-soft space-y-1 text-xs">
-              <div className="flex justify-between">
-                <span className="text-ink-soft">Base Rent</span>
-                <span className="num font-bold text-ink">{formatINR(totalBaseRent)}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-ink-soft">Refundable Deposit</span>
-                <span className="num font-semibold text-ink-soft">{formatINR(totalBaseDeposit)}</span>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => goToStep(2)}
-              className="w-full py-2 px-3 bg-accent hover:bg-accent-hover text-accent-fg font-semibold rounded-lg text-xs shadow-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
-            >
-              <span>Next: Client</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-          </aside>
           </div>
 
           {/* Mobile (<1024px) Sticky Bottom Selection Dock */}

@@ -1,17 +1,29 @@
 "use client";
 
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useSyncExternalStore } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+
+export interface SidebarBookingSelection {
+  items: { id: string; sku: string; name: string; rentalPrice: number }[];
+  baseRent: number;
+  baseDeposit: number;
+  onRemove: (id: string) => void;
+  onNext: () => void;
+}
 
 interface SidebarContextType {
   isCollapsed: boolean;
   toggleSidebar: () => void;
   setCollapsed: (collapsed: boolean) => void;
+  bookingSelection: SidebarBookingSelection | null;
+  setBookingSelection: (sel: SidebarBookingSelection | null) => void;
 }
 
 const SidebarContext = createContext<SidebarContextType>({
   isCollapsed: false,
   toggleSidebar: () => {},
   setCollapsed: () => {},
+  bookingSelection: null,
+  setBookingSelection: () => {},
 });
 
 /** Keep in sync with the pre-paint script in src/app/layout.tsx. */
@@ -68,6 +80,7 @@ function write(value: boolean) {
 export function SidebarProvider({ children }: { children: React.ReactNode }) {
   // server snapshot is "expanded"; the pre-paint script has already set the right width, so no layout jump
   const isCollapsed = useSyncExternalStore(subscribe, read, () => false);
+  const [bookingSelection, setBookingSelection] = useState<SidebarBookingSelection | null>(null);
 
   const setCollapsed = useCallback((val: boolean) => write(val), []);
   const toggleSidebar = useCallback(() => write(!read()), []);
@@ -86,7 +99,10 @@ export function SidebarProvider({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [toggleSidebar]);
 
-  const value = useMemo(() => ({ isCollapsed, toggleSidebar, setCollapsed }), [isCollapsed, toggleSidebar, setCollapsed]);
+  const value = useMemo(
+    () => ({ isCollapsed, toggleSidebar, setCollapsed, bookingSelection, setBookingSelection }),
+    [isCollapsed, toggleSidebar, setCollapsed, bookingSelection]
+  );
   return <SidebarContext.Provider value={value}>{children}</SidebarContext.Provider>;
 }
 
