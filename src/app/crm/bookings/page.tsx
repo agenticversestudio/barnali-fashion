@@ -1,7 +1,7 @@
 "use client";
 
 import { LoadError, loadErrorMessage } from "@/components/ui/LoadError";
-import React, { useState, useEffect, useCallback, Suspense } from "react";
+import React, { useState, useEffect, useCallback, useMemo, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -20,6 +20,7 @@ import {
   Sparkles,
   MapPin,
   ChevronRight,
+  ChevronDown,
   Loader2,
   Wallet,
   ShieldCheck,
@@ -50,6 +51,9 @@ function BookingsContent() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
+  const [urgencyFilter, setUrgencyFilter] = useState<"ALL" | "OVERDUE" | "NEXT_7_DAYS" | "THIS_MONTH">("ALL");
+  const [groupMode, setGroupMode] = useState<"CHRONOLOGICAL" | "CUSTOMER">("CHRONOLOGICAL");
+  const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
 
   // Selected Booking for Details Modal
   const [selectedOrder, setSelectedOrder] = useState<BookingDto | null>(null);
@@ -145,8 +149,9 @@ function BookingsContent() {
     const qParam = searchParams.get("q");
     if (qParam) setSearchTerm(qParam);
     if (filterParam === "overdue") {
-      setStatusFilter("OUT_ON_RENT");
+      setUrgencyFilter("OVERDUE");
     } else if (filterParam === "today") {
+      setUrgencyFilter("NEXT_7_DAYS");
       setStatusFilter("CONFIRMED");
     }
     if (orderIdParam) {
@@ -459,22 +464,152 @@ function BookingsContent() {
     }
   };
 
-  /** Same action buttons (and handlers) for the desktop table row and the mobile card. */
-  const renderActions = (b: BookingDto, align: "end" | "stretch") => {
+  const todayStr = todayIST();
+
+  const getUrgencyMeta = useCallback(
+    (b: BookingDto) => {
+      if (b.status === "COMPLETED" || b.status === "CANCELLED") {
+        return { label: null as string | null, isOverdue: false, isFarFuture: false };
+      }
+      if (b.status === "OUT_ON_RENT") {
+        const d = daysBetween(todayStr, b.returnDueDate);
+        if (b.isOverdue || d < 0) {
+          return { label: `Overdue ${Math.max(1, Math.abs(d))}d`, isOverdue: true, isFarFuture: false };
+        }
+        if (d === 0) return { label: "Return today", isOverdue: false, isFarFuture: false };
+        return { label: `Due back ${d}d`, isOverdue: false, isFarFuture: false };
+      }
+      const d = daysBetween(todayStr, b.pickupDate);
+      if (d < 0) return { label: `Missed ${Math.abs(d)}d`, isOverdue: true, isFarFuture: false };
+      if (d === 0) return { label: "Pickup today", isOverdue: false, isFarFuture: false };
+      if (d <= 7) return { label: `In ${d}d`, isOverdue: false, isFarFuture: false };
+      return { label: `In ${d}d`, isOverdue: false, isFarFuture: d > 30 };
+    },
+    [todayStr]
+  );
+
+  const visibleBookings = useMemo(() => {
+    const thisMonthPrefix = todayStr.slice(0, 7);
+    return [...bookings]
+      .filter((b) => {
+        if (urgencyFilter === "OVERDUE") return getUrgencyMeta(b).isOverdue;
+        if (urgencyFilter === "NEXT_7_DAYS") {
+          if (b.status === "COMPLETED" || b.status === "CANCELLED") return false;
+          const d = daysBetween(todayStr, b.pickupDate);
+          return d >= 0 && d <= 7;
+        }
+        if (urgencyFilter === "THIS_MONTH") {
+          return b.pickupDate.startsWith(thisMonthPrefix);
+        }
+        return true;
+      })
+      .sort((a, b) => a.pickupDate.localeCompare(b.pickupDate));
+  }, [bookings, urgencyFilter, todayStr, getUrgencyMeta]);
+
+  const groupedBookings = useMemo(() => {
+    const map = new Map<string, { key: string; title: string; subtitle?: string; items: BookingDto[] }>();
+    for (const b of visibleBookings) {
+      if (groupMode === "CHRONOLOGICAL") {
+        const ym = b.pickupDate.slice(0, 7);
+        if (!map.has(ym)) {
+          const dt = new Date(`${ym}-01T00:00:00`);
+          const label = Number.isNaN(dt.getTime())
+            ? ym
+            : dt.toLocaleDateString("en-IN", { month: "long", year: "numeric" });
+          map.set(ym, { key: ym, title: label, items: [] });
+        }
+        map.get(ym)!.items.push(b);
+      } else {
+        const cleanPhone = b.customer.phone.replace(/\D/g, "").slice(-10) || b.customer.id;
+        if (!map.has(cleanPhone)) {
+          map.set(cleanPhone, {
+            key: cleanPhone,
+            title: b.customer.name,
+            subtitle: `+91 ${cleanPhone}`,
+            items: [],
+          });
+        }
+        map.get(cleanPhone)!.items.push(b);
+      }
+    }
+    return Array.from(map.values()).map((g) => ({
+      ...g,
+      pendingBalance: g.items.reduce(
+        (sum, item) => sum + (item.status === "CANCELLED" ? 0 : Math.max(0, item.balanceDue)),
+        0
+      ),
+    }));
+  }, [visibleBookings, groupMode]);
+
+  const toggleGroup = (key: string) =>
+    setCollapsedGroups((prev) => ({ ...prev, [key]: !prev[key] }));
+
+  const compactDep = (n: number) =>
+    n >= 1000 && n % 1000 === 0 ? `₹${n / 1000}k` : formatINR(n);
+
+  const shortDay = (iso: string) => {
+    const d = new Date(`${iso}T00:00:00`);
+    return Number.isNaN(d.getTime())
+      ? iso
+      : d.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+  };
+
+  /** Compact action cluster: secondary ghost/outline Pay + high-contrast primary Handover/Return. */
+  const renderActions = (b: BookingDto, compact = false) => {
     const isConfirmed = b.status === "CONFIRMED";
     const isOut = b.status === "OUT_ON_RENT";
-    const base = "px-3 min-h-10 rounded-lg text-[11px] font-semibold text-white shadow-[0_1px_1px_rgba(0,0,0,0.12)] transition-colors";
+    const pad = compact ? "px-2.5 py-1.5 text-[11px]" : "px-3 py-1.5 text-xs";
     return (
-      <div className={align === "end" ? "flex flex-wrap items-center justify-end gap-1.5" : "grid grid-cols-2 gap-2"}>
+      <div className="inline-flex items-center justify-end gap-1.5 flex-wrap" onClick={(e) => e.stopPropagation()}>
+        {(isConfirmed || isOut) && b.balanceDue > 0 && (
+          <button
+            type="button"
+            onClick={() => {
+              setPaymentModalBooking(b);
+              setPaymentModalKind("BALANCE");
+            }}
+            className={`${pad} rounded-lg font-medium border border-line bg-surface hover:bg-subtle-hover text-ink transition-colors cursor-pointer`}
+          >
+            {compact ? "Pay" : "Add Payment"}
+          </button>
+        )}
+
+        {b.status === "COMPLETED" && b.additionalDue > 0 && (
+          <button
+            type="button"
+            onClick={() => {
+              setPaymentModalBooking(b);
+              setPaymentModalKind("EXTRA");
+            }}
+            className={`${pad} rounded-lg font-semibold bg-rose-600 hover:bg-rose-700 text-white transition-colors cursor-pointer`}
+          >
+            Extra Due
+          </button>
+        )}
+
+        {b.status === "COMPLETED" && b.depositStatus === "HELD" && b.refundAmount > 0 && (
+          <button
+            type="button"
+            onClick={() => {
+              setPaymentModalBooking(b);
+              setPaymentModalKind("REFUND");
+            }}
+            className={`${pad} rounded-lg font-semibold bg-amber-600 hover:bg-amber-700 text-white transition-colors cursor-pointer`}
+          >
+            Refund Dep
+          </button>
+        )}
+
         {isConfirmed && (
           <button
+            type="button"
             onClick={() => {
               setHandoverBooking(b);
               setHandoverPhotoIds([]);
               setHandoverCondition("");
               setHandoverPayMode("CASH");
             }}
-            className={`${base} bg-emerald-600 hover:bg-emerald-700`}
+            className={`${pad} rounded-lg font-semibold bg-accent hover:bg-accent-hover text-accent-fg shadow-xs transition-colors cursor-pointer`}
           >
             Handover
           </button>
@@ -482,6 +617,7 @@ function BookingsContent() {
 
         {isOut && (
           <button
+            type="button"
             onClick={() => {
               setReturnBooking(b);
               setReturnPhotoIds([]);
@@ -492,146 +628,153 @@ function BookingsContent() {
               setNextAction("AVAILABLE");
               setRefundPayMode("CASH");
             }}
-            className={`${base} bg-plum hover:bg-plum-dark`}
+            className={`${pad} rounded-lg font-semibold bg-accent hover:bg-accent-hover text-accent-fg shadow-xs transition-colors cursor-pointer`}
           >
-            Return &amp; Settle
+            Return
           </button>
         )}
 
-        {b.status === "COMPLETED" && b.additionalDue > 0 && (
+        {!compact && (
           <button
-            onClick={() => {
-              setPaymentModalBooking(b);
-              setPaymentModalKind("EXTRA");
-            }}
-            className={`${base} bg-rose-700 hover:bg-rose-800`}
+            type="button"
+            onClick={() => setSelectedOrder(b)}
+            className="px-2.5 py-1.5 rounded-lg text-xs font-medium text-ink-soft hover:text-ink hover:bg-subtle-hover transition-colors cursor-pointer"
           >
-            Add payment → Extra
+            Details
           </button>
         )}
-
-        {b.status === "COMPLETED" && b.depositStatus === "HELD" && b.refundAmount > 0 && (
-          <button
-            onClick={() => {
-              setPaymentModalBooking(b);
-              setPaymentModalKind("REFUND");
-            }}
-            className={`${base} bg-amber-700 hover:bg-amber-800`}
-          >
-            Pay deposit refund
-          </button>
-        )}
-
-        {(isConfirmed || isOut) && b.balanceDue > 0 && (
-          <button
-            onClick={() => {
-              setPaymentModalBooking(b);
-              setPaymentModalKind("BALANCE");
-            }}
-            className={`${base} bg-amber-600 hover:bg-amber-700`}
-          >
-            Add Payment
-          </button>
-        )}
-
-        <button
-          onClick={() => setSelectedOrder(b)}
-          className="px-3 min-h-10 bg-surface hover:bg-subtle-hover border border-line text-ink-soft font-semibold rounded-lg text-[11px] transition-colors cursor-pointer"
-        >
-          Details
-        </button>
-      </div>
-    );
-  };
-
-  /**
-   * The amount that matters, big: how much to collect from the customer now. Under it the recap: how much the whole booking is and how much came in already.
-   * A cancelled booking collects nothing, so it shows nothing here.
-   */
-  const collectBlock = (b: BookingDto, align: "left" | "right") => {
-    if (b.status === "CANCELLED") return <span className="text-[11px] text-mute">Cancelled</span>;
-    const due = b.balanceDue > 0;
-    return (
-      <div className={`${due ? "due-banner" : "paid-banner"} rounded-xl px-3 py-2 ${align === "right" ? "text-right ml-auto" : "text-left"} w-full sm:w-auto sm:min-w-40 inline-block`}>
-        <div className="text-[10px] font-bold uppercase tracking-wide opacity-80">{due ? "Collect from customer" : "Fully paid"}</div>
-        <div className="num font-display font-bold text-xl leading-tight">{due ? formatINR(b.balanceDue) : formatINR(b.grandTotal)}</div>
-        <div className="num text-[11px] opacity-90 mt-0.5">
-          {due ? `of ${formatINR(b.grandTotal)} total · ${formatINR(b.amountPaid)} received` : `${formatINR(b.amountPaid)} received`}
-        </div>
       </div>
     );
   };
 
   return (
-    <div className="space-y-5 md:space-y-6 animate-in fade-in">
+    <div className="space-y-4 md:space-y-5 animate-in fade-in">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
           <span className="eyebrow">COUNTER LEDGER</span>
-          <div className="flex items-center gap-3 mt-1 flex-wrap">
-            <h1 className="page-title text-[26px] md:text-[30px]">Rental Orders</h1>
-            <span className="num text-[11px] font-semibold bg-accent-soft text-accent border border-accent-border px-3 py-0.5 rounded-full">
-              {bookings.length >= 100 && statusFilter !== "CONFIRMED" && statusFilter !== "OUT_ON_RENT" ? "Latest 100 (search for older)" : plural(bookings.length, "booking")}
+          <div className="flex items-center gap-2.5 mt-1 flex-wrap">
+            <h1 className="page-title text-[24px] md:text-[28px]">Rental Orders</h1>
+            <span className="num text-[11px] font-semibold bg-accent-soft text-accent border border-accent-border px-2.5 py-0.5 rounded-full">
+              {bookings.length >= 100 && statusFilter !== "CONFIRMED" && statusFilter !== "OUT_ON_RENT"
+                ? `Showing ${visibleBookings.length} (latest 100)`
+                : plural(visibleBookings.length, "order")}
             </span>
           </div>
-          <p className="text-xs text-ink-soft mt-1.5">Selection, client, quote, handover and return settlement in one place.</p>
         </div>
 
         <Link
           href="/crm/bookings/new"
-          className="btn-primary inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-11 text-sm rounded-full transition-all shrink-0"
+          className="btn-primary inline-flex items-center justify-center gap-2 px-4 py-2 min-h-10 text-sm rounded-full transition-all shrink-0"
         >
           <Plus className="w-4 h-4" />
           <span>New Counter Booking</span>
         </Link>
       </div>
 
-      {/* Filter & search strip */}
-      <div className="surface p-3.5 md:p-4">
-        <div className="flex flex-col lg:flex-row gap-3">
-          <div className="relative flex-1">
-            <input
-              type="text"
-              placeholder="Search by customer name, phone, SKU (e.g. LF-001) or Order ID..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full text-xs pl-10 pr-10 min-h-10 bg-subtle border border-line rounded-full text-ink placeholder-mute focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/15 transition-all"
-            />
-            <Search className="w-4 h-4 text-mute absolute left-3.5 top-3" />
-            {searchTerm && (
-              <button
-                onClick={() => setSearchTerm("")}
-                aria-label="Clear search"
-                className="absolute right-0 top-0 w-10 h-10 flex items-center justify-center text-mute hover:text-ink"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            )}
+      {/* Urgency, Search, Group Toggle & Status Tabs */}
+      <div className="surface p-3 md:p-3.5 space-y-2.5">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+          {/* Urgency filter bar */}
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            {(
+              [
+                { id: "ALL", label: "All" },
+                { id: "OVERDUE", label: "Overdue" },
+                { id: "NEXT_7_DAYS", label: "Next 7 Days" },
+                { id: "THIS_MONTH", label: "This Month" },
+              ] as const
+            ).map((u) => {
+              const active = urgencyFilter === u.id;
+              return (
+                <button
+                  key={u.id}
+                  type="button"
+                  onClick={() => setUrgencyFilter(u.id)}
+                  aria-pressed={active}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors border cursor-pointer ${
+                    active
+                      ? "bg-accent text-accent-fg border-accent font-semibold"
+                      : "bg-subtle text-ink-soft border-transparent hover:bg-subtle-hover hover:text-ink"
+                  }`}
+                >
+                  {u.label}
+                </button>
+              );
+            })}
           </div>
 
-          {/* Status tabs */}
-          <div className="flex items-center gap-1.5 overflow-x-auto text-xs no-scrollbar">
-            {[
-              { id: "ALL", label: "All Orders" },
-              { id: "CONFIRMED", label: "Confirmed" },
-              { id: "OUT_ON_RENT", label: "Out on Rent" },
-              { id: "COMPLETED", label: "Completed" },
-              { id: "CANCELLED", label: "Cancelled" },
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                onClick={() => setStatusFilter(tab.id)}
-                aria-pressed={statusFilter === tab.id}
-                className={`px-4 min-h-10 rounded-full text-xs whitespace-nowrap transition-all shrink-0 border ${
-                  statusFilter === tab.id
-                    ? "bg-accent text-accent-fg font-semibold border-accent shadow-xs"
-                    : "bg-surface text-ink-soft font-medium hover:bg-subtle border-line"
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
+          {/* Search + Chronological / Customer group toggle */}
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+            <div className="relative flex-1 sm:w-64">
+              <input
+                type="text"
+                placeholder="Search ID, client, phone, SKU..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-full text-xs pl-9 pr-8 py-2 bg-subtle border border-line rounded-lg text-ink placeholder-mute focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/15 transition-all"
+              />
+              <Search className="w-3.5 h-3.5 text-mute absolute left-3 top-2.5" />
+              {searchTerm && (
+                <button
+                  type="button"
+                  onClick={() => setSearchTerm("")}
+                  aria-label="Clear search"
+                  className="absolute right-0 top-0 w-8 h-8 flex items-center justify-center text-mute hover:text-ink"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+
+            <div className="inline-flex rounded-lg p-0.5 bg-subtle border border-line shrink-0">
+              {(
+                [
+                  { id: "CHRONOLOGICAL", label: "Chronological" },
+                  { id: "CUSTOMER", label: "Group by Customer" },
+                ] as const
+              ).map((m) => {
+                const active = groupMode === m.id;
+                return (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => setGroupMode(m.id)}
+                    className={`px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
+                      active ? "bg-surface text-ink shadow-2xs" : "text-ink-soft hover:text-ink"
+                    }`}
+                  >
+                    {m.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
+        </div>
+
+        {/* Status tabs */}
+        <div className="flex items-center gap-1.5 overflow-x-auto text-xs no-scrollbar pt-2 border-t border-line-soft">
+          {[
+            { id: "ALL", label: "All Orders" },
+            { id: "CONFIRMED", label: "Confirmed" },
+            { id: "OUT_ON_RENT", label: "Out on Rent" },
+            { id: "COMPLETED", label: "Completed" },
+            { id: "CANCELLED", label: "Cancelled" },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setStatusFilter(tab.id)}
+              aria-pressed={statusFilter === tab.id}
+              className={`px-3 py-1 rounded-md text-xs whitespace-nowrap transition-colors shrink-0 cursor-pointer ${
+                statusFilter === tab.id
+                  ? "bg-accent-soft text-accent font-semibold"
+                  : "text-ink-soft font-medium hover:bg-subtle-hover hover:text-ink"
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
         </div>
       </div>
 
@@ -640,158 +783,250 @@ function BookingsContent() {
         <LoadError message={loadError} onRetry={loadBookings} />
       ) : loading ? (
         <div className="surface p-12 text-center">
-          <Loader2 className="w-6 h-6 animate-spin text-plum mx-auto mb-2" />
+          <Loader2 className="w-6 h-6 animate-spin text-accent mx-auto mb-2" />
           <div className="text-xs text-mute">Loading booking records...</div>
         </div>
-      ) : bookings.length === 0 ? (
+      ) : visibleBookings.length === 0 ? (
         <div className="surface">
           <EmptyState
             icon={ClipboardList}
             title="No orders found"
-            hint="Try clearing the search or filter, or start a new counter booking."
+            hint="Try clearing the search or urgency/status filters, or start a new counter booking."
             action={
-              <Link href="/crm/bookings/new" className="inline-flex items-center gap-1.5 px-4 min-h-10 bg-plum text-white rounded-lg text-xs font-semibold">
-                <Plus className="w-3.5 h-3.5 text-gold" />
-                New Counter Booking
-              </Link>
+              urgencyFilter !== "ALL" || statusFilter !== "ALL" || searchTerm ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setUrgencyFilter("ALL");
+                    setStatusFilter("ALL");
+                    setSearchTerm("");
+                  }}
+                  className="inline-flex items-center gap-1.5 px-4 min-h-10 border border-line bg-surface hover:bg-subtle-hover text-ink rounded-lg text-xs font-semibold cursor-pointer"
+                >
+                  Reset filters
+                </button>
+              ) : (
+                <Link href="/crm/bookings/new" className="btn-primary inline-flex items-center gap-1.5 px-4 min-h-10 rounded-lg text-xs font-semibold">
+                  <Plus className="w-3.5 h-3.5" />
+                  New Counter Booking
+                </Link>
+              )
             }
           />
         </div>
       ) : (
-        <>
-          {/* Mobile / tablet: order cards */}
-          <div className="lg:hidden space-y-3">
-            {bookings.map((b) => {
-              const cleanPhone = b.customer.phone.replace(/\D/g, "").slice(-10);
-              return (
-                <article key={b.id} className={`surface p-4 space-y-3 ${b.status === "CANCELLED" ? "opacity-60 bg-subtle" : ""}`}>
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <span className="num text-[11px] font-bold text-plum">{b.id}</span>
-                      <h3 className="font-display font-semibold text-ink text-base leading-tight mt-0.5 truncate">{b.customer.name}</h3>
-                      <a href={`tel:${cleanPhone}`} className="num text-[11px] text-mute inline-flex items-center min-h-10">
-                        +91 {cleanPhone}
-                      </a>
-                    </div>
-                    <div className="flex flex-col items-end gap-1.5 shrink-0">
-                      <StatusBadge status={b.status} />
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap gap-1.5">
-                    {b.items.map((item, idx) => (
-                      <span key={idx} className="inline-flex items-center gap-1.5 bg-ivory border border-line rounded-md px-2 py-1 max-w-full">
-                        <span className="num font-bold text-[10px] text-plum">{item.garmentId}</span>
-                        <span className="text-[11px] text-ink-soft truncate">{item.name}</span>
-                      </span>
-                    ))}
-                  </div>
-
-                  <div className="pt-2 border-t border-line-soft space-y-2.5">
-                    <div className="flex items-center justify-between gap-3 flex-wrap">
-                      <div className="num text-xs font-semibold text-ink">
-                        {b.pickupDate} → {b.returnDueDate}
-                      </div>
-                      {b.isOverdue && (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-rose-800 bg-rose-100 px-1.5 py-0.5 rounded">
-                          <AlertTriangle className="w-3 h-3" /> Overdue return
-                        </span>
-                      )}
-                    </div>
-                    {collectBlock(b, "left")}
-                    {b.status !== "CANCELLED" && b.depositTotal > 0 && (
-                      <div className="text-[10px] text-mute">Total includes the refundable security deposit of {formatINR(b.depositTotal)}.</div>
+        <div className="space-y-4">
+          {groupedBookings.map((group) => {
+            const isCollapsed = !!collapsedGroups[group.key];
+            return (
+              <section key={group.key} className="surface overflow-hidden">
+                {/* Collapsible sticky bucket header */}
+                <button
+                  type="button"
+                  onClick={() => toggleGroup(group.key)}
+                  className="w-full px-4 py-2.5 bg-subtle border-b border-line flex items-center justify-between gap-3 text-left sticky top-0 z-10 cursor-pointer hover:bg-subtle-hover/60 transition-colors"
+                >
+                  <div className="flex items-center gap-2 min-w-0">
+                    {isCollapsed ? (
+                      <ChevronRight className="w-4 h-4 text-mute shrink-0" />
+                    ) : (
+                      <ChevronDown className="w-4 h-4 text-mute shrink-0" />
                     )}
+                    <span className="text-sm font-semibold text-ink truncate">{group.title}</span>
+                    {group.subtitle && (
+                      <span className="num text-xs text-mute hidden sm:inline whitespace-nowrap">{group.subtitle}</span>
+                    )}
+                    <span className="num text-xs text-ink-soft whitespace-nowrap">
+                      ({plural(group.items.length, "order")})
+                    </span>
                   </div>
+                  <div className="num text-xs text-ink-soft shrink-0 whitespace-nowrap">
+                    Pending: <span className="font-semibold text-ink">{formatINR(group.pendingBalance)}</span>
+                  </div>
+                </button>
 
-                  {renderActions(b, "stretch")}
-                </article>
-              );
-            })}
-          </div>
-
-          {/* Desktop: ledger table */}
-          <div className="hidden lg:block bg-white rounded-2xl border border-line shadow-2xs overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs border-collapse min-w-[860px]">
-                <thead>
-                  <tr className="bg-ivory-deep border-b border-line">
-                    {["Order & Customer", "Costumes", "Pickup → Return Due", "Status", "Amount to collect", "Actions"].map((h, i) => (
-                      <th key={h} className={`py-3.5 px-4 text-[11px] font-semibold uppercase tracking-wider text-ink-soft ${i >= 4 ? "text-right" : ""}`}>
-                        {h}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-line-soft">
-                  {bookings.map((b) => {
-                    const cleanPhone = b.customer.phone.replace(/\D/g, "").slice(-10);
-                    return (
-                      <tr key={b.id} className="hover:bg-ivory transition-colors align-top">
-                        <td className="py-4 px-4">
-                          <div className="num font-bold text-xs text-plum">{b.id}</div>
-                          <div className="font-display font-semibold text-ink text-sm mt-0.5">{b.customer.name}</div>
-                          <div className="num text-[11px] text-mute">+91 {cleanPhone}</div>
-                        </td>
-
-                        <td className="py-4 px-4">
-                          <div className="space-y-1">
-                            {b.items.map((item, idx) => (
-                              <div key={idx} className="flex items-center gap-1.5">
-                                <span className="num font-bold text-[10px] bg-gold-soft text-gold-dark px-1.5 py-0.5 rounded border border-gold/30">
-                                  {item.garmentId}
+                {!isCollapsed && (
+                  <>
+                    {/* Mobile (< 768px): compact stacked cards */}
+                    <div className="md:hidden divide-y divide-line-soft">
+                      {group.items.map((b) => {
+                        const urg = getUrgencyMeta(b);
+                        const firstItem = b.items[0];
+                        const extraItemsCount = Math.max(0, b.items.length - 1);
+                        const due = b.status === "CANCELLED" ? 0 : Math.max(0, b.balanceDue);
+                        return (
+                          <article
+                            key={b.id}
+                            onClick={() => setSelectedOrder(b)}
+                            className={`p-3.5 space-y-2 cursor-pointer hover:bg-subtle/50 transition-colors ${
+                              b.status === "CANCELLED" ? "opacity-55" : urg.isFarFuture ? "opacity-75" : ""
+                            }`}
+                          >
+                            {/* Top row: Customer + relative urgency badge + Due ₹ */}
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="flex items-center gap-1.5 min-w-0">
+                                <span className="font-semibold text-ink text-sm truncate">{b.customer.name}</span>
+                                {urg.label && (
+                                  <span
+                                    className={`text-[10px] font-semibold px-1.5 py-0.5 rounded whitespace-nowrap ${
+                                      urg.isOverdue
+                                        ? "bg-rose-500/15 text-rose-600 dark:text-rose-400"
+                                        : "bg-subtle text-ink-soft border border-line"
+                                    }`}
+                                  >
+                                    {urg.label}
+                                  </span>
+                                )}
+                              </div>
+                              {due > 0 ? (
+                                <span className="num text-xs font-bold px-2 py-0.5 rounded bg-[#FEF3C7] text-[#92400E] [html[data-theme='dark']_&]:bg-[#2B2111] [html[data-theme='dark']_&]:text-[#FCD34D] shrink-0">
+                                  Due {formatINR(due)}
                                 </span>
-                                <span className="font-medium text-ink-soft line-clamp-1">{item.name}</span>
+                              ) : (
+                                <span className="text-[11px] font-medium text-emerald-700 dark:text-emerald-400 shrink-0">
+                                  {b.status === "CANCELLED" ? "Closed" : "Settled"}
+                                </span>
+                              )}
+                            </div>
+
+                            {/* Mid row: SKU pill + short title + date range */}
+                            <div className="flex items-center justify-between gap-2 text-xs">
+                              <div className="flex items-center gap-1.5 min-w-0">
+                                {firstItem && (
+                                  <span className="num text-[10px] font-semibold px-1.5 py-0.5 rounded bg-subtle border border-line text-ink whitespace-nowrap">
+                                    {firstItem.garmentId}
+                                  </span>
+                                )}
+                                <span className="text-ink-soft truncate">
+                                  {firstItem ? firstItem.name : "Costume"}
+                                  {extraItemsCount > 0 ? ` +${extraItemsCount}` : ""}
+                                </span>
                               </div>
-                            ))}
-                          </div>
-                        </td>
+                              <span className="num text-[11px] text-ink-soft whitespace-nowrap shrink-0">
+                                {shortDay(b.pickupDate)} → {shortDay(b.returnDueDate)}
+                              </span>
+                            </div>
 
-                        <td className="py-4 px-4">
-                          <div className="num text-ink font-semibold">
-                            {b.pickupDate} → {b.returnDueDate}
-                          </div>
-                          {b.isOverdue && (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-rose-800 bg-rose-100 px-1.5 py-0.5 rounded mt-1">
-                              <AlertTriangle className="w-3 h-3" /> Overdue return
-                            </span>
-                          )}
-                          {b.eventName && <div className="text-[11px] text-mute mt-0.5">{b.eventName}</div>}
-                        </td>
+                            {/* Bottom row: ID/Dep + compact Pay & Handover buttons */}
+                            <div className="flex items-center justify-between gap-2 pt-0.5">
+                              <span className="num text-[11px] text-mute truncate">
+                                {b.id}
+                                {b.depositTotal > 0 ? ` · Dep ${compactDep(b.depositTotal)}` : ""}
+                              </span>
+                              {renderActions(b, true)}
+                            </div>
+                          </article>
+                        );
+                      })}
+                    </div>
 
-                        <td className="py-4 px-4">
-                          <div className="flex flex-col items-start gap-1.5">
-                            <StatusBadge status={b.status} />
-                            {b.depositStatus === "HELD" && b.status === "OUT_ON_RENT" && (
-                              <div className="num text-[10px] text-amber-800 font-medium">Dep held: {formatINR(b.depositTotal)}</div>
-                            )}
-                            {b.depositStatus === "HELD" && b.status === "CONFIRMED" && (
-                              <div className="num text-[10px] text-stone-500 font-medium">
-                                Deposit {formatINR(b.depositTotal)} (refundable, {amountLines(b).depositPaid >= b.depositTotal ? "received" : amountLines(b).depositPaid > 0 ? `${formatINR(amountLines(b).depositPaid)} received` : "due at pickup"})
-                              </div>
-                            )}
-                            {b.depositStatus === "HELD" && b.status === "COMPLETED" && (b.refundAmount || 0) > 0 && (
-                              <div className="num text-[10px] text-amber-800 font-medium">Refund pending: {formatINR(b.refundAmount)}</div>
-                            )}
-                          </div>
-                        </td>
+                    {/* Tablet & Desktop (>= 768px): 5-column calm ledger table */}
+                    <div className="hidden md:block overflow-x-auto">
+                      <table className="w-full text-left text-xs border-collapse">
+                        <thead>
+                          <tr className="border-b border-line text-[11px] font-semibold uppercase tracking-wider text-mute">
+                            <th className="py-2.5 px-4">Customer &amp; Order</th>
+                            <th className="py-2.5 px-4">Costume</th>
+                            <th className="py-2.5 px-4">Pickup → Return</th>
+                            <th className="py-2.5 px-4 text-right">Balance Due</th>
+                            <th className="py-2.5 px-4 text-right">Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-line-soft">
+                          {group.items.map((b) => {
+                            const urg = getUrgencyMeta(b);
+                            const firstItem = b.items[0];
+                            const extraItemsCount = Math.max(0, b.items.length - 1);
+                            const due = b.status === "CANCELLED" ? 0 : Math.max(0, b.balanceDue);
+                            return (
+                              <tr
+                                key={b.id}
+                                onClick={() => setSelectedOrder(b)}
+                                className={`cursor-pointer hover:bg-subtle/60 transition-colors ${
+                                  b.status === "CANCELLED" ? "opacity-55" : urg.isFarFuture ? "opacity-75" : ""
+                                }`}
+                              >
+                                {/* 1. Customer & Order (2 lines) */}
+                                <td className="py-3 px-4 align-middle">
+                                  <div className="flex items-center gap-2">
+                                    <span className="font-semibold text-ink text-sm truncate max-w-[180px] xl:max-w-[230px]">
+                                      {b.customer.name}
+                                    </span>
+                                    <StatusBadge status={b.status} />
+                                  </div>
+                                  <div className="num text-[11px] text-mute mt-0.5 flex items-center gap-1.5 whitespace-nowrap">
+                                    <span className="font-medium text-ink-soft">{b.id}</span>
+                                    {b.eventName && <span className="hidden xl:inline truncate max-w-[160px]">· {b.eventName}</span>}
+                                  </div>
+                                </td>
 
-                        <td className="py-4 px-4 text-right">
-                          {collectBlock(b, "right")}
-                          {b.status !== "CANCELLED" && b.depositTotal > 0 && (
-                            <div className="text-[10px] text-mute mt-1">Total includes refundable deposit {formatINR(b.depositTotal)}</div>
-                          )}
-                        </td>
+                                {/* 2. Costume (2 lines) */}
+                                <td className="py-3 px-4 align-middle">
+                                  <div className="flex items-center gap-1.5">
+                                    {firstItem && (
+                                      <span className="num font-semibold text-[11px] bg-subtle text-ink px-1.5 py-0.5 rounded border border-line whitespace-nowrap">
+                                        {firstItem.garmentId}
+                                      </span>
+                                    )}
+                                    <span className="font-medium text-ink-soft truncate max-w-[160px] xl:max-w-[230px]">
+                                      {firstItem ? firstItem.name : "—"}
+                                      {extraItemsCount > 0 ? ` +${extraItemsCount}` : ""}
+                                    </span>
+                                  </div>
+                                  <div className="num text-[11px] text-mute mt-0.5 whitespace-nowrap">
+                                    Rent {formatINR(b.rentalTotal)}
+                                    {b.depositTotal > 0 && (
+                                      <span
+                                        title="Refundable security deposit settled after costume return"
+                                        className="ml-2 underline decoration-dotted cursor-help"
+                                      >
+                                        Dep {compactDep(b.depositTotal)}
+                                      </span>
+                                    )}
+                                  </div>
+                                </td>
 
-                        <td className="py-4 px-4 text-right max-w-xs">{renderActions(b, "end")}</td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </>
+                                {/* 3. Pickup -> Return */}
+                                <td className="py-3 px-4 align-middle whitespace-nowrap">
+                                  <div className="num text-ink font-medium">
+                                    {shortDay(b.pickupDate)} → {shortDay(b.returnDueDate)}
+                                  </div>
+                                  {urg.label && (
+                                    <div className={`text-[11px] font-medium mt-0.5 ${urg.isOverdue ? "text-rose-600 dark:text-rose-400" : "text-mute"}`}>
+                                      {urg.label}
+                                    </div>
+                                  )}
+                                </td>
+
+                                {/* 4. Balance Due */}
+                                <td className="py-3 px-4 align-middle text-right whitespace-nowrap">
+                                  {due > 0 ? (
+                                    <span className="num inline-block text-xs font-bold px-2.5 py-1 rounded-md bg-[#FEF3C7] text-[#92400E] [html[data-theme='dark']_&]:bg-[#2B2111] [html[data-theme='dark']_&]:text-[#FCD34D]">
+                                      Due {formatINR(due)}
+                                    </span>
+                                  ) : (
+                                    <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400">
+                                      {b.status === "CANCELLED" ? "Closed" : "Settled"}
+                                    </span>
+                                  )}
+                                </td>
+
+                                {/* 5. Actions */}
+                                <td className="py-3 px-4 align-middle text-right whitespace-nowrap">
+                                  {renderActions(b, false)}
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  </>
+                )}
+              </section>
+            );
+          })}
+        </div>
       )}
 
       {/* HANDOVER / PICKUP MODAL */}
