@@ -150,7 +150,7 @@ function PickupOperationsContent() {
             <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
             {doneMsg.text}
           </span>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2">
             {doneMsg.waLink && (
               <a
                 href={doneMsg.waLink}
@@ -162,8 +162,9 @@ function PickupOperationsContent() {
                 <span>WhatsApp Handover Slip</span>
               </a>
             )}
-            <Link href={`/crm/billing/invoices?bookingId=${doneMsg.bookingId}`} className="font-bold underline text-emerald-900 hover:text-black">
-              Print invoice
+            <Link href={`/crm/billing/invoices?bookingId=${doneMsg.bookingId}`} className="btn-handover px-3 py-1.5 rounded-lg inline-flex items-center gap-1.5 text-xs">
+              <Printer className="w-3.5 h-3.5" />
+              <span>Print invoice</span>
             </Link>
           </div>
         </div>
@@ -384,13 +385,13 @@ function PickupOperationsContent() {
                 )}
 
                 {/* Dispatch Action */}
-                <div className="pt-3 border-t border-line-soft flex items-center justify-between">
+                <div className="pt-3 border-t border-line-soft flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <span className="text-[10px] text-mute font-mono">Logged By:</span>
                     <div className="font-semibold text-ink">{user?.name || "Counter Staff"}</div>
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <Link
                       href={`/crm/billing/invoices?bookingId=${selectedBooking.id}`}
                       className="px-3 min-h-10 bg-subtle hover:bg-[#EDE8F3] text-ink-soft rounded-xl font-bold flex items-center gap-1.5 cursor-pointer"

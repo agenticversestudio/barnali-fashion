@@ -682,7 +682,7 @@ function ReturnsCounterContent() {
                     </a>
                     <Link
                       href={`/crm/billing/invoices?bookingId=${selectedBooking.id}`}
-                      className="px-4 min-h-10 inline-flex items-center gap-1.5 rounded-xl border border-line bg-white text-ink-soft font-bold hover:bg-ivory"
+                      className="px-4 min-h-10 inline-flex items-center gap-1.5 rounded-xl btn-handover text-xs shadow-xs"
                     >
                       <Printer className="w-4 h-4" />
                       <span>Print / share receipt</span>
