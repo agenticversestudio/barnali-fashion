@@ -34,8 +34,8 @@ export async function dataset(name: DatasetName): Promise<Dataset> {
       return { name: "Garments", header: ["id", "name", "category", "colour", "size", "rack", "shelf", "status", "condition", "purchase_cost", "rental_price", "deposit", "active"], rows: r.map((x) => ["id", "name", "category", "colour", "size", "rack", "shelf", "status", "condition", "purchase_cost", "rental_price", "security_deposit", "active"].map((k) => v(x[k]))) };
     }
     case "customers": {
-      const r = await q("SELECT id,name,phone,whatsapp,city,address,pincode,notes,created_at FROM customers ORDER BY id");
-      return { name: "Customers", header: ["id", "name", "phone", "whatsapp", "city", "address", "pincode", "notes", "created_at"], rows: r.map((x) => ["id", "name", "phone", "whatsapp", "city", "address", "pincode", "notes", "created_at"].map((k) => v(x[k]))) };
+      const r = await q("SELECT id,name,phone,whatsapp,city,address,pincode,size,notes,created_at FROM customers ORDER BY id");
+      return { name: "Customers", header: ["id", "name", "phone", "whatsapp", "city", "address", "pincode", "size", "notes", "created_at"], rows: r.map((x) => ["id", "name", "phone", "whatsapp", "city", "address", "pincode", "size", "notes", "created_at"].map((k) => v(x[k]))) };
     }
   }
 }

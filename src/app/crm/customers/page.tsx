@@ -30,6 +30,7 @@ import type { CustomerDto } from "@/types/api";
 import { useAuth } from "@/context/AuthContext";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { StatCard } from "@/components/ui/StatCard";
+import { SizePicker } from "@/components/ui/SizePicker";
 
 function CustomersContent() {
   const router = useRouter();
@@ -53,6 +54,7 @@ function CustomersContent() {
   const [address, setAddress] = useState("");
   const [city, setCity] = useState("Bargarh");
   const [pincode, setPincode] = useState("768028");
+  const [size, setSize] = useState("");
   const [notes, setNotes] = useState("");
 
   // View mode: table or cards + quick filter
@@ -102,6 +104,7 @@ function CustomersContent() {
     setAddress(c.address ?? "");
     setCity(c.city ?? "");
     setPincode(c.pincode ?? "");
+    setSize(c.size ?? "");
     setNotes(c.notes ?? "");
     setError(null);
     setSelectedCustomer(null);
@@ -131,6 +134,7 @@ function CustomersContent() {
     setAddress("");
     setCity("Bargarh");
     setPincode("768028");
+    setSize("");
     setNotes("");
   };
 
@@ -152,6 +156,7 @@ function CustomersContent() {
         address: address.trim() || undefined,
         city: city.trim() || "Bargarh",
         pincode: pincode.trim() || undefined,
+        size: size.trim() || undefined,
         notes: notes.trim() || undefined,
       };
       if (editId) await customersApi.update(editId, payload);
@@ -641,6 +646,12 @@ function CustomersContent() {
                     +91 {getCleanPhone(selectedCustomer.phone)}
                   </a>
                 </div>
+                {selectedCustomer.size && (
+                  <div className="flex items-center justify-between">
+                    <span className="text-ink-soft">Size:</span>
+                    <span className="font-bold text-ink">{selectedCustomer.size}</span>
+                  </div>
+                )}
                 {selectedCustomer.address && (
                   <div className="flex items-center justify-between">
                     <span className="text-ink-soft">Address:</span>
@@ -831,6 +842,13 @@ function CustomersContent() {
                     className="w-full px-3 min-h-10 bg-ivory border border-line rounded-xl focus:outline-none focus:border-plum font-medium num text-ink"
                   />
                 </div>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold text-ink-soft uppercase mb-1">
+                  Customer Size (what size she / he wears)
+                </label>
+                <SizePicker value={size} onChange={setSize} />
               </div>
 
               <div>

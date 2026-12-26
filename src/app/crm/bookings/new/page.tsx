@@ -39,6 +39,7 @@ import type { CustomerDto, GarmentDto, QuoteResponse, PayMode, ConflictInfo } fr
 import { calcBilling, depositPayload, planPayload, START_RULES, whole, type BillingInput, type PlanEdit } from "@/lib/billing";
 import type { RentRules } from "@/server/pricing";
 import { PRODUCT_CATEGORIES } from "@/types";
+import { SizePicker } from "@/components/ui/SizePicker";
 
 function parseSkuAndRack(rawId: string, rawRack?: string, rawShelf?: string) {
   const sku = rawId.split(/[·|\n]/)[0].trim().replace(/\s*₹.*$/, "").trim();
@@ -178,6 +179,7 @@ function NewBookingWizardContent() {
   const [customerWhatsapp, setCustomerWhatsapp] = useState("");
   const [customerAddress, setCustomerAddress] = useState("");
   const [customerCity, setCustomerCity] = useState("Bargarh");
+  const [customerSize, setCustomerSize] = useState("");
 
   // Dates & Event State (Step 3) - Default: Pickup tomorrow, event in 2 days, return in 4 days
   const [eventName, setEventName] = useState("Wedding Reception");
@@ -282,6 +284,7 @@ function NewBookingWizardContent() {
           setCustomerWhatsapp(hit.whatsapp || hit.phone);
           setCustomerAddress(hit.address || "");
           setCustomerCity(hit.city || "Bargarh");
+          setCustomerSize(hit.size || "");
         }
       })
       .catch(() => setCustomers([]));
@@ -330,6 +333,7 @@ function NewBookingWizardContent() {
     setCustomerWhatsapp(c.whatsapp || c.phone);
     setCustomerAddress(c.address || "");
     setCustomerCity(c.city || "Bargarh");
+    setCustomerSize(c.size || "");
   };
 
   // Toggle Garment Selection
@@ -418,7 +422,7 @@ function NewBookingWizardContent() {
   const wipKey = user ? `bf_wip_v1_${user.id}` : "";
   const draftParam = searchParams.get("draft");
   const snapshot = {
-    v: 1, step: Math.min(step, 4), selectedGarmentIds, selectedCustomerId, customerName, customerPhone, customerWhatsapp, customerAddress, customerCity,
+    v: 1, step: Math.min(step, 4), selectedGarmentIds, selectedCustomerId, customerName, customerPhone, customerWhatsapp, customerAddress, customerCity, customerSize,
     eventName, eventDate, pickupDate, returnDueDate, extraOn, planEdits, depositEdits, advanceStr, depositStr, receivedOn, paymentMode, bookingNotes,
   };
   const snapKey = JSON.stringify(snapshot);
@@ -430,7 +434,7 @@ function NewBookingWizardContent() {
     const ids = Array.isArray(d.selectedGarmentIds) ? (d.selectedGarmentIds as unknown[]).filter((x): x is string => typeof x === "string").slice(0, 30) : [];
     const v = (k: string, set: (x: string) => void) => { const x = str(k); if (x !== undefined) set(x); };
     v("selectedCustomerId", setSelectedCustomerId); v("customerName", setCustomerName); v("customerPhone", setCustomerPhone);
-    v("customerWhatsapp", setCustomerWhatsapp); v("customerAddress", setCustomerAddress); v("customerCity", setCustomerCity);
+    v("customerWhatsapp", setCustomerWhatsapp); v("customerAddress", setCustomerAddress); v("customerCity", setCustomerCity); v("customerSize", setCustomerSize);
     v("eventName", setEventName); v("eventDate", setEventDate); v("pickupDate", setPickupDate); v("returnDueDate", setReturnDueDate);
     v("advanceStr", setAdvanceStr); v("depositStr", setDepositStr); v("receivedOn", setReceivedOn); v("bookingNotes", setBookingNotes);
     const pm = str("paymentMode");
@@ -597,6 +601,7 @@ function NewBookingWizardContent() {
           whatsapp: customerWhatsapp.trim() || customerPhone.trim(),
           address: customerAddress.trim() || undefined,
           city: customerCity.trim() || "Bargarh",
+          size: customerSize.trim() || undefined,
         },
         eventName: eventName.trim() || "Rental Booking",
         eventDate,
@@ -1211,6 +1216,13 @@ function NewBookingWizardContent() {
                 placeholder="e.g. Near Bhatli Chowk, Ward 4"
                 className="w-full p-2.5 bg-ivory border border-line rounded-xl font-medium text-ink focus:outline-none focus:ring-2 focus:ring-plum/30 focus:border-plum"
               />
+            </div>
+
+            <div className="sm:col-span-2">
+              <label className="block text-[11px] font-bold text-ink-soft uppercase tracking-wider mb-1">
+                Customer Size (what size she / he wears)
+              </label>
+              <SizePicker value={customerSize} onChange={setCustomerSize} />
             </div>
           </div>
 

@@ -114,6 +114,7 @@ export interface CustomerDto {
   address?: string;
   city?: string;
   pincode?: string;
+  size?: string; // size the customer usually wears
   notes?: string;
   totalBookings: number; // derived
   activeRentals: number; // derived
@@ -122,7 +123,7 @@ export interface CustomerDto {
   createdAt: string;
 }
 export interface CustomerInput {
-  id?: string; name: string; phone: string; whatsapp?: string; address?: string; city?: string; pincode?: string; notes?: string;
+  id?: string; name: string; phone: string; whatsapp?: string; address?: string; city?: string; pincode?: string; size?: string; notes?: string;
 }
 
 // ---------- bookings ----------

@@ -6,7 +6,7 @@ import { nextCounter, pad } from "../ids";
 import { likeArg } from "../query";
 import { phone as vPhone, str } from "../validate";
 
-export const CUSTOMER_COLS = "id,name,phone,whatsapp,address,city,pincode,notes,created_at";
+export const CUSTOMER_COLS = "id,name,phone,whatsapp,address,city,pincode,size,notes,created_at";
 const opt = (v: unknown) => (v === null || v === undefined || v === "" ? undefined : String(v));
 
 /** Derived stats for a set of customer ids: nothing is stored, so nothing can drift (A9). */
@@ -59,12 +59,13 @@ export async function customerDtos(rows: Row[], role: Role, x: Exec = db()): Pro
       depositsHeld: s.deposits,
       createdAt: String(r.created_at),
     };
-    const w = opt(r.whatsapp), a = opt(r.address), c = opt(r.city), pin = opt(r.pincode), n = opt(r.notes);
+    const w = opt(r.whatsapp), a = opt(r.address), c = opt(r.city), pin = opt(r.pincode), n = opt(r.notes), sz = opt(r.size);
     if (w) dto.whatsapp = w;
     if (a) dto.address = a;
     if (c) dto.city = c;
     if (pin) dto.pincode = pin;
     if (n) dto.notes = n;
+    if (sz) dto.size = sz;
     if (role === "admin") dto.totalSpent = s.spent;
     return dto;
   });
@@ -96,6 +97,7 @@ export interface CustomerFields {
   address?: string;
   city?: string;
   pincode?: string;
+  size?: string;
   notes?: string;
 }
 
@@ -109,6 +111,7 @@ export function parseCustomer(o: Record<string, unknown>, partial = false): Cust
     address: str(o, "address", { optional: true, max: 300 }),
     city: str(o, "city", { optional: true, max: 80 }),
     pincode: str(o, "pincode", { optional: true, max: 10 }),
+    size: str(o, "size", { optional: true, max: 30 }),
     notes: str(o, "notes", { optional: true, max: 1000 }),
   };
 }
@@ -136,23 +139,23 @@ export async function upsertCustomer(x: Exec, f: CustomerFields): Promise<string
       // fill blanks only; name and phone are never touched
       await x.execute({
         sql: `UPDATE customers SET whatsapp=COALESCE(NULLIF(whatsapp,''),?), address=COALESCE(NULLIF(address,''),?),
-              city=COALESCE(NULLIF(city,''),?), pincode=COALESCE(NULLIF(pincode,''),?), notes=COALESCE(NULLIF(notes,''),?) WHERE id=?`,
-        args: [f.whatsapp ?? null, f.address ?? null, f.city ?? null, f.pincode ?? null, f.notes ?? null, String(existing.id)],
+              city=COALESCE(NULLIF(city,''),?), pincode=COALESCE(NULLIF(pincode,''),?), size=COALESCE(NULLIF(size,''),?), notes=COALESCE(NULLIF(notes,''),?) WHERE id=?`,
+        args: [f.whatsapp ?? null, f.address ?? null, f.city ?? null, f.pincode ?? null, f.size ?? null, f.notes ?? null, String(existing.id)],
       });
       return String(existing.id);
     }
     await x.execute({
       sql: `UPDATE customers SET name=COALESCE(?,name), phone=COALESCE(?,phone), whatsapp=COALESCE(?,whatsapp), address=COALESCE(?,address),
-            city=COALESCE(?,city), pincode=COALESCE(?,pincode), notes=COALESCE(?,notes) WHERE id=?`,
-      args: [f.name ?? null, f.phone ?? null, f.whatsapp ?? null, f.address ?? null, f.city ?? null, f.pincode ?? null, f.notes ?? null, String(existing.id)],
+            city=COALESCE(?,city), pincode=COALESCE(?,pincode), size=COALESCE(?,size), notes=COALESCE(?,notes) WHERE id=?`,
+      args: [f.name ?? null, f.phone ?? null, f.whatsapp ?? null, f.address ?? null, f.city ?? null, f.pincode ?? null, f.size ?? null, f.notes ?? null, String(existing.id)],
     });
     return String(existing.id);
   }
   if (!f.name || !f.phone) return fail("VALIDATION", "New customer needs name and phone");
   const id = `CUST-${pad(await nextCounter(x, "customer"), 4)}`;
   await x.execute({
-    sql: "INSERT INTO customers(id,name,phone,whatsapp,address,city,pincode,notes) VALUES (?,?,?,?,?,?,?,?)",
-    args: [id, f.name, f.phone, f.whatsapp ?? null, f.address ?? null, f.city ?? null, f.pincode ?? null, f.notes ?? null],
+    sql: "INSERT INTO customers(id,name,phone,whatsapp,address,city,pincode,size,notes) VALUES (?,?,?,?,?,?,?,?,?)",
+    args: [id, f.name, f.phone, f.whatsapp ?? null, f.address ?? null, f.city ?? null, f.pincode ?? null, f.size ?? null, f.notes ?? null],
   });
   return id;
 }

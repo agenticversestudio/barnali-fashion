@@ -236,6 +236,17 @@ describe("customers", () => {
     await db().execute({ sql: "UPDATE customers SET id='ZT-CA' WHERE id=?", args: [id] }); // so cleanup removes it
     id = "ZT-CA";
   });
+  it("size: saved, kept when blank later, fills blank only by phone match, updated by id, too long → 400", async () => {
+    const r = await H("PATCH", patchC, "/api/v1/customers/ZT-CA", { cookie: S, params: { id }, body: { size: "L" } });
+    expect(r.data.customer.size).toBe("L");
+    const again = await H("POST", createC, "/api/v1/customers", { cookie: S, body: { name: "Zt Anita", phone: "9000011111", size: "XXL" } });
+    expect(again.data.customer.size).toBe("L"); // phone match only fills blanks
+    const keep = await H("PATCH", patchC, "/api/v1/customers/ZT-CA", { cookie: S, params: { id }, body: { notes: "x" } });
+    expect(keep.data.customer.size).toBe("L");
+    const upd = await H("PATCH", patchC, "/api/v1/customers/ZT-CA", { cookie: S, params: { id }, body: { size: "Blouse 36" } });
+    expect(upd.data.customer.size).toBe("Blouse 36");
+    expect((await H("PATCH", patchC, "/api/v1/customers/ZT-CA", { cookie: S, params: { id }, body: { size: "x".repeat(31) } })).status).toBe(400);
+  });
   it("validation: bad phone → 400; new customer without name → 400", async () => {
     expect((await H("POST", createC, "/api/v1/customers", { cookie: S, body: { name: "X", phone: "12345" } })).status).toBe(400);
     expect((await H("POST", createC, "/api/v1/customers", { cookie: S, body: { phone: "9000022222" } })).status).toBe(400);
