@@ -41,6 +41,7 @@ export function invalidateClientCache(prefix?: string) {
 import type {
   SessionUser,
   LoginRequest,
+  ChangePasswordRequest,
   LoginResponse,
   MeResponse,
   UserDto,
@@ -118,6 +119,7 @@ export const authApi = {
     return api.post<{ ok: boolean }>("/auth/logout");
   },
   getMe: () => api.get<MeResponse>("/auth/me"),
+  changePassword: (data: ChangePasswordRequest) => api.post<{ ok: boolean }>("/auth/change-password", data),
 };
 
 // ======================== USERS (Admin) ========================

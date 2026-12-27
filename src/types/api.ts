@@ -47,6 +47,7 @@ export interface UserDto extends SessionUser { active: boolean; createdAt: strin
 export interface CreateUserRequest { name: string; username: string; password: string; role: Role; phone?: string }
 export interface UpdateUserRequest { name?: string; phone?: string; role?: Role; active?: boolean }
 export interface ResetPasswordRequest { password: string }
+export interface ChangePasswordRequest { currentPassword: string; newPassword: string }
 
 // ---------- garments ----------
 export type GarmentStatus =

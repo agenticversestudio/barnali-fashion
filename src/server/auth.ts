@@ -159,6 +159,12 @@ async function verifyLogin(
   return { user, token: await createSession(user.id, user.role, userAgent) };
 }
 
+/** Hash of the session cookie on this request (to keep this session while ending the others). */
+export async function currentSessionHash(req: Request): Promise<string | undefined> {
+  const t = readCookie(req);
+  return t ? sha256Hex(t) : undefined;
+}
+
 export async function logout(token: string | undefined): Promise<void> {
   if (!token) return;
   await db().execute({ sql: "DELETE FROM sessions WHERE token_hash = ?", args: [await sha256Hex(token)] });

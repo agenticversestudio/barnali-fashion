@@ -18,6 +18,7 @@ const METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE"];
 /** "METHOD /api/v1/path" that staff MAY call. */
 const STAFF_OK = new Set([
   "GET /api/v1/auth/me",
+  "POST /api/v1/auth/change-password", // every user changes their OWN password (needs the current one)
   "GET /api/v1/garments", "GET /api/v1/garments/availability", "GET /api/v1/garments/[id]",
   "PATCH /api/v1/garments/[id]", "PATCH /api/v1/garments/[id]/location", "PATCH /api/v1/garments/[id]/status",
   "GET /api/v1/customers", "POST /api/v1/customers", "GET /api/v1/customers/[id]", "PATCH /api/v1/customers/[id]",
