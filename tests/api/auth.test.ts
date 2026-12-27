@@ -7,7 +7,7 @@ import { GET as listUsers, POST as createUser } from "@/app/api/v1/users/route";
 import { PATCH as patchUser } from "@/app/api/v1/users/[id]/route";
 import { POST as resetPw } from "@/app/api/v1/users/[id]/reset-password/route";
 import { DELETE as revoke } from "@/app/api/v1/users/[id]/sessions/route";
-import { call, cleanup, cookieOf, mkUser } from "../helpers";
+import { call, cleanup, cookieOf, MC, mkUser, setTestMasterCode } from "../helpers";
 
 const PW = "TestPass#1";
 let adminCookie = "";
@@ -20,6 +20,7 @@ async function loginAs(username: string, password = PW) {
 beforeAll(async () => {
   await cleanup();
   await mkUser("ZT-A1", "zt_admin", "admin");
+  await setTestMasterCode();
   await mkUser("ZT-S1", "zt_staff", "staff");
   await mkUser("ZT-S2", "zt_locked", "staff");
   await mkUser("ZT-S3", "zt_disabled", "staff");
@@ -148,13 +149,28 @@ describe("users API (admin only)", () => {
   it("reset password: old fails, new works, old sessions die, lock cleared", async () => {
     const c = cookieOf(await loginAs("zt_new1", "StaffPass#9"));
     const id = (await db().execute("SELECT id FROM users WHERE username='zt_new1'")).rows[0].id as string;
-    const r = await call(resetPw as never, "POST", `/api/v1/users/${id}/reset-password`, {
+    const noCode = await call(resetPw as never, "POST", `/api/v1/users/${id}/reset-password`, {
       cookie: adminCookie, params: { id }, body: { password: "Changed#Pass1" },
+    });
+    expect(noCode.status).toBe(400); // owner's 4-digit code is required
+    const wrongCode = await call(resetPw as never, "POST", `/api/v1/users/${id}/reset-password`, {
+      cookie: adminCookie, params: { id }, headers: { "x-master-code": "0000" }, body: { password: "Changed#Pass1" },
+    });
+    expect(wrongCode.status).toBe(403);
+    expect((await loginAs("zt_new1", "StaffPass#9")).status).toBe(200); // nothing changed yet
+    const r = await call(resetPw as never, "POST", `/api/v1/users/${id}/reset-password`, {
+      cookie: adminCookie, params: { id }, headers: MC, body: { password: "Changed#Pass1" },
     });
     expect(r.status).toBe(200);
     expect((await call(me as never, "GET", "/api/v1/auth/me", { cookie: c })).status).toBe(401);
     expect((await loginAs("zt_new1", "StaffPass#9")).status).toBe(401);
     expect((await loginAs("zt_new1", "Changed#Pass1")).status).toBe(200);
+  });
+  it("creating an ADMIN login needs the 4-digit code; creating staff does not", async () => {
+    const b = { name: "Second Owner", username: "zt_admin2", password: "AdminPass#9", role: "admin" };
+    expect((await call(createUser as never, "POST", "/api/v1/users", { cookie: adminCookie, body: b })).status).toBe(400);
+    expect((await call(createUser as never, "POST", "/api/v1/users", { cookie: adminCookie, headers: MC, body: b })).status).toBe(201);
+    await db().execute("DELETE FROM users WHERE username='zt_admin2'");
   });
   it("remote logout revokes sessions", async () => {
     const c = cookieOf(await loginAs("zt_staff"));

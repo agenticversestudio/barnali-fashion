@@ -2,10 +2,12 @@ import { hashPassword, requireAdmin, validatePasswordStrength } from "@/server/a
 import { audit } from "@/server/audit";
 import { tx } from "@/server/db";
 import { fail, json, readJson, route } from "@/server/http";
+import { requireMasterCode } from "@/server/services/masterCode";
 import { req as reqStr } from "@/server/validate";
 
 export const POST = route(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
   const admin = await requireAdmin(req);
+  await requireMasterCode(req, admin); // setting someone's password needs the owner's 4-digit code
   const { id } = await ctx.params;
   const password = reqStr(await readJson(req), "password", { max: 200 });
   validatePasswordStrength(password);

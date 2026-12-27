@@ -21,7 +21,7 @@ import { usersApi } from "@/lib/api";
 import { formatDate, errMsg } from "@/lib/utils";
 import type { UserDto, Role } from "@/types/api";
 import { useAuth } from "@/context/AuthContext";
-import { notify, askConfirm } from "@/lib/notify";
+import { notify, askConfirm, askMasterCode } from "@/lib/notify";
 
 export default function StaffPage() {
   const router = useRouter();
@@ -75,6 +75,12 @@ export default function StaffPage() {
       return;
     }
 
+    let code: string | undefined;
+    if (newRole === "admin") {
+      const c = await askMasterCode(`Make "${newUsername.trim()}" an ADMIN with full owner access? Enter your 4-digit code to confirm.`, "Create admin");
+      if (!c) return;
+      code = c;
+    }
     setSubmitting(true);
     try {
       await usersApi.create({
@@ -83,7 +89,7 @@ export default function StaffPage() {
         password: newPassword,
         role: newRole,
         phone: newPhone.trim() || undefined,
-      });
+      }, code);
 
       setShowCreateModal(false);
       setNewName("");
@@ -119,12 +125,14 @@ export default function StaffPage() {
       return;
     }
 
+    const code = await askMasterCode(`Set a new password for "${selectedUser.username}"? They will be signed out everywhere. Enter your 4-digit code to confirm.`, "Set password");
+    if (!code) return;
     setSubmitting(true);
     setResetError(null);
     try {
       const targetUsername = selectedUser.username;
       const isSelf = selectedUser.id === currentUser?.id;
-      await usersApi.resetPassword(selectedUser.id, { password: resetPasswordVal });
+      await usersApi.resetPassword(selectedUser.id, { password: resetPasswordVal }, code);
       setShowResetModal(false);
       setResetPasswordVal("");
       setShowResetPw(false);

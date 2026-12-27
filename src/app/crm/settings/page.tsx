@@ -31,6 +31,7 @@ import { BrandMark, emitSettingsUpdated } from "@/components/ui/BrandMark";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { ChangePasswordCard } from "@/components/settings/ChangePasswordCard";
 import { UserAccountsPanel } from "@/components/settings/UserAccountsPanel";
+import { ChangeUsernameCard } from "@/components/settings/ChangeUsernameCard";
 
 const MAX_LOGO_BYTES = 2 * 1024 * 1024;
 const ALLOWED_LOGO_TYPES = new Set([
@@ -560,6 +561,7 @@ export default function SettingsPage() {
 
       {/* Passwords and logins */}
       <ChangePasswordCard />
+      <ChangeUsernameCard />
       {isAdmin && <UserAccountsPanel />}
 
       {/* Master Delete Code */}

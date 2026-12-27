@@ -3,12 +3,14 @@
 import React, { useState } from "react";
 import { authApi } from "@/lib/api";
 import { errMsg } from "@/lib/utils";
-import { notify } from "@/lib/notify";
+import { notify, askMasterCode } from "@/lib/notify";
+import { useAuth } from "@/context/AuthContext";
 
 const field = "w-full min-h-11 p-2.5 bg-ivory border border-line rounded-xl focus:outline-none focus:ring-2 focus:ring-plum/30 focus:border-plum";
 
 /** Every signed-in user (owner or staff) changes their own password here. */
 export function ChangePasswordCard() {
+  const { isAdmin } = useAuth();
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
   const [again, setAgain] = useState("");
@@ -22,9 +24,15 @@ export function ChangePasswordCard() {
     if (next.length < 8) return setError("New password must be at least 8 characters.");
     if (next !== again) return setError("The two new passwords do not match.");
     if (next === current) return setError("The new password must be different from the current one.");
+    let code: string | undefined;
+    if (isAdmin) {
+      const c = await askMasterCode("Change your own password? Enter your 4-digit Master Delete Code to confirm.", "Change password");
+      if (!c) return;
+      code = c;
+    }
     setBusy(true);
     try {
-      await authApi.changePassword({ currentPassword: current, newPassword: next });
+      await authApi.changePassword({ currentPassword: current, newPassword: next }, code);
       setCurrent("");
       setNext("");
       setAgain("");
@@ -40,7 +48,7 @@ export function ChangePasswordCard() {
     <form onSubmit={submit} className="surface p-6 space-y-3" autoComplete="off">
       <div className="font-bold text-ink text-sm pb-2 border-b border-line-soft">Change my password</div>
       <p className="text-xs text-ink-soft">
-        Enter your current password, then the new one (at least 8 characters). Your other devices will be signed out; this one stays signed in.
+        Enter your current password, then the new one (at least 8 characters). Your other devices will be signed out; this one stays signed in.{isAdmin && " As the owner you will also be asked for your 4-digit code."}
       </p>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div>

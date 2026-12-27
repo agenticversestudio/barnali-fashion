@@ -119,15 +119,22 @@ export const authApi = {
     return api.post<{ ok: boolean }>("/auth/logout");
   },
   getMe: () => api.get<MeResponse>("/auth/me"),
-  changePassword: (data: ChangePasswordRequest) => api.post<{ ok: boolean }>("/auth/change-password", data),
+  /** Admins must pass the 4-digit Master Delete Code; staff do not. */
+  changePassword: (data: ChangePasswordRequest, masterCode?: string) =>
+    api.post<{ ok: boolean }>("/auth/change-password", data, masterCode ? { headers: { "X-Master-Code": masterCode } } : undefined),
+  /** Owner only: change my own login ID (needs current password + Master Delete Code). */
+  changeUsername: (data: { currentPassword: string; newUsername: string }, masterCode: string) =>
+    api.post<{ ok: boolean; username: string }>("/auth/change-username", data, { headers: { "X-Master-Code": masterCode } }),
 };
 
 // ======================== USERS (Admin) ========================
 export const usersApi = {
   list: () => api.get<{ users: UserDto[] }>("/users"),
-  create: (data: CreateUserRequest) => api.post<{ user: UserDto }>("/users", data),
+  create: (data: CreateUserRequest, masterCode?: string) =>
+    api.post<{ user: UserDto }>("/users", data, masterCode ? { headers: { "X-Master-Code": masterCode } } : undefined),
   update: (id: string, data: UpdateUserRequest) => api.patch<{ user: UserDto }>(`/users/${id}`, data),
-  resetPassword: (id: string, data: ResetPasswordRequest) => api.post<{ ok: boolean }>(`/users/${id}/reset-password`, data),
+  resetPassword: (id: string, data: ResetPasswordRequest, masterCode: string) =>
+    api.post<{ ok: boolean }>(`/users/${id}/reset-password`, data, { headers: { "X-Master-Code": masterCode } }),
   deleteSessions: (id: string) => api.del<{ ok: boolean }>(`/users/${id}/sessions`),
 };
 

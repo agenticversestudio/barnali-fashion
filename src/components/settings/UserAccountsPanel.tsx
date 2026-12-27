@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { usersApi } from "@/lib/api";
 import { errMsg } from "@/lib/utils";
-import { notify, askConfirm } from "@/lib/notify";
+import { notify, askConfirm, askMasterCode } from "@/lib/notify";
 import { useAuth } from "@/context/AuthContext";
 import type { Role, UserDto } from "@/types/api";
 
@@ -42,9 +42,15 @@ export function UserAccountsPanel() {
     e.preventDefault();
     if (!name.trim() || !username.trim() || !password) return notify("Name, username and password are required.");
     if (password.length < 8) return notify("Password must be at least 8 characters.");
+    let code: string | undefined;
+    if (role === "admin") {
+      const c = await askMasterCode(`Make "${username.trim()}" an ADMIN with full owner access? Enter your 4-digit code to confirm.`, "Create admin");
+      if (!c) return;
+      code = c;
+    }
     setBusy(true);
     try {
-      await usersApi.create({ name: name.trim(), username: username.trim(), password, role, phone: phone.trim() || undefined });
+      await usersApi.create({ name: name.trim(), username: username.trim(), password, role, phone: phone.trim() || undefined }, code);
       setName(""); setUsername(""); setPassword(""); setPhone(""); setRole("staff"); setAdding(false);
       await load();
       notify("Login created. Tell the person their username and password.");
@@ -57,9 +63,11 @@ export function UserAccountsPanel() {
 
   const reset = async (u: UserDto) => {
     if (resetPw.length < 8) return notify("Password must be at least 8 characters.");
+    const code = await askMasterCode(`Set a new password for "${u.username}"? They will be signed out everywhere. Enter your 4-digit code to confirm.`, "Set password");
+    if (!code) return;
     setBusy(true);
     try {
-      await usersApi.resetPassword(u.id, { password: resetPw });
+      await usersApi.resetPassword(u.id, { password: resetPw }, code);
       setResetFor(null);
       setResetPw("");
       notify(`New password set for ${u.username}. They were signed out everywhere.`);

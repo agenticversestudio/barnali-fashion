@@ -3,6 +3,7 @@ import { audit } from "@/server/audit";
 import { db, tx } from "@/server/db";
 import { fail, json, readJson, route } from "@/server/http";
 import { nextCounter, pad } from "@/server/ids";
+import { requireMasterCode } from "@/server/services/masterCode";
 import { USER_COLS, userDto } from "@/server/services/users";
 import { phone, req as reqStr, reqOneOf } from "@/server/validate";
 
@@ -21,6 +22,7 @@ export const POST = route(async (req: Request) => {
   const password = reqStr(b, "password", { max: 200 });
   validatePasswordStrength(password);
   const role = reqOneOf(b, "role", ["admin", "staff"] as const);
+  if (role === "admin") await requireMasterCode(req, admin); // a new admin login is as powerful as the owner: needs the 4-digit code
   const ph = phone(b, "phone", true) ?? null;
   const hash = await hashPassword(password);
 
