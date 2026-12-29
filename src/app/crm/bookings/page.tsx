@@ -31,6 +31,7 @@ import { formatINR, formatDate, plural, errMsg } from "@/lib/utils";
 import { todayIST, daysBetween } from "@/lib/dates";
 import { formatWhatsAppReceipt, buildWhatsAppLink } from "@/lib/whatsappReceipt";
 import { StatusBadge } from "@/components/ui/StatusBadge";
+import { CostumePhotoPreview } from "@/components/ui/CostumePhotoPreview";
 import { EmptyState } from "@/components/ui/EmptyState";
 import type { BookingDto, BookingStatus, PayMode, Settlement, NextAction } from "@/types/api";
 import { useAuth } from "@/context/AuthContext";
@@ -892,6 +893,7 @@ function BookingsContent() {
                             {/* Mid row: SKU pill + short title + date range */}
                             <div className="flex items-center justify-between gap-2 text-xs">
                               <div className="flex items-center gap-1.5 min-w-0">
+                                {firstItem && <CostumePhotoPreview items={b.items} status={b.status} variant="thumb" />}
                                 {firstItem && (
                                   <span className="num text-[10px] font-semibold px-1.5 py-0.5 rounded bg-subtle border border-line text-ink whitespace-nowrap">
                                     {firstItem.garmentId}
@@ -963,6 +965,7 @@ function BookingsContent() {
                                 {/* 2. Costume (2 lines) */}
                                 <td className="py-3 px-4 align-middle">
                                   <div className="flex items-center gap-1.5">
+                                    {firstItem && <CostumePhotoPreview items={b.items} status={b.status} variant="thumb" />}
                                     {firstItem && (
                                       <span className="num font-semibold text-[11px] bg-subtle text-ink px-1.5 py-0.5 rounded border border-line whitespace-nowrap">
                                         {firstItem.garmentId}
@@ -1358,7 +1361,8 @@ function BookingsContent() {
             </div>
 
             <div className="flex-1 overflow-y-auto p-5 space-y-3 text-xs">
-              <div className="p-3 bg-stone-50 rounded-xl space-y-1">
+              <div className="p-3 bg-stone-50 rounded-xl flex flex-col sm:flex-row gap-3">
+              <div className="flex-1 min-w-0 space-y-1 break-words">
                 <div>Client: <strong className="text-stone-900">{selectedOrder.customer.name}</strong></div>
                 <div>Phone: <strong className="num">+91 {selectedOrder.customer.phone}</strong></div>
                 <div>Status: <StatusBadge status={selectedOrder.status} className="ml-2" /></div>
@@ -1373,6 +1377,10 @@ function BookingsContent() {
                 </div>
                 {selectedOrder.notes && <div className="text-stone-600">Notes: {selectedOrder.notes}</div>}
               </div>
+              <div className="w-28 sm:w-32 md:w-36 shrink-0 self-start">
+                <CostumePhotoPreview items={selectedOrder.items} status={selectedOrder.status} />
+              </div>
+              </div>
 
               <div>
                 <span className="text-[10px] font-bold text-stone-400 uppercase block mb-1">
@@ -1380,11 +1388,14 @@ function BookingsContent() {
                 </span>
                 <div className="divide-y divide-stone-100 border border-stone-200 rounded-xl bg-ivory p-2 space-y-1">
                   {selectedOrder.items.map((i, idx) => { const rentalDayCount = edDays(selectedOrder); return (
-                    <div key={idx} className="flex items-center justify-between py-1 text-xs">
-                      <div>
-                        <span className="num font-bold text-plum mr-2">{i.garmentId}</span>
-                        <span className="font-semibold">{i.name}</span>
-                        {i.rack && <span className="text-stone-400 text-[10px] ml-1">({i.rack})</span>}
+                    <div key={idx} className="flex items-center justify-between gap-2 py-1 text-xs">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <CostumePhotoPreview items={selectedOrder.items} index={idx} variant="thumb" status={selectedOrder.status} />
+                        <div className="min-w-0">
+                          <span className="num font-bold text-plum mr-2">{i.garmentId}</span>
+                          <span className="font-semibold">{i.name}</span>
+                          {i.rack && <span className="text-stone-400 text-[10px] ml-1">({i.rack})</span>}
+                        </div>
                       </div>
                       <span className="num font-bold text-stone-800 text-right">
                         {formatINR(i.rentalPrice)}

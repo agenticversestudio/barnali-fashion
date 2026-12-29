@@ -23,6 +23,7 @@ import { formatINR, formatDate, errMsg } from "@/lib/utils";
 import { todayIST } from "@/lib/dates";
 import { formatWhatsAppReceipt, buildWhatsAppLink } from "@/lib/whatsappReceipt";
 import { StatusBadge } from "@/components/ui/StatusBadge";
+import { CostumePhotoPreview } from "@/components/ui/CostumePhotoPreview";
 import type { BookingDto, NextAction, Settlement } from "@/types/api";
 import { useAuth } from "@/context/AuthContext";
 import { PhotoCapture } from "@/components/operations/PhotoCapture";
@@ -299,12 +300,13 @@ function ReturnsCounterContent() {
                   <div className="font-bold text-ink uppercase text-[11px]">
                     Garment Physical Units Handed Back
                   </div>
-                  {selectedBooking.items.map((item) => (
+                  {selectedBooking.items.map((item, idx) => (
                     <div
                       key={item.garmentId}
                       className="p-3 bg-ivory rounded-xl border border-line flex items-center justify-between"
                     >
                       <div className="flex items-center gap-2">
+                        <CostumePhotoPreview items={selectedBooking.items} index={idx} variant="thumb" status={selectedBooking.status} />
                         <span className="font-mono font-bold text-plum">{item.garmentId}</span>
                         <span className="font-bold text-ink">{item.name}</span>
                         <span className="text-mute text-[11px]">({item.size})</span>
