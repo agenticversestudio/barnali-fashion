@@ -43,7 +43,7 @@ function Tile({ item, ring, className, showSku = true, overlay, onClick }: {
   ) : (
     <div className="w-full h-full border border-dashed border-slate-300 bg-slate-50 text-slate-500 flex flex-col items-center justify-center gap-1 rounded-[inherit]">
       <ImageOff className="w-4 h-4" aria-hidden />
-      <span className="text-[10px]">No photo</span>
+      {showSku && <span className="text-[10px]">No photo</span>}
       {showSku && <span className="text-[10px] font-mono truncate max-w-full px-1">{item.garmentId}</span>}
     </div>
   );
@@ -136,14 +136,14 @@ export function CostumePhotoPreview({ items, status, variant = "card", index = 0
     const tiles = items.slice(0, 3);
     const extra = items.length - 3; // last visible tile shows +N when >3
     body = (
-      <div className={cn("grid grid-cols-2 gap-1.5 w-full", className)}>
+      <div className={cn("grid grid-cols-2 gap-1.5 w-full aspect-[3/4]", tiles.length === 3 ? "grid-rows-2" : "grid-rows-1", className)}>
         {tiles.map((it, k) => (
           <Tile
             key={it.garmentId + k}
             item={it}
             ring={ring}
             showSku={false}
-            className={cn("aspect-[3/4]", k === 0 && tiles.length === 3 && "row-span-2 aspect-auto h-full")}
+            className={cn("h-full w-full", k === 0 && tiles.length === 3 && "row-span-2")}
             overlay={items.length > 3 && k === 2 ? `+${extra}` : undefined}
             onClick={click(k)}
           />
