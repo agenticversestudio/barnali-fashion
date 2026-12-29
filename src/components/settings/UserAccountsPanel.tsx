@@ -105,7 +105,7 @@ export function UserAccountsPanel() {
         <button type="button" onClick={() => setAdding((v) => !v)} className={smallBtn}>{adding ? "Close" : "+ Add user"}</button>
       </div>
       <p className="text-xs text-ink-soft">
-        Make a login for a new admin or staff member, or set a new password for anyone who forgot theirs. Staff usernames cannot be changed. The owner can change their own login ID with the "Change my login ID" box.
+        Make a login for a new admin or staff member, or set a new password for anyone who forgot theirs. Staff usernames cannot be changed. The owner can change their own login ID with the &ldquo;Change my login ID&rdquo; box.
       </p>
 
       {adding && (
