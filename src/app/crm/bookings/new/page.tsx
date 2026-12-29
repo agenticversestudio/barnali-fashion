@@ -577,6 +577,13 @@ function NewBookingWizardContent() {
       }
     }
     setStepError(null);
+    // coming back to the outfit list: clear old category/search/price filters so the full stock shows again
+    if (target === 1) {
+      setGarmentSearch("");
+      setSelectedCategory("ALL");
+      setPriceBracket("ALL");
+      setAvailableOnly(false);
+    }
     setStep(target);
   };
 
@@ -903,7 +910,7 @@ function NewBookingWizardContent() {
                       : "bg-subtle hover:bg-subtle-hover text-ink-soft border border-line"
                   }`}
                 >
-                  {cat === "ALL" ? `All (${filteredGarments.length})` : cat}
+                  {cat === "ALL" ? `All (${garments.length})` : cat}
                 </button>
               ))}
             </div>
