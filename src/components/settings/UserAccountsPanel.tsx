@@ -105,7 +105,7 @@ export function UserAccountsPanel() {
         <button type="button" onClick={() => setAdding((v) => !v)} className={smallBtn}>{adding ? "Close" : "+ Add user"}</button>
       </div>
       <p className="text-xs text-ink-soft">
-        Make a login for a new admin or staff member, or set a new password for anyone who forgot theirs. A username cannot be changed later.
+        Make a login for a new admin or staff member, or set a new password for anyone who forgot theirs. Staff usernames cannot be changed. The owner can change their own login ID with the "Change my login ID" box.
       </p>
 
       {adding && (
@@ -158,6 +158,7 @@ export function UserAccountsPanel() {
                     {self && <span className="ml-2 text-[10px] text-ink-soft">(you)</span>}
                   </div>
                   <div className="flex flex-wrap gap-2">
+                    {self && u.role === "admin" && <button type="button" className={smallBtn} onClick={() => document.getElementById("change-login-id")?.scrollIntoView({ behavior: "smooth", block: "center" })}>Change login ID</button>}
                     {!self && <button type="button" className={smallBtn} onClick={() => { setResetFor(resetFor === u.id ? null : u.id); setResetPw(""); }}>New password</button>}
                     {!self && <button type="button" className={smallBtn} onClick={() => signOut(u)}>Sign out</button>}
                     {!self && <button type="button" className={smallBtn} onClick={() => toggle(u)}>{u.active ? "Disable" : "Enable"}</button>}

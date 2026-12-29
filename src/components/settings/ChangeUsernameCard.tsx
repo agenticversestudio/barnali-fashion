@@ -37,7 +37,7 @@ export function ChangeUsernameCard() {
   };
 
   return (
-    <form onSubmit={submit} className="surface p-6 space-y-3" autoComplete="off">
+    <form id="change-login-id" onSubmit={submit} className="surface p-6 space-y-3" autoComplete="off">
       <div className="font-bold text-ink text-sm pb-2 border-b border-line-soft">Change my login ID</div>
       <p className="text-xs text-ink-soft">
         Your login ID now is <span className="font-mono font-bold">@{user?.username}</span>. Enter the new one and your current password. You will also be asked for your 4-digit code.
