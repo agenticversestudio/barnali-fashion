@@ -18,8 +18,8 @@ const RING: Record<string, string> = {
 };
 
 /** Single tile: photo with SKU pill, or dashed "No photo" placeholder. Never a broken img. */
-function Tile({ item, ring, className, showSku = true, overlay, onClick }: {
-  item: PreviewItem; ring?: string; className?: string; showSku?: boolean; overlay?: string; onClick?: () => void;
+function Tile({ item, ring, className, showSku = true, badge, onClick }: {
+  item: PreviewItem; ring?: string; className?: string; showSku?: boolean; badge?: string; onClick?: () => void;
 }) {
   const [failed, setFailed] = useState<string | null>(null);
   const src = item.mainPhotoUrl && failed !== item.mainPhotoUrl ? item.mainPhotoUrl : undefined;
@@ -50,8 +50,8 @@ function Tile({ item, ring, className, showSku = true, overlay, onClick }: {
   const content = (
     <>
       {inner}
-      {overlay && (
-        <span className="absolute inset-0 bg-slate-900/60 text-white text-sm font-semibold flex items-center justify-center">{overlay}</span>
+      {badge && (
+        <span className="absolute top-1 right-1 rounded-full bg-slate-900/80 px-1.5 py-0.5 text-[11px] font-semibold text-white leading-none">{badge}</span>
       )}
     </>
   );
@@ -110,7 +110,7 @@ function Lightbox({ items, start, onClose }: { items: PreviewItem[]; start: numb
 
 /**
  * Reusable booked-costume photo preview.
- * variant "card": 1 big tile, or compact grid of up to 3 with +N on the last tile.
+ * variant "card": ONE tile (first costume with a photo) + "+N" badge when the order has more costumes.
  * variant "thumb": single small 40x48 thumbnail (for list rows). Click opens a lightbox.
  */
 export function CostumePhotoPreview({ items, status, variant = "card", index = 0, className, clickable = true }: {
@@ -130,25 +130,17 @@ export function CostumePhotoPreview({ items, status, variant = "card", index = 0
   let body: React.ReactNode;
   if (variant === "thumb") {
     body = <Tile item={items[index] ?? items[0]} ring={ring} showSku={false} className={cn("w-10 h-12 rounded-md shrink-0", className)} onClick={click(index)} />;
-  } else if (items.length === 1) {
-    body = <Tile item={items[0]} ring={ring} className={cn("w-full aspect-[3/4]", className)} onClick={click(0)} />;
   } else {
-    const tiles = items.slice(0, 3);
-    const extra = items.length - 3; // last visible tile shows +N when >3
+    // single preview: first costume that has a photo (else first); +N badge when more costumes
+    const k0 = Math.max(0, items.findIndex((it) => !!it.mainPhotoUrl));
     body = (
-      <div className={cn("grid grid-cols-2 gap-1.5 w-full aspect-[3/4]", tiles.length === 3 ? "grid-rows-2" : "grid-rows-1", className)}>
-        {tiles.map((it, k) => (
-          <Tile
-            key={it.garmentId + k}
-            item={it}
-            ring={ring}
-            showSku={false}
-            className={cn("h-full w-full", k === 0 && tiles.length === 3 && "row-span-2")}
-            overlay={items.length > 3 && k === 2 ? `+${extra}` : undefined}
-            onClick={click(k)}
-          />
-        ))}
-      </div>
+      <Tile
+        item={items[k0]}
+        ring={ring}
+        className={cn("w-full aspect-[3/4]", className)}
+        badge={items.length > 1 ? `+${items.length - 1}` : undefined}
+        onClick={click(k0)}
+      />
     );
   }
   return (
