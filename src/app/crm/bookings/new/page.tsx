@@ -338,11 +338,8 @@ function NewBookingWizardContent() {
 
   // Toggle Garment Selection
   const toggleGarment = (id: string) => {
-    if (selectedGarmentIds.includes(id)) {
-      setSelectedGarmentIds(selectedGarmentIds.filter((gId) => gId !== id));
-    } else {
-      setSelectedGarmentIds([...selectedGarmentIds, id]);
-    }
+    // functional update: fast taps in a row must each count (the old code read a stale list and lost picks)
+    setSelectedGarmentIds((prev) => (prev.includes(id) ? prev.filter((gId) => gId !== id) : [...prev, id]));
   };
 
   // picked costumes (garmentCache is only written in loaders/effects, never during render, so reading it here is safe)
@@ -949,7 +946,8 @@ function NewBookingWizardContent() {
               <div className="space-y-4">
                 {groupedCatalog.map(({ category, items }) => {
                   const isCollapsed = !!collapsedCategories[category];
-                  const isExpanded = !!expandedCategories[category] || items.length <= 12;
+                  // every costume is shown by default (a hidden "Show all" link made the list look half empty); "Show 12" only shortens it on request
+                  const isExpanded = expandedCategories[category] !== false;
                   const shownItems = isExpanded ? items : items.slice(0, 12);
 
                   return (
@@ -975,11 +973,11 @@ function NewBookingWizardContent() {
                           <button
                             type="button"
                             onClick={() =>
-                              setExpandedCategories((prev) => ({ ...prev, [category]: !prev[category] }))
+                              setExpandedCategories((prev) => ({ ...prev, [category]: prev[category] === false }))
                             }
                             className="text-[11px] font-semibold text-accent hover:underline cursor-pointer"
                           >
-                            {isExpanded ? "Show 12" : `Show all (${items.length})`}
+                            {isExpanded ? "Show first 12" : `Show all (${items.length})`}
                           </button>
                         )}
                       </div>
