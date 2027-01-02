@@ -27,7 +27,7 @@ import {
   Save,
   X,
 } from "lucide-react";
-import { bookingsApi, customersApi, draftsApi, garmentsApi } from "@/lib/api";
+import { bookingsApi, customersApi, draftsApi, garmentsApi, invalidateClientCache } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { useSidebar } from "@/context/SidebarContext";
 import { formatINR, formatDate, errMsg } from "@/lib/utils";
@@ -325,6 +325,8 @@ function NewBookingWizardContent() {
     let alive = true;
     setLoadingGarments(true);
     setGarmentsError(null);
+    // availability must be live: another staff member may have booked a piece a moment ago (no 30 s client cache here)
+    invalidateClientCache("garments");
     garmentsApi
       .listAll({ availableFrom: pickupDate, availableTo: returnDueDate })
       .then((res) => {
@@ -461,6 +463,8 @@ function NewBookingWizardContent() {
     v("selectedCustomerId", setSelectedCustomerId); v("customerName", setCustomerName); v("customerPhone", setCustomerPhone);
     v("customerWhatsapp", setCustomerWhatsapp); v("customerAddress", setCustomerAddress); v("customerCity", setCustomerCity); v("customerSize", setCustomerSize);
     v("eventName", setEventName); v("eventDate", setEventDate); v("pickupDate", setPickupDate); v("returnDueDate", setReturnDueDate);
+    // dates that came back from a draft were chosen on purpose: the event date must not move them
+    if (str("pickupDate") || str("returnDueDate")) datesTouched.current = true;
     v("advanceStr", setAdvanceStr); v("depositStr", setDepositStr); v("receivedOn", setReceivedOn); v("bookingNotes", setBookingNotes);
     const pm = str("paymentMode");
     if (pm === "CASH" || pm === "UPI" || pm === "CARD" || pm === "BANK_TRANSFER") setPaymentMode(pm as PayMode);
@@ -529,6 +533,14 @@ function NewBookingWizardContent() {
     try { localStorage.removeItem(wipKey); } catch { /* ignore */ }
     window.location.assign("/crm/bookings/new");
   };
+
+  // "Create New Booking" pressed while the finished-booking screen is showing: open a clean form
+  useEffect(() => {
+    const h = () => { if (step === 5) startFresh(); };
+    window.addEventListener("bf:new-booking", h);
+    return () => window.removeEventListener("bf:new-booking", h);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step]);
 
   const saveDraft = async () => {
     if (!hasContent) return setDraftMsg({ ok: false, text: "Pick a costume or enter the customer first." });
@@ -1826,6 +1838,13 @@ function NewBookingWizardContent() {
             >
               Print Receipt / Invoice
             </Link>
+            <button
+              type="button"
+              onClick={startFresh}
+              className="px-5 py-2.5 rounded-xl border border-plum text-plum hover:bg-ivory font-semibold text-xs cursor-pointer"
+            >
+              + Book another
+            </button>
             <Link
               href="/crm/bookings"
               className="px-5 py-2.5 bg-plum hover:bg-plum-dark text-white font-semibold rounded-xl text-xs shadow-xs"

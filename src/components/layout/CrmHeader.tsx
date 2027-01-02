@@ -431,7 +431,7 @@ export function CrmHeader() {
               {/* Primary CTA */}
               <Link
                 href="/crm/bookings/new"
-                onClick={() => setShowMobileDrawer(false)}
+                onClick={() => { setShowMobileDrawer(false); window.dispatchEvent(new Event("bf:new-booking")); }}
                 className="btn-primary w-full flex items-center justify-center gap-2 py-2.5 px-3 text-xs rounded-xl"
               >
                 <Plus className="w-4 h-4 stroke-[2.5] shrink-0" />

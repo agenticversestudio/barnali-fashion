@@ -230,6 +230,7 @@ export function CrmSidebar() {
         {isCollapsed ? (
           <Link
             href="/crm/bookings/new"
+            onClick={() => window.dispatchEvent(new Event("bf:new-booking"))}
             aria-label="Create New Booking"
             title="Create New Booking"
             className="btn-primary w-11 h-11 rounded-2xl flex items-center justify-center hover:scale-105 active:scale-95 transition-all shrink-0"
@@ -239,6 +240,7 @@ export function CrmSidebar() {
         ) : (
           <Link
             href="/crm/bookings/new"
+            onClick={() => window.dispatchEvent(new Event("bf:new-booking"))}
             title="Create New Booking"
             className="btn-primary w-full flex items-center justify-center gap-2 py-2.5 px-3 text-xs rounded-xl active:scale-[0.99] transition-all min-w-0 truncate"
           >

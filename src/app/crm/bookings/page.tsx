@@ -26,7 +26,7 @@ import {
   ShieldCheck,
   Ban,
 } from "lucide-react";
-import { bookingsApi, settingsApi } from "@/lib/api";
+import { bookingsApi, settingsApi, invalidateClientCache } from "@/lib/api";
 import { formatINR, formatDate, plural, errMsg } from "@/lib/utils";
 import { todayIST, daysBetween } from "@/lib/dates";
 import { formatWhatsAppReceipt, buildWhatsAppLink } from "@/lib/whatsappReceipt";
@@ -122,6 +122,7 @@ function BookingsContent() {
         status: statusFilter !== "ALL" ? (statusFilter as BookingStatus) : undefined,
         q: searchTerm.trim() || undefined,
       };
+      invalidateClientCache("bookings"); // opening or refreshing Orders always shows what other staff booked a moment ago
       // Open bookings are always loaded in full; history views show the latest 100 (search finds older ones).
       const res =
         statusFilter === "CONFIRMED" || statusFilter === "OUT_ON_RENT"
