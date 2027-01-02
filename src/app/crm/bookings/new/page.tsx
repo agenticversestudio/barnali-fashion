@@ -187,6 +187,9 @@ function NewBookingWizardContent() {
   const [pickupDate, setPickupDate] = useState("");
   const [returnDueDate, setReturnDueDate] = useState("");
   const [today, setToday] = useState("");
+  // once pickup/return are typed by hand they are never moved again; until then they follow the event date
+  const datesTouched = useRef(false);
+  const [totalStock, setTotalStock] = useState<number | null>(null);
   const [receivedOn, setReceivedOn] = useState(""); // memo only: the day the customer handed the money over
 
   useEffect(() => {
@@ -200,6 +203,26 @@ function NewBookingWizardContent() {
     setEventDate(inTwoDays);
     setReturnDueDate(inFourDays);
   }, []);
+
+  // Event date drives the rental window: pickup = day before the event, return = 2 days after (never before today)
+  const changeEventDate = (v: string) => {
+    setEventDate(v);
+    if (!v || datesTouched.current) return;
+    const t = today || todayIST();
+    const pick = addDaysISO(v, -1) < t ? t : addDaysISO(v, -1);
+    const ret = addDaysISO(v, 2) < pick ? pick : addDaysISO(v, 2);
+    setPickupDate(pick);
+    setReturnDueDate(ret);
+  };
+  const changePickup = (v: string) => {
+    datesTouched.current = true;
+    setPickupDate(v);
+    if (v && returnDueDate && returnDueDate < v) setReturnDueDate(v);
+  };
+  const changeReturn = (v: string) => {
+    datesTouched.current = true;
+    setReturnDueDate(v);
+  };
 
   // Garments & Line Items (Step 1)
   const [selectedGarmentIds, setSelectedGarmentIds] = useState<string[]>([]);
@@ -268,6 +291,11 @@ function NewBookingWizardContent() {
       setCustomerWhatsapp(qPhone);
     }
   }, [searchParams]);
+
+  // total active stock (for the "n of N free" line); any date window, so it does not depend on the dates
+  useEffect(() => {
+    garmentsApi.listAll({}).then((r) => setTotalStock(r.items.length)).catch(() => setTotalStock(null));
+  }, []);
 
   // Load existing customers directory
   useEffect(() => {
@@ -849,17 +877,25 @@ function NewBookingWizardContent() {
                 )}
               </div>
 
+              {/* Event date: pickup and return follow it until they are set by hand */}
+              <div className="flex items-center gap-1.5 bg-subtle border border-line rounded-lg px-2 py-1 shrink-0">
+                <span className="text-[10.5px] font-semibold text-ink-soft">Event</span>
+                <input
+                  type="date"
+                  value={eventDate}
+                  onChange={(e) => changeEventDate(e.target.value)}
+                  aria-label="Event date"
+                  className="num bg-transparent text-[11px] font-medium text-ink focus:outline-none w-[106px]"
+                />
+              </div>
+
               {/* Inline Date Window + Day Count Badge */}
               <div className="flex items-center gap-1.5 bg-subtle border border-line rounded-lg px-2 py-1 shrink-0">
                 <Calendar className="w-3.5 h-3.5 text-accent shrink-0" />
                 <input
                   type="date"
                   value={pickupDate}
-                  onChange={(e) => {
-                    const v = e.target.value;
-                    setPickupDate(v);
-                    if (v > returnDueDate) setReturnDueDate(v);
-                  }}
+                  onChange={(e) => changePickup(e.target.value)}
                   aria-label="Pickup date"
                   className="num bg-transparent text-[11px] font-medium text-ink focus:outline-none w-[106px]"
                 />
@@ -868,7 +904,7 @@ function NewBookingWizardContent() {
                   type="date"
                   value={returnDueDate}
                   min={pickupDate}
-                  onChange={(e) => setReturnDueDate(e.target.value)}
+                  onChange={(e) => changeReturn(e.target.value)}
                   aria-label="Return date"
                   className="num bg-transparent text-[11px] font-medium text-ink focus:outline-none w-[106px]"
                 />
@@ -912,6 +948,14 @@ function NewBookingWizardContent() {
               ))}
             </div>
           </div>
+
+          <p className="px-1 text-[11px] text-ink-soft">
+            Showing costumes free on <strong className="num">{formatDate(pickupDate)} → {formatDate(returnDueDate)}</strong>
+            {totalStock !== null && garments.length < totalStock && !loadingGarments && (
+              <> ({garments.length} of {totalStock}; the rest are booked or in care on these dates)</>
+            )}
+            . Renting for another month? Change the Event date above first.
+          </p>
 
           {/* Full-Width Catalog Grid (no right-side Selected Outfits column) */}
           <div className="w-full space-y-4">
@@ -1274,7 +1318,7 @@ function NewBookingWizardContent() {
               <input
                 type="date"
                 value={eventDate}
-                onChange={(e) => setEventDate(e.target.value)}
+                onChange={(e) => changeEventDate(e.target.value)}
                 className="w-full p-2.5 bg-ivory border border-line rounded-xl font-mono font-medium text-ink focus:outline-none focus:ring-2 focus:ring-plum/30 focus:border-plum"
                 required
               />
@@ -1288,11 +1332,7 @@ function NewBookingWizardContent() {
                 type="date"
                 value={pickupDate}
                 min={today}
-                onChange={(e) => {
-                  const v = e.target.value;
-                  setPickupDate(v);
-                  if (v && returnDueDate && returnDueDate < v) setReturnDueDate(v);
-                }}
+                onChange={(e) => changePickup(e.target.value)}
                 className="w-full p-2.5 bg-ivory border border-line rounded-xl font-mono font-semibold text-plum focus:outline-none focus:ring-2 focus:ring-plum/30 focus:border-plum"
                 required
               />
@@ -1306,7 +1346,7 @@ function NewBookingWizardContent() {
                 type="date"
                 value={returnDueDate}
                 min={pickupDate}
-                onChange={(e) => setReturnDueDate(e.target.value)}
+                onChange={(e) => changeReturn(e.target.value)}
                 className="w-full p-2.5 bg-ivory border border-line rounded-xl font-mono font-semibold text-rose-800 focus:outline-none focus:ring-2 focus:ring-plum/30 focus:border-plum"
                 required
               />
